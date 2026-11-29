@@ -1,4 +1,4 @@
-Versão **1.0.0** para Foundry VTT **14.367** — Compêndios embutidos no sistema, Sistema de Crafting + Ryōri no Sho, Criador de NPCs/Capangas NC 1–30, overhaul UI/UX (PF2e Evoluído + Identidade Shinobi) e correção de visibilidade das rolagens.
+Versão **1.0.1** para Foundry VTT **14.367**. Corrige a falha do teste que impediu a publicação do ZIP da 1.0.0. Inclui os compêndios embutidos, o sistema de Crafting com Ryōri no Sho, o criador de NPCs e capangas NC 1–30, a revisão das fichas e a correção de visibilidade das rolagens.
 
 - **Compêndios embutidos no sistema (`sns-v14-dev`):** os 14 compêndios e as 1.422 entradas canônicas agora vêm integrados diretamente ao sistema, eliminando a necessidade de instalar ou ativar um módulo externo de compêndios.
 - **Sistema de Crafting + Ryōri no Sho:** criação completa de armas, equipamentos, venenos, pratos/refeições e efeitos de refeição integrados ao inventário e à aba **Crafting**.
@@ -29,7 +29,7 @@ Versão **1.0.0** para Foundry VTT **14.367** — Compêndios embutidos no siste
 
 Mantém os 14 compêndios e as 1.422 entradas canônicas. Nenhuma alteração nas fichas já salvas ou nos textos dos livros.
 
-**Atualização:** sistema passa para **1.0.0** já com os 14 compêndios embutidos (autocontido). O identificador e o endereço de atualização do sistema permanecem os mesmos desde a beta.2; não é necessário trocar o manifesto a cada versão.
+**Atualização** pela URL existente do manifesto. A versão **1.0.1** inclui os 14 compêndios no próprio sistema.
 
 - Sistema: https://raw.githubusercontent.com/No991-GDEV/Shinobi-no-Sho-Re-Remaster/main/system.json
 

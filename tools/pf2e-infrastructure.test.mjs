@@ -57,17 +57,17 @@ test('SnsConditionManager localiza e encerra condições ativas com consistênci
 });
 
 test('system.json define os 14 packs e 4 packFolders embutidos sem depender de sns-conteudo-dev e pt-BR.json é válido', () => {
-  const betaSystem = JSON.parse(
+  const sourceSystem = JSON.parse(
     fs.readFileSync(new URL('../src/system/sns-v14-dev/system.json', import.meta.url), 'utf8')
   );
-  const foundrySystem = JSON.parse(
-    fs.readFileSync(
-      new URL('../../implementacao/sns-v14/foundry-test/Data/systems/sns-v14-dev/system.json', import.meta.url),
-      'utf8'
-    )
+  const publicSystem = JSON.parse(
+    fs.readFileSync(new URL('../system.json', import.meta.url), 'utf8')
   );
 
-  for (const manifest of [betaSystem, foundrySystem]) {
+  assert.equal(publicSystem.id, sourceSystem.id);
+  assert.deepEqual(publicSystem.packs, sourceSystem.packs);
+  assert.deepEqual(publicSystem.packFolders, sourceSystem.packFolders);
+  for (const manifest of [sourceSystem, publicSystem]) {
     assert.equal(manifest.packs.length, 14);
     assert(Array.isArray(manifest.packFolders) && manifest.packFolders.length === 4);
     const packNames = new Set(manifest.packs.map(p => p.name));

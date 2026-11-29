@@ -1,6 +1,6 @@
 {
   "name": "shinobi-no-sho-re-remaster",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Ferramentas de distribuição do sistema comunitário SNS para Foundry VTT 14.",
