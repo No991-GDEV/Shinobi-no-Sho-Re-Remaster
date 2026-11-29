@@ -1,4 +1,5 @@
 import {withEffectLock} from './effect-lifecycle.mjs';
+import {inheritMessageMode} from './message-mode.mjs';
 import {rollWithLegado} from './legado-fortune.mjs';
 import {assertCastActive} from './cast-undo-core.mjs';
 import {isProcessor} from './processor-authority.mjs';
@@ -29,8 +30,8 @@ export async function readDefenseRequest(message){
  const caster=await fromUuid(r.actorUuid);if(!caster?.testUserPermission(message.author,'OWNER'))throw Error('Origem de ataque inválida.');return r;
 }
 export async function beginDefenseDeclaration(actor,item,profile,targets,context=null){
- if(isGeneratedMinion(actor))profile={...profile,minionAttack:true};
  const selected=damageTargets(targets);if(!profile||!selected.length)return null;
+ if(isGeneratedMinion(actor))profile={...profile,minionAttack:true};
  if(!game.users.activeGM)throw Error('Um mestre ativo precisa acompanhar as defesas. Nenhum recurso gasto.');if(['melee','projectile','techniqueProjectile','technique','area'].includes(profile.attackKind)){const {submerged}=await import('./advanced-core.mjs');for(const t of selected){const a=await fromUuid(t.uuid);if(a&&submerged(a))throw Error('Alvo submerso em Colisão de Ondas: não recebe outros ataques físicos.');}}
  const r={version:1,actorUuid:actor.uuid,itemUuid:item?.uuid??'',name:item?.name??'Ataque',profile,targets:selected,responses:{},status:'pending',...(context?.phantasmUuid?{phantasmUuid:context.phantasmUuid}:{}),...(context?.preDefenseUuid?{preDefenseUuid:context.preDefenseUuid}:{}),...(context?.preDefenseBatchUuid?{preDefenseBatchUuid:context.preDefenseBatchUuid}:{}),...(context?.edgeUuid?{edgeUuid:context.edgeUuid}:{})};
  const owners=await Promise.all(selected.map(async t=>defenseController(await fromUuid(t.uuid),game.users)?.id));
@@ -38,6 +39,7 @@ export async function beginDefenseDeclaration(actor,item,profile,targets,context
  await promptDefenses(request);return request;
 }
 export async function declareDefenses(actor,item,profile,targets,context=null){
+ if(!profile||!damageTargets(targets).length)return '';
  const edgeUuid=await prepareBladeContest(actor,item,profile,targets);if(edgeUuid===null)return null;
  const phantasmUuid=await prepareAttackPhantasms(actor,item,profile,targets);
  const request=await beginDefenseDeclaration(actor,item,profile,targets,{...context,...(edgeUuid?{edgeUuid}:{}),...(phantasmUuid?{phantasmUuid}:{})});if(!request)return '';
@@ -100,9 +102,10 @@ export async function performDefenses(message){
   const extra=await extraDefenseEffects(request,actor),choice=declared.supportRootUuid?{id:declared.choice,label:'Pele de Pedra',kind:'opposed',key:'lm'}:declared.choiceSnapshot??supportDefenseChoices(actor,packet.profile,extra).find(c=>c.id===declared.choice);if(!choice)continue;
   if(choice.kind==='manual'&&visual!=='miss')return ui.notifications.warn('Defesa de '+actor.name+': resolução pelo mestre.');
   let roll=null,spec=null;
-  if(visual!=='miss'&&(choice.kind==='resistance'||choice.kind==='opposed'&&packet.attack?.natural>3&&(packet.attack.natural<packet.profile.criticalAt||packet.profile.minionAttack&&!isGeneratedMinion(actor)||packet.profile.followups))){spec=defenseSpec(actor,choice.key,choice.itemId?actor.items.get(choice.itemId):null,choice.penalty??0,[...extra,...(choice.environmentBonus?[{kind:'flatModifier',target:'lm',value:choice.environmentBonus,sourceId:'environment-defense',sourceName:choice.label}]:[])],packet.profile);if(!spec)return;roll=await rollWithLegado(actor,spec,{kind:'defense'});}
+  const isResistance=Boolean(packet.profile?.resistance),defenseMode=isResistance?inheritMessageMode(message):'gm';
+  if(visual!=='miss'&&(choice.kind==='resistance'||choice.kind==='opposed'&&packet.attack?.natural>3&&(packet.attack.natural<packet.profile.criticalAt||packet.profile.minionAttack&&!isGeneratedMinion(actor)||packet.profile.followups))){spec=defenseSpec(actor,choice.key,choice.itemId?actor.items.get(choice.itemId):null,choice.penalty??0,[...extra,...(choice.environmentBonus?[{kind:'flatModifier',target:'lm',value:choice.environmentBonus,sourceId:'environment-defense',sourceName:choice.label}]:[])],packet.profile);if(!spec)return;roll=await rollWithLegado(actor,spec,{kind:'defense',messageMode:defenseMode});}
   const response={attackUuid:message.uuid,targetUuid:actor.uuid,choice:choice.id};
-  if(roll)await roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor({...spec,name:choice.label})+'<p class="sns-roll-context">'+esc(r.name)+(packet.profile.resistance?(packet.profile.edgeContestRoll?' · contra Espírito ':' · Dif ')+packet.profile.resistance.difficulty:'')+'</p>',whisper:[game.users.activeGM.id,game.user.id],flags:{[ns]:{defenseResult:response,check:{actorImg:actor.img,key:choice.key}}}});
+  if(roll)await roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor({...spec,name:choice.label})+'<p class="sns-roll-context">'+esc(r.name)+(packet.profile.resistance?(packet.profile.edgeContestRoll?' · contra Espírito ':' · Dif ')+packet.profile.resistance.difficulty:'')+'</p>',...(isResistance?{}:{whisper:[...new Set([game.users.activeGM.id,game.user.id])]}),flags:{[ns]:{messageMode:defenseMode,defenseResult:response,check:{actorImg:actor.img,key:choice.key}}}},{messageMode:defenseMode});
   else await foundry.documents.ChatMessage.create({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),whisper:[game.users.activeGM.id],content:'<p>'+esc(actor.name)+' · '+esc(choice.label)+'</p>',flags:{[ns]:{defenseResult:response}}});
  }catch(e){responding.delete(key);throw e;}
  }

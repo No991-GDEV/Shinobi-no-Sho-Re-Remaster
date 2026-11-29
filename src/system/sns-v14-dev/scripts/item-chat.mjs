@@ -6,6 +6,7 @@ import {plainRule} from './technique-card.mjs';
 import {effectiveRuleItem,jutsuRuleText,readableRuleHtml,techniqueSummary} from './jutsu-rule-text.mjs';
 import {shareTechniqueToChat} from './standalone-technique.mjs';
 import {itemAutomationSummary} from './item-automation.mjs';
+import {wrapChatTables} from './module/actor/sheet-enhancements.mjs';
 import {requirementsFor} from './item-requirements.mjs';
 import {selectedAptitudeName} from './aptitude-choices.mjs';
 import {POWER_ORIGINS} from './power-groups.mjs';
@@ -160,22 +161,39 @@ function collectFacts(item,sys,profile,actor){
  return facts;
 }
 
+function sanitizeRichHtml(html){
+ return wrapChatTables(
+  String(html??'')
+   .replace(/<script[\s\S]*?<\/script>/gi,'')
+   .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi,'')
+ );
+}
+
 function renderDescription(ruleItem,sys){
  let raw=sys.description??'';
  if(sys.contentId?.startsWith('sns:state:'))raw=cleanRuntimeDescription(raw);
  let fields={};
  try{fields=jutsuRuleText(ruleItem).fields;}catch{}
  const html=readableRuleHtml(raw,fields);
+ const hasStructured=/<(?:table|ul|ol)\b/i.test(html);
  const plain=cleanText(html);
  const paragraphs=plain.split('\n').map(p=>p.trim()).filter(Boolean);
  let out='';
- if(paragraphs.length){
+ if(hasStructured){
+  const rich=sanitizeRichHtml(html);
+  const summaryText=cleanText(techniqueSummary(html))||paragraphs[0]||'';
+  if(plain.length<=360){
+   out+=`<div class="card-content">${rich}</div>`;
+  }else{
+   out+=`<div class="card-content">${summaryText?`<p class="sns-technique-summary">${escapeHtml(clip(summaryText,240))}</p>`:''}<details class="sns-technique-description" open><summary>Descrição completa</summary>${rich}</details></div>`;
+  }
+ }else if(paragraphs.length){
   if(plain.length<=280&&paragraphs.length<=2){
-   out+=paragraphs.map((p,i)=>`<p${i===0?' class="sns-technique-summary"':''}>${escapeHtml(p)}</p>`).join('');
+   out+=`<div class="card-content">${paragraphs.map((p,i)=>`<p${i===0?' class="sns-technique-summary"':''}>${escapeHtml(p)}</p>`).join('')}</div>`;
   }else{
    const summaryText=cleanText(techniqueSummary(html))||paragraphs[0];
-   out+=`<p class="sns-technique-summary">${escapeHtml(clip(summaryText,260))}</p>`;
-   out+=`<details class="sns-technique-description"><summary>Descrição completa</summary>${paragraphs.map(p=>`<p>${escapeHtml(p)}</p>`).join('')}</details>`;
+   out+=`<div class="card-content"><p class="sns-technique-summary">${escapeHtml(clip(summaryText,260))}</p>`;
+   out+=`<details class="sns-technique-description"><summary>Descrição completa</summary>${paragraphs.map(p=>`<p>${escapeHtml(p)}</p>`).join('')}</details></div>`;
   }
  }
  const notes=String(sys.personalNotes??'').trim();
@@ -196,13 +214,16 @@ export function itemChatCard(item,actor=item?.actor??null){
  const facts=collectFacts(ruleItem,sys,profile,actor)
   .map(([label,value])=>`<span><b>${escapeHtml(label)}</b> ${escapeHtml(value)}</span>`).join('');
  const body=renderDescription(ruleItem,sys);
- return `<section class="sns-technique-card sns-item-chat-card"><header class="sns-technique-title"><img src="${escapeHtml(displayItemArt(ruleItem))}" alt=""><strong>${escapeHtml(title)}</strong><span>${escapeHtml(rightLabel)}</span></header><div class="sns-chat-tags">${tags}</div>${facts?`<div class="sns-technique-facts">${facts}</div>`:''}${body}</section>`;
+ const srcParts=[sys.source?.id,sys.source?.pages].filter(Boolean);
+ const footer=srcParts.length?`<footer class="sns-card-footer"><span>${escapeHtml(srcParts.join(' · '))}</span></footer>`:'';
+ return `<section class="sns-technique-card sns-item-chat-card"><header class="sns-technique-title"><img src="${escapeHtml(displayItemArt(ruleItem))}" alt=""><strong>${escapeHtml(title)}</strong><span>${escapeHtml(rightLabel)}</span></header><div class="sns-chat-tags">${tags}</div>${facts?`<div class="sns-technique-facts">${facts}</div>`:''}${body}${footer}</section>`;
 }
 
 export async function shareItemToChat(actor,item){
  if(!actor||(!actor.isOwner&&!globalThis.game?.user?.isGM)||item?.actor!==actor)return;
  if(item.type==='jutsu')return shareTechniqueToChat(actor,item);
- return foundry.documents.ChatMessage.create({
+ const {createChatCard}=await import('./message-mode.mjs');
+ return createChatCard({
   speaker:foundry.documents.ChatMessage.getSpeaker({actor}),
   content:itemChatCard(item,actor),
   flags:{

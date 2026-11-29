@@ -462,3 +462,25 @@ export const EVOLUTION = [
     "sociais_genin_e_superiores": 16
   }
 ];
+
+const NPC_LOW_NC = {
+  1: { nc: 1, atributos: 6, pericias: 4, poderes_basico: 1, minimo_atributo: 0, limite_poder_pericia: 1, sociais_genin_e_superiores: 0 },
+  2: { nc: 2, atributos: 8, pericias: 5, poderes_basico: 2, minimo_atributo: 0, limite_poder_pericia: 1, sociais_genin_e_superiores: 1 },
+  3: { nc: 3, atributos: 10, pericias: 6, poderes_basico: 3, minimo_atributo: 0, limite_poder_pericia: 1, sociais_genin_e_superiores: 1 }
+};
+
+export function npcEvolutionRow(nc) {
+  if (!Number.isSafeInteger(nc) || nc < 1 || nc > 30) return null;
+  if (nc <= 3) return NPC_LOW_NC[nc];
+  if (nc <= 20) return EVOLUTION.find(r => r.nc === nc);
+  const delta = nc - 20;
+  return {
+    nc,
+    atributos: 108 + 6 * delta,
+    pericias: 72 + 4 * delta,
+    poderes_basico: 40 + 2 * delta,
+    minimo_atributo: Math.floor((nc - 3) / 2),
+    limite_poder_pericia: Math.floor(nc / 2),
+    sociais_genin_e_superiores: 16 + 2 * Math.floor(delta / 3)
+  };
+}

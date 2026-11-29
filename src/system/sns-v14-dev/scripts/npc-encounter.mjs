@@ -5,8 +5,8 @@
 
 export const ENCOUNTER_SOURCE = "Básico 4.1b · p.281–282";
 
-const NC_MIN = 4;
-const NC_MAX = 20;
+const NC_MIN = 1;
+const NC_MAX = 30;
 const PLAYERS_MIN = 1;
 const PLAYERS_MAX = 20;
 const BOSS_MAX_BONUS = 4;

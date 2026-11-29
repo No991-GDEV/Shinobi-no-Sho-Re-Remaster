@@ -1,0 +1,13 @@
+{
+  "source": "F01 PDF21–24; T12 exemplo auditado",
+  "nota": "Exemplo para testes; atuais não informados. Modificadores manuais explícitos, aptidões não são compras executáveis. Katon/Sharingan não adquiridos. Saldo não informado; dinheiro Básico não convertido em Killer.",
+  "decisions": [
+    "D025",
+    "D031",
+    "D032",
+    "D042",
+    "D083",
+    "D087"
+  ],
+  "homebrew_activated": false
+}

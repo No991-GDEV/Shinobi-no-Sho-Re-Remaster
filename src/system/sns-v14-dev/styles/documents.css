@@ -72,12 +72,13 @@
 .sns-item-sheet prose-mirror:not([open]){height:auto;max-height:none;overflow:visible}
 .sns-item-sheet prose-mirror:not([open]) .editor-container{flex:none;height:auto;overflow:visible}
 .sns-item-sheet prose-mirror:not([open]) .editor-content{position:static;height:auto;max-height:none;overflow:visible}
-.sns-jutsu-facts{border:1px solid #b6aa91;background:#fff5;padding:8px;margin:0 0 12px}
-.sns-jutsu-facts header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.sns-jutsu-facts h3{margin:0 0 6px}.sns-jutsu-facts header label{display:flex;align-items:center;gap:6px}
-.sns-jutsu-facts header select{width:55px}.sns-jutsu-facts dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
-.sns-jutsu-facts dl>div{min-width:0}.sns-jutsu-facts dt{font-weight:700;font-size:12px;color:#5d4932}
-.sns-jutsu-facts dd{margin:0;overflow-wrap:anywhere}.sns-jutsu-facts small{display:block;color:#625b4f;font-size:11px}
+.sns-jutsu-facts{border:1px solid #b6aa91;border-left:4px solid #6b0d0a;border-radius:4px;background:#eee6d6;padding:10px 12px;margin:0 0 12px;box-shadow:0 1px 3px rgba(45,32,20,.08)}
+.sns-jutsu-facts header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:7px;margin-bottom:8px;border-bottom:1px solid rgba(155,135,102,.45)}
+.sns-jutsu-facts h3{margin:0;font:700 15px/1.2 SnsEczar,SnsGelasio,Georgia,serif;text-transform:uppercase;letter-spacing:.03em}.sns-jutsu-facts header label{display:flex;align-items:center;gap:6px;font:600 11.5px SnsRoboto,Arial}
+.sns-jutsu-facts header select{width:56px;height:24px;border:1px solid #9b8e76;border-radius:2px}.sns-jutsu-facts dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.sns-jutsu-facts dl>div{min-width:0;background:rgba(255,252,245,.72);border:1px solid rgba(182,164,134,.55);border-radius:3px;padding:5px 8px}.sns-jutsu-facts dt{font:700 10px/1.2 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#6a5239;margin-bottom:2px}
+.sns-jutsu-facts dd{margin:0;font:700 12.5px/1.35 SnsRoboto,Arial,sans-serif;overflow-wrap:anywhere}.sns-jutsu-facts small{display:block;color:#625b4f;font-size:11px;font-weight:400;margin-top:2px}
+.sns-jutsu-facts details summary{cursor:pointer;font-weight:700;color:#6b0d0a}
 .sns-related-rule{margin-top:14px;border-top:1px solid #b6aa91;padding-top:8px}.sns-related-rule>h3{font-size:17px}
 .sns-cast-preview{border:1px solid #b6aa91;padding:8px;margin-top:10px;display:grid;gap:5px}
 .sns-cast-preview[hidden]{display:none}.sns-cast-preview>div{display:flex;justify-content:space-between;gap:12px}

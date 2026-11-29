@@ -9,4 +9,14 @@ export const RUNTIME_STATES={
  'sns:state:camuflagem-visual-parcial':{name:'Visão prejudicada · camuflagem parcial',description:'A vítima sofre as penalidades de camuflagem visual parcial conforme a técnica de origem: erro no ataque com 1 ou 2 em 1d8, após o teste de acerto. Críticos dispensam este dado. Defina a localização e o Sensor antes de resolver o erro. Não equivale a Cego. Limpeza e duração seguem a observação.'},
  'sns:state:camuflagem-visual-total':{name:'Visão prejudicada · camuflagem total',description:'A vítima sofre as penalidades de camuflagem visual total conforme a técnica de origem: erro no ataque com 1 a 4 em 1d8, após o teste de acerto. Críticos dispensam este dado. Defina a localização e o Sensor antes de resolver o erro. Não equivale a Cego. Limpeza e duração seguem a observação.'}
 };
-export function runtimeStateCopy(id){const def=RUNTIME_STATES[id];if(!def)throw Error('Estado automático desconhecido.');return {name:def.name,type:'effect',img:'icons/svg/aura.svg',system:{contentId:id,description:'<p>'+def.description+'</p>',source:{id:'Regra da técnica de origem',edition:'SNS4.1b',pages:''},details:{degree:1}}};}
+export const STATE_ICONS={
+ 'sns:state:ilusao-mental':'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/controlled.webp',
+ 'sns:state:imunidade-fascinio':'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/restrained.webp',
+ 'sns:state:audicao-prejudicada':'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/deafened.webp',
+ 'sns:state:olfato-anulado':'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/sickened.webp',
+ 'sns:state:desorientado':'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/confused.webp',
+ 'sns:state:deslocamento-forcado':'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/prone.webp',
+ 'sns:state:camuflagem-visual-parcial':'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/concealed.webp',
+ 'sns:state:camuflagem-visual-total':'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/blinded.webp'
+};
+export function runtimeStateCopy(id){const def=RUNTIME_STATES[id];if(!def)throw Error('Estado automático desconhecido.');return {name:def.name,type:'effect',img:STATE_ICONS[id]||'systems/sns-v14-dev/assets/library/pf2e/icons/conditions/dazzled.webp',system:{contentId:id,description:'<p>'+def.description+'</p>',source:{id:'Regra da técnica de origem',edition:'SNS4.1b',pages:''},details:{degree:1}}};}

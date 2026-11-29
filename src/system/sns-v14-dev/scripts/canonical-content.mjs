@@ -2,12 +2,21 @@
 import {aptitudeChoiceStatus} from './aptitude-choices.mjs';
 import {OPTIONAL_SOURCES,sourceEnabled,sourceAvailable,optionalSourceId} from '../data/optional-sources.mjs';
 import {D115_OPTIONAL_LIBRARIES} from '../data/homebrew-d115-sources.mjs';
-export const BASIC_PACK='sns-conteudo-dev.basico';
+export const BASIC_PACK='sns-v14-dev.basico';
 export const LEGACY_BASIC_PACK='world.sns-basico-canonico';
 export const HISTORICAL_PACK='world.time7-referencias-d108';
-export const isAcquisitionPack=pack=>sourceAvailable(pack)&&![HISTORICAL_PACK,LEGACY_BASIC_PACK,'sns-conteudo-dev.venenos-basico-historico'].includes(pack.collection);
+export const isAcquisitionPack=pack=>{
+ if(!sourceAvailable(pack))return false;
+ if([HISTORICAL_PACK,LEGACY_BASIC_PACK,'sns-conteudo-dev.venenos-basico-historico','sns-v14-dev.venenos-basico-historico'].includes(pack.collection))return false;
+ if(pack.collection?.startsWith('sns-conteudo-dev.')){
+  const name=pack.metadata?.name??pack.collection.slice('sns-conteudo-dev.'.length);
+  const packs=globalThis.game?.packs;
+  if(packs?.has?.('sns-v14-dev.'+name)||(Array.isArray(packs)&&packs.some(p=>p.collection==='sns-v14-dev.'+name)))return false;
+ }
+ return true;
+};
 export const isCatalogWorldItem=item=>!Object.hasOwn(item.flags?.['sns-v14-dev']??{},'d099');
-export const LIBRARY_URL='modules/sns-conteudo-dev/content/basico-canonico-v1.json';
+export const LIBRARY_URL='systems/sns-v14-dev/content/basico-canonico-v1.json';
 let libraryPromise;
 export async function contentSha256(text){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),n=>n.toString(16).padStart(2,'0')).join('');}
 const decodedQuotes=text=>String(text??'').replace(/&quot;/g,'"').replace(/&#(?:x27|0*39);/gi,"'");

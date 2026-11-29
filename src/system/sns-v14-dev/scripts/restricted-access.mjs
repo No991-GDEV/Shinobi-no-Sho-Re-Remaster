@@ -13,8 +13,9 @@ export function originGrant(item){
 export function accessSources(actor,key){return Array.from(actor?.items??[]).filter(i=>{const grant=originGrant(i);return grant===key||PACKAGE_ORIGINS[grant]?.aliases?.includes(key);});}
 export function packageAcquisitionProblems(item,actor,{isGM=false}={}){
  const key=originGrant(item),spec=PACKAGE_ORIGINS[key];if(!key||!actor)return [];
- const existing=Array.from(actor.items??[]).filter(i=>i!==item).map(originGrant).filter(Boolean);
- if(existing.includes(key))return ['A ficha já possui esta origem.'];
+ const existingItems=Array.from(actor.items??[]).filter(i=>i!==item&&originGrant(i));
+ if(key==='jinchuuriki'?existingItems.some(i=>originGrant(i)==='jinchuuriki'&&i.type===item.type):existingItems.some(i=>originGrant(i)===key))return ['A ficha já possui esta origem.'];
+ const existing=existingItems.map(originGrant);
  if(!spec?.primary&&key!=='jinchuuriki')return [];
  const primary=[...new Set([...existing.filter(k=>PACKAGE_ORIGINS[k]?.primary||k==='jinchuuriki'),key])];
  // Explicit Basic/Vol.2 choices and complementary Hibon/Tensai form one package.

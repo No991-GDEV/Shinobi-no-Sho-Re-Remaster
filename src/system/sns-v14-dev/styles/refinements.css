@@ -286,6 +286,34 @@
 .sns-npc-generator details.npc-generator-controls>summary small{margin-left:14px;font-weight:normal;color:#4b4339}
 .sns-npc-generator .npc-generator-preview{scroll-padding-block:12px;min-height:180px}
 .sns-npc-generator .npc-generator-section{break-inside:avoid;scroll-margin-top:12px}
+
+/* Redesign Pergaminho Shinobi + 2 Colunas (PJ / NPC) */
+.sns-npc-generator .npc-gen-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:linear-gradient(135deg,#5e0906 0%,#3d0a0b 100%);border-bottom:2px solid #c9a252;color:#fff3d6;flex:none}
+.sns-npc-generator .npc-gen-hero-info{display:flex;align-items:center;gap:10px;min-width:0}
+.sns-npc-generator .npc-gen-role-pill{flex:none;padding:3px 9px;border-radius:999px;background:#c9a252;color:#2c0907;font:700 11px/1.2 SnsRoboto,Arial;text-transform:uppercase;letter-spacing:.05em}
+.sns-npc-generator .npc-gen-hero-info h2{margin:0;border:0;font:700 17px/1.2 Georgia,serif;color:#ffe9b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sns-npc-generator .npc-gen-hero-info p{margin:2px 0 0;font-size:12px;color:#e2caa0}
+.sns-npc-generator .npc-gen-hero-actions{display:flex;align-items:center;gap:8px;flex:none}
+.sns-npc-generator .npc-gen-hero-actions button{width:auto;height:auto;min-height:28px;padding:4px 10px;margin:0;border:1px solid #c9a252;border-radius:3px;background:#4e1312;color:#fff3d6;font:600 12px SnsRoboto,Arial}
+.sns-npc-generator .npc-gen-hero-actions button:hover{background:#731d1b}
+.sns-npc-generator .npc-gen-nc-seal{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:48px;padding:3px 9px;border:1.5px solid #d4aa57;border-radius:5px;background:radial-gradient(circle at top,#7d1512,#430a08)}
+.sns-npc-generator .npc-gen-nc-seal small{font-size:10px;letter-spacing:.1em;color:#e6c887;line-height:1}
+.sns-npc-generator .npc-gen-nc-seal strong{font:700 19px/1.1 Georgia,serif;color:#fff6df}
+
+.sns-npc-generator .npc-gen-workspace{display:grid;grid-template-columns:minmax(360px,45%) 1fr;flex:1;min-height:0;overflow:hidden}
+.sns-npc-generator .npc-gen-config{min-height:0;overflow-y:auto;padding:12px 14px;background:#e6dfd0;border-right:2px solid #b89c6a}
+.sns-npc-generator details.npc-generator-controls{max-height:none;padding:10px 12px;border:1px solid #c2b296;border-radius:4px;background:#efe9db}
+.sns-npc-generator .npc-gen-equip-card{margin:10px 0;padding:8px 10px;border:1px solid #c2b296;border-radius:4px;background:#f5efe2}
+.sns-npc-generator .npc-gen-block{margin-top:10px}
+.sns-npc-generator .npc-generator-preview{min-height:0;overflow-y:auto;padding:14px 16px;background:linear-gradient(180deg,#f6eed6 0%,#ede0bf 100%)}
+.sns-npc-generator .npc-stat-chips span{padding:3px 8px;border:1px solid #c5b28e;border-radius:3px;background:#fbf6e8}
+.sns-npc-generator .npc-stat-resources{background:#efe5ce;padding:7px 10px;border:1px solid #c5b28e;border-left:3px solid #680500;border-radius:3px;margin:6px 0}
+.sns-npc-generator .npc-minion-banner{padding:6px 9px;border:1px solid #c4a36e;border-left:3px solid #751c0a;background:#f7edd7;border-radius:3px}
+.sns-npc-generator .npc-build-v2 .npc-generator-techniques article{padding:6px 8px;background:#fbf6ea;border:1px solid #cbb996;border-radius:4px}
+.sns-npc-generator .npc-build-v2 .npc-generator-techniques img{padding:2px;background:#2f2a24;border:1px solid #9c7842;border-radius:3px}
+.sns-npc-generator button.npc-generator-create{background:#680500;color:#fff6e5;border:1px solid #c9a252;font-weight:700}
+.sns-npc-generator button.npc-generator-create:hover{background:#840b05}
+@media(max-width:820px){.sns-npc-generator .npc-gen-workspace{grid-template-columns:1fr;overflow-y:auto}.sns-npc-generator .npc-gen-config,.sns-npc-generator .npc-generator-preview{overflow-y:visible;border-right:0}}
 .sns-edit-description{width:auto;margin:6px 0;font-size:12px}
 .power-recipes{padding:8px;border:1px solid #a79a86;margin-bottom:12px}.power-recipes>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0}.power-recipes button{width:auto}
 .sns-mechanical-origin{grid-column:1/-1;margin:2px 0;display:flex;gap:12px;align-items:baseline}.sns-mechanical-origin span{font-size:13px}
@@ -302,3 +330,475 @@
 .sns-support-sheet .member-combat button.party-combat-roll:hover{color:#680500}
 .sns-support-sheet .party-skill-badge.rollable{cursor:pointer;line-height:16px;height:auto;min-height:18px;box-shadow:none}
 .sns-support-sheet .party-skill-badge.rollable:hover{background:#fff8eb;outline:1px solid #9c7842}
+
+/* =========================================================
+   D180 · Compendium Browser UI/UX Polish (overrides advanced.css)
+   ========================================================= */
+.sns-editor-dialog.sns-catalog .window-header {
+  background: #141110;
+  color: #f3e6cb;
+  border-bottom: 1px solid #8b7355;
+}
+
+.sns-editor-dialog.sns-catalog .window-content {
+  background: #121010;
+  color: #ede2cc;
+  border: 1px solid #8b7355;
+  padding: 10px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-shell {
+  gap: 10px;
+}
+
+/* Category Tabs: unified Shinobi crimson + gold active indicator */
+.sns-editor-dialog.sns-catalog .catalog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 3px;
+  background: #1a1513;
+  border: 1px solid rgba(201, 162, 82, 0.45);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.08);
+}
+
+.sns-editor-dialog.sns-catalog .catalog-tabs button,
+.sns-editor-dialog.sns-catalog .catalog-tabs button[data-category="features"] {
+  flex: 1 1 auto;
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 6px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #d8c7a8;
+  font: 700 11px/1.2 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-tabs button:hover {
+  background: rgba(107, 13, 10, 0.38);
+  color: #fff4dc;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-tabs button.active {
+  background: linear-gradient(180deg, var(--sns-primary-hover, #861410), var(--sns-primary, #6b0d0a));
+  color: #fff8e8;
+  border-bottom: 2px solid var(--sns-gold, #c9a252);
+  box-shadow: inset 0 1px 0 rgba(233, 215, 161, 0.28);
+}
+
+.sns-editor-dialog.sns-catalog .catalog-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-tab-count {
+  font: 700 10px/1.2 SnsRoboto, Arial, sans-serif;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #d6c198;
+  flex: none;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-tabs button.active .catalog-tab-count {
+  background: rgba(201, 162, 82, 0.26);
+  color: #fff3d1;
+}
+
+/* Sidebar Filters: search, trait chips, accordions, clear CTA */
+.sns-editor-dialog.sns-catalog .catalog-filters {
+  padding-right: 6px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-search-box,
+.sns-editor-dialog.sns-catalog .catalog-trait-filter,
+.sns-editor-dialog.sns-catalog .catalog-filter-group {
+  background: #1b1715;
+  border: 1px solid #6b5842;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-search-box,
+.sns-editor-dialog.sns-catalog .catalog-trait-filter {
+  padding: 9px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-search-input-wrap > i {
+  position: absolute;
+  left: 9px;
+  color: #b8a382;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-search-input-wrap > input[type="search"] {
+  padding-left: 28px;
+}
+
+.sns-editor-dialog.sns-catalog input:not([type="checkbox"]):not([type="radio"]),
+.sns-editor-dialog.sns-catalog select {
+  background: #26201d;
+  color: #f4ebd8;
+  border: 1px solid #5e4e3d;
+  border-radius: 3px;
+  min-height: 29px;
+}
+
+.sns-editor-dialog.sns-catalog input:not([type="checkbox"]):not([type="radio"]):focus,
+.sns-editor-dialog.sns-catalog select:focus {
+  outline: none;
+  border-color: var(--sns-gold, #c9a252);
+  box-shadow: 0 0 0 1px rgba(201, 162, 82, 0.28);
+}
+
+.sns-editor-dialog.sns-catalog .catalog-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid #7a644b;
+  border-radius: 3px;
+  background: rgba(44, 34, 30, 0.65);
+  color: #e6d5b8;
+  font: 700 11.5px/1.2 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-clear:hover,
+.sns-editor-dialog.sns-catalog .catalog-clear.has-active {
+  background: rgba(107, 13, 10, 0.55);
+  border-color: var(--sns-gold, #c9a252);
+  color: #fff6e5;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-only-met,
+.sns-editor-dialog.sns-catalog .catalog-only-met-disabled {
+  padding: 5px 8px;
+  margin-bottom: 8px;
+  border-radius: 3px;
+  background: #1b1715;
+  border: 1px solid #534434;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-trait-filter legend {
+  font: 700 12.5px/1.2 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #e6d3ad;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-trait-field {
+  background: #26201d;
+  border: 1px solid #5e4e3d;
+  border-radius: 3px;
+  padding: 5px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-trait-chip {
+  background: var(--sns-primary, #6b0d0a);
+  border: 1px solid var(--sns-gold, #c9a252);
+  border-radius: 3px;
+  padding: 2px 5px;
+  gap: 4px;
+  color: #fff6e5;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-trait-chip.excluded {
+  background: #33201e;
+  border-color: #a15d57;
+  color: #eab7ae;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-trait-popover {
+  background: #1e1917;
+  border: 1px solid #8b7355;
+  border-radius: 3px;
+  color: #f2e8d4;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-trait-popover > button[aria-selected="true"],
+.sns-editor-dialog.sns-catalog .catalog-trait-popover > button:hover {
+  background: var(--sns-primary, #6b0d0a);
+  color: #fff6e5;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-filter-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  padding: 8px 10px;
+  font: 700 12px/1.2 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #e6d3ad;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-filter-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-filter-group > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid var(--sns-gold, #c9a252);
+  border-bottom: 1.5px solid var(--sns-gold, #c9a252);
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+  margin-right: 2px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-filter-group[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+.sns-editor-dialog.sns-catalog .catalog-filter-group > div {
+  padding: 6px 10px 10px;
+  border-top: 1px solid rgba(201, 162, 82, 0.16);
+}
+
+/* Results Grid, Uniform 30x30 Icon Box, Action Glyphs & Preview Drawer */
+.sns-editor-dialog.sns-catalog .catalog-results {
+  background: #141110;
+  border: 1px solid #524334;
+  border-radius: 4px;
+  padding: 0 5px 6px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-results > header.catalog-results-header {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 100px 48px 86px;
+  gap: 8px;
+  align-items: center;
+  background: #1d1816;
+  border-bottom: 1px solid #6b5842;
+  color: #d8c5a0;
+  padding: 7px 10px;
+  font: 700 11px/1.2 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-results > header.catalog-results-header span:first-child {
+  grid-column: 1 / 4;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-results > header.catalog-results-header span:nth-child(2) {
+  grid-column: 4;
+  text-align: center;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-results > header.catalog-results-header.catalog-header-prices {
+  grid-template-columns: 30px minmax(0, 1fr) 96px 48px 72px 86px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-results > header.catalog-results-header.catalog-header-prices span:nth-child(3) {
+  grid-column: 5;
+  text-align: right;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 100px 48px 86px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  margin: 3px 0;
+  border-radius: 3px;
+  border: 1px solid rgba(139, 115, 85, 0.18);
+  border-left: 3px solid var(--sns-tone-accent, rgba(139, 115, 85, 0.4));
+  background: #1c1817;
+  min-height: 44px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row.catalog-row-prices {
+  grid-template-columns: 30px minmax(0, 1fr) 96px 48px 72px 86px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row:nth-of-type(even) {
+  background: #161312;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row:hover {
+  background: #26201e;
+  border-color: rgba(201, 162, 82, 0.42);
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row.is-expanded {
+  background: #231d1b;
+  border-color: rgba(201, 162, 82, 0.58);
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-icon {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  background: #2f2a24;
+  border: 1px solid #9c7842;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-icon img,
+.sns-editor-dialog.sns-catalog .catalog-row > img {
+  width: 24px;
+  height: 24px;
+  max-width: 24px;
+  max-height: 24px;
+  object-fit: contain;
+  display: block;
+  border: 0;
+  flex: none;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-title-line .catalog-title {
+  min-width: 0;
+  flex: 0 1 auto;
+  font: 700 13px/1.25 SnsRoboto, Arial, sans-serif;
+  color: #f4ead4;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-title-line .sns-action-glyph {
+  flex: none;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-kind {
+  font: 700 10px/1.2 SnsCondensed, Arial, sans-serif;
+  color: #cbb999;
+  text-transform: uppercase;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-level {
+  font: 700 12px/1.2 SnsRoboto, Arial, sans-serif;
+  text-align: center;
+  color: #f0dfb9;
+  background: rgba(44, 34, 30, 0.78);
+  border: 1px solid rgba(201, 162, 82, 0.3);
+  border-radius: 3px;
+  padding: 2px 4px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-actions button {
+  min-width: 22px;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  border: 1px solid rgba(201, 162, 82, 0.25);
+  border-radius: 3px;
+  background: rgba(34, 27, 24, 0.85);
+  color: #d8c08e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-actions button:hover:not(:disabled) {
+  border-color: var(--sns-gold, #c9a252);
+  background: rgba(107, 13, 10, 0.55);
+  color: #fff6e5;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-actions button.catalog-add:not(:disabled) {
+  background: rgba(107, 13, 10, 0.72);
+  border-color: rgba(201, 162, 82, 0.55);
+  color: #fff6e5;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row-actions .catalog-action-spacer {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row > .sns-inline-drawer.catalog-preview-drawer {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 6px 0 2px;
+  padding: 10px 14px;
+  border: 1px solid #6b5842;
+  border-left: 3px solid var(--sns-primary, #6b0d0a);
+  background: #191514;
+  color: #f2e8d2;
+  border-radius: 0 4px 4px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row > .catalog-preview-drawer .sns-inline-drawer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0 0 8px;
+  border-top: 0;
+  border-bottom: 1px dashed rgba(201, 162, 82, 0.26);
+  color: #e8d8b6;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row > .catalog-preview-drawer .sns-inline-drawer-meta > span:not(.sns-tag) {
+  background: rgba(201, 162, 82, 0.12);
+  border: 1px solid rgba(201, 162, 82, 0.28);
+  border-radius: 3px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row > .catalog-preview-drawer .sns-inline-rich {
+  line-height: 1.5;
+}
+
+.sns-editor-dialog.sns-catalog .catalog-row > .catalog-preview-drawer .sns-inline-drawer-meta.tags {
+  padding: 8px 0 0;
+  border-bottom: 0;
+  border-top: 1px dashed rgba(201, 162, 82, 0.26);
+  gap: 4px;
+}

@@ -1,6 +1,7 @@
 import {SnsHandlebarsApplicationMixin} from './view-state.mjs';
 import {damageTriggerState,jutsuDamageRecord} from './jutsu-damage-trigger.mjs';
 import {SnsCheckDialog} from './check-dialog.mjs';
+import {rollMessageMode} from './message-mode.mjs';
 import {readJutsuUse,resolveJutsuEffects,isResolver,effectRows,effectOutcome,needsHit,needsResistance,attackOutcome,versusDifficulty,rolledCheck} from './jutsu-application.mjs';
 import {recordedSkills} from './recorded-skills.mjs';
 import {checkFlavor} from './chat-card.mjs';
@@ -24,8 +25,9 @@ export class SnsJutsuResolution extends SnsHandlebarsApplicationMixin(foundry.ap
   if(actor.type==='shinobi')dialog=await SnsCheckDialog.prompt(actor,key,'Resistência / defesa · '+this.use.name);
   else{let precision=key.startsWith('attribute:')?actor.system.attributes[key.slice(10)]:key.startsWith('skill:')?recordedSkills(actor.system).find(s=>s.key===key.slice(6)&&!s.untrained)?.precision:actor.system.stats[key];if(!Number.isInteger(precision))throw Error('Informe a precisão do alvo para este teste.');dialog=await SnsCheckDialog.promptRecorded(actor,{key,name:'Resistência / defesa · '+this.use.name,precision});}
   if(!dialog||!isResolver())return null;
-  const roll=await new foundry.dice.Roll(dialog.spec.formula).evaluate();
-  await roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{'sns-v14-dev':{check:{actorImg:actor.img,key},...(resistance?{testOutcome:{dc:row.dc,result:versusDifficulty(rolledCheck(roll,dialog.spec),row.dc)}}:{}),jutsuDefense:{messageUuid:this.message.uuid,targetUuid:actor.uuid}}}},{messageMode:dialog.messageMode});
+  const messageMode=rollMessageMode(dialog.messageMode);
+  const roll=await new foundry.dice.Roll(dialog.spec.formula).evaluate({allowInteractive:messageMode!=='blind'});
+  await roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{'sns-v14-dev':{messageMode,check:{actorImg:actor.img,key},...(resistance?{testOutcome:{dc:row.dc,result:versusDifficulty(rolledCheck(roll,dialog.spec),row.dc)}}:{}),jutsuDefense:{messageUuid:this.message.uuid,targetUuid:actor.uuid}}}},{messageMode});
   return rolledCheck(roll,dialog.spec);
  }
  static async defend(event,target){

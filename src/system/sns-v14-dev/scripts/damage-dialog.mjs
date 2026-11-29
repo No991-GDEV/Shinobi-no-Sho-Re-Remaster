@@ -7,6 +7,7 @@ import {mayResolveDamage,armorProtection,registerProtection,applyDamage,undoDama
 import {applyPacketDamage,packetSpecFor} from './damage-chat.mjs';
 import {attackOutcome,rolledCheck} from './jutsu-outcomes.mjs';
 import {SnsCheckDialog} from './check-dialog.mjs';
+import {rollMessageMode} from './message-mode.mjs';
 import {characteristicEffects} from './characteristic-effects.mjs';
 import {conditionPenalty} from './condition-effects.mjs';
 import {checkFlavor} from './chat-card.mjs';
@@ -54,7 +55,7 @@ export class SnsDamageDialog extends SnsHandlebarsApplicationMixin(foundry.appli
   this.capture();const actor=this.targets[Number(target.dataset.index)],key=safeTargetKey(actor.uuid),mode=this.element.querySelector('[name="'+key+'_defense"]').value;let hit;
   try{
    if(mode==='fixed'){const fixed=actor.type==='shinobi'?actor.system.derived.fixedDodge:Number.isInteger(actor.system.stats.esq)?9+actor.system.stats.esq+conditionPenalty(characteristicEffects(actor),'esq'):null;if(!Number.isFinite(fixed))throw Error('Esquiva fixa não informada.');hit=attackOutcome(this.packet.attack,fixed,{fixed:true,criticalAt:this.packet.profile.criticalAt});}
-   else{const name='Defesa · '+this.packet.name;const dialog=actor.type==='shinobi'?await SnsCheckDialog.prompt(actor,mode,name):await SnsCheckDialog.promptRecorded(actor,{key:mode,name,precision:actor.system.stats[mode]});if(!dialog||!mayResolveDamage())return;const roll=await new foundry.dice.Roll(dialog.spec.formula).evaluate();await roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor(dialog.spec)},{messageMode:dialog.messageMode});hit=attackOutcome(this.packet.attack,rolledCheck(roll,dialog.spec),{criticalAt:this.packet.profile.criticalAt});}
+   else{const name='Defesa · '+this.packet.name;const dialog=actor.type==='shinobi'?await SnsCheckDialog.prompt(actor,mode,name):await SnsCheckDialog.promptRecorded(actor,{key:mode,name,precision:actor.system.stats[mode]});if(!dialog||!mayResolveDamage())return;const messageMode=rollMessageMode(dialog.messageMode);const roll=await new foundry.dice.Roll(dialog.spec.formula).evaluate({allowInteractive:messageMode!=='blind'});await roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{'sns-v14-dev':{messageMode}}},{messageMode});hit=attackOutcome(this.packet.attack,rolledCheck(roll,dialog.spec),{criticalAt:this.packet.profile.criticalAt});}
    this.drafts[key].hit=hit;await this.render({force:true});if(hit==='pending')ui.notifications.warn('Empate. Informe o desempate e o grau da última rolagem.');
   }catch(e){ui.notifications.warn(e.message);}
  }

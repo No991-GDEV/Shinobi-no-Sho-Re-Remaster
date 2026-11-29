@@ -1,4 +1,5 @@
 import {activationCard} from './activation-card.mjs';
+import {createChatCard} from './message-mode.mjs';
 import {actorCombat} from './effect-duration.mjs';
 import {withEffectLock} from './effect-lifecycle.mjs';
 import {ACTIVATION_RULES,activationRows,resolveActiveAptitude,activationChange,upkeepChange} from './active-aptitudes.mjs';
@@ -38,7 +39,7 @@ export async function toggleActiveAptitude(actor,id){
   const patch={'system.activeAptitudes':updated};if(active&&r.cost>0)patch['system.resources.chakra.value']=change.chakra;
   await actor.update(patch);});
   if(r.transplanted)return;
-  await foundry.documents.ChatMessage.create({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:activationCard(r,active),flags:{'sns-v14-dev':{activation:{sourceId:row.sourceId,active,chakraCost:active?r.cost:0}}}});
+  await createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:activationCard(r,active),flags:{'sns-v14-dev':{activation:{sourceId:row.sourceId,active,chakraCost:active?r.cost:0}}}});
  }catch(error){ui.notifications.warn(error.message);}finally{pending.delete(actor);}
 }
 export async function payAptitudeUpkeep(actor,id){
@@ -54,6 +55,6 @@ export async function payAptitudeUpkeep(actor,id){
   if(actorCombat(actor)||JSON.stringify(actor.system.activeAptitudes)!==before)throw Error('O turno ou a aptidão mudou. Tente novamente.');
   change=upkeepChange(actor,activationRows(actor).find(r=>r.id===id),{user:game.user.id,at:new Date().toISOString()});
   await actor.update({'system.activeAptitudes':actor.system.activeAptitudes.map(s=>s.id===id?change.row:s),'system.resources.chakra.value':change.chakra});});
-  await foundry.documents.ChatMessage.create({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:'<div class="sns-chat-card"><strong>'+escapeHtml(r.sourceName)+'</strong><p>Manutenção: 1 turno · Chakra '+r.upkeep+' · '+change.chakra+' restantes.</p>'+(change.chakra===0?'<p>Chakra 0 · Colapso do Olho: teste Vigor e resolva a drenagem (Enciclopédia, p.14).</p>':'')+'</div>',flags:{'sns-v14-dev':{activation:{sourceId:row.sourceId,event:'upkeep',chakraCost:r.upkeep}}}});
+  await createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:'<div class="sns-chat-card"><strong>'+escapeHtml(r.sourceName)+'</strong><p>Manutenção: 1 turno · Chakra '+r.upkeep+' · '+change.chakra+' restantes.</p>'+(change.chakra===0?'<p>Chakra 0 · Colapso do Olho: teste Vigor e resolva a drenagem (Enciclopédia, p.14).</p>':'')+'</div>',flags:{'sns-v14-dev':{activation:{sourceId:row.sourceId,event:'upkeep',chakraCost:r.upkeep}}}});
  }catch(error){ui.notifications.warn(error.message);}finally{pending.delete(actor);}
 }

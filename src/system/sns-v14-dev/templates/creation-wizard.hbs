@@ -9,12 +9,22 @@
 </span>
 {{/inline}}
 <div class="creation-wizard-frame">
+  <header class="creation-hero-banner">
+    <div class="creation-hero-left">
+      <img class="creation-hero-portrait" src="{{actor.img}}" alt="">
+      <div class="creation-hero-title">
+        <h2>{{actor.name}}</h2>
+        <p>{{title}} · {{villageLabel}} · <span class="creation-hero-status">{{#if state.completed}}Concluído{{else}}{{#if evolution}}Evolução em andamento{{else}}Criação em andamento{{/if}}{{/if}}</span></p>
+      </div>
+    </div>
+    <div class="creation-nc-seal" title="Nível de Campanha atual">
+      <small>NC</small>
+      <strong>{{nc}}</strong>
+    </div>
+  </header>
+
+  <div class="creation-workspace">
   <aside class="creation-steps">
-    <header class="creation-steps-head">
-      <h2>{{title}}</h2>
-      <p class="creation-actor-name">{{actor.name}} · NC {{nc}}</p>
-      <p class="creation-phase">{{#if state.completed}}Etapa concluída{{else}}{{#if evolution}}Evolução em andamento{{else}}Criação em andamento{{/if}}{{/if}}</p>
-    </header>
     <ol class="creation-step-list">
       {{#each state.steps}}
       <li>
@@ -25,6 +35,17 @@
       </li>
       {{/each}}
     </ol>
+    {{#if sidebarBudgets.length}}
+    <div class="creation-sidebar-budgets" aria-label="Resumo de pontos">
+      <h4>Orçamentos</h4>
+      {{#each sidebarBudgets}}
+      <div class="creation-mini-meter {{#if over}}is-over{{/if}}">
+        <div class="creation-mini-meter-head"><span>{{label}}</span><strong>{{spent}} / {{granted}}</strong></div>
+        <div class="creation-mini-meter-track"><div class="creation-mini-meter-fill" style="width:{{percent}}%"></div></div>
+      </div>
+      {{/each}}
+    </div>
+    {{/if}}
   </aside>
 
   <section class="creation-panel" data-panel="{{state.stepId}}">
@@ -258,4 +279,5 @@
       {{#if state.nextStepId}}<button type="button" class="creation-action" data-action="chooseStep" data-step="{{state.nextStepId}}">{{#if (snsIsTab state.nextStepId "review")}}Revisar ficha{{else}}Próximo{{/if}}</button>{{/if}}
     </footer>
   </section>
+  </div>
 </div>

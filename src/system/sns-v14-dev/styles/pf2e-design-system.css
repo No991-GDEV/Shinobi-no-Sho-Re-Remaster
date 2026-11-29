@@ -1,0 +1,1254 @@
+/* PF2e Design System Layer for SNS — unified visual language across PC, NPC/Supporting, Item sheets, Dialogs, Catalog & Chat */
+
+:is(.sns-sheet, .sns-support-sheet, .sns-item-sheet, .sns-editor-dialog, .sns-check-dialog, .sns-effect-editor, .sns-effects-hud, .sns-chat-message, .sns-catalog) {
+  --sns-primary: #6b0d0a;
+  --sns-primary-hover: #861410;
+  --sns-secondary: #2c221e;
+  --sns-secondary-hover: #43322b;
+  --sns-gold: #c9a252;
+  --sns-jade: #245836;
+  --sns-chakra: #1e5a78;
+  --sns-tertiary: #e9d7a1;
+  --sns-alt: #786452;
+  --sns-parchment: #f1edea;
+  --sns-rule-grad: linear-gradient(90deg, #f1edea, #d5cac5);
+  --sns-border-subtle: rgba(120, 100, 82, 0.28);
+}
+
+/* PF2e section headings & flat controls */
+.sns-sheet header.pf-section {
+  border-bottom: 1px solid #b6a895;
+  padding-bottom: 2px;
+  margin: 12px 0 6px;
+}
+
+.sns-sheet header.pf-section:first-child {
+  margin-top: 0;
+}
+
+.sns-sheet header.pf-section h2,
+.sns-sheet header.pf-section h3 {
+  font: 700 15px/1.3 SnsEczar, SnsGelasio, Georgia, serif;
+  color: var(--sns-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.sns-sheet header.pf-section .controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-sheet header.pf-section .controls button,
+.sns-sheet .pf-stowed-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  min-height: 22px;
+  padding: 1px 7px;
+  border: 1px solid #b6a895;
+  border-radius: 2px;
+  background: rgba(255, 252, 246, 0.72);
+  color: var(--sns-primary);
+  font: 700 11px/1 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet header.pf-section .controls button:hover,
+.sns-sheet .pf-stowed-toggle:hover {
+  background: #fff;
+  border-color: var(--sns-primary);
+}
+
+.sns-sheet .pf-stowed-toggle.is-inactive {
+  opacity: 0.65;
+}
+
+/* PF2e gradient list dividers */
+.sns-sheet :is(.strike-row, .entry-line, .feature-row, .inventory-row, .formula-row, .sns-jutsu-row),
+.sns-support-sheet .ability-entry {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, #f1edea, #d5cac5) 1 repeat;
+}
+
+/* PF2e compact action/attack/damage buttons */
+.pf-btn-primary,
+.sns-sheet .strike-buttons button.pf-btn-primary,
+.sns-support-sheet .npc-weapon-checks button.pf-btn-primary {
+  background: var(--sns-primary);
+  border: 1px solid #a88750;
+  color: #fff6e5;
+  border-radius: 2px;
+  font: 700 11px/1.2 SnsCondensed, Arial, sans-serif;
+  padding: 2px 7px;
+  min-height: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.pf-btn-primary:hover:not(:disabled),
+.sns-sheet .strike-buttons button.pf-btn-primary:hover:not(:disabled) {
+  background: var(--sns-primary-hover);
+}
+
+.pf-btn-secondary,
+.sns-sheet .strike-buttons button.pf-btn-secondary,
+.sns-support-sheet .npc-weapon-checks button.pf-btn-secondary {
+  background: var(--sns-secondary);
+  border: 1px solid var(--sns-gold);
+  color: #fff6e5;
+  border-radius: 2px;
+  font: 700 11px/1.2 SnsCondensed, Arial, sans-serif;
+  padding: 2px 7px;
+  min-height: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.pf-btn-secondary:hover:not(:disabled),
+.sns-sheet .strike-buttons button.pf-btn-secondary:hover:not(:disabled) {
+  background: var(--sns-secondary-hover);
+}
+
+.pf-btn-aux,
+.sns-sheet button.pf-btn-aux {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #e6dfd3;
+  border: 1px solid #a89982;
+  color: #2e261f;
+  border-radius: 2px;
+  font: 700 10.5px/1.2 SnsCondensed, Arial, sans-serif;
+  padding: 1px 6px;
+  min-height: 20px;
+  height: 20px;
+  width: auto;
+  cursor: pointer;
+}
+
+.pf-btn-aux:hover:not(:disabled),
+.sns-sheet button.pf-btn-aux:hover:not(:disabled) {
+  background: #dcd2c1;
+  border-color: var(--sns-primary);
+  color: var(--sns-primary);
+}
+
+.pf-icon-btn,
+.sns-sheet .entry-controls button.pf-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #655b4e;
+  cursor: pointer;
+}
+
+.pf-icon-btn:hover:not(:disabled),
+.sns-sheet .entry-controls button.pf-icon-btn:hover:not(:disabled) {
+  color: var(--sns-primary);
+}
+
+/* Official PF2e framed .item-summary drawer */
+.sns-sheet .sns-inline-drawer.item-summary,
+.sns-support-sheet .sns-inline-drawer.item-summary {
+  flex: 1 0 100%;
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-image-repeat: repeat;
+  border-image-slice: 11;
+  border-image-source: url("../assets/frame-elegant.svg");
+  border-image-width: 14px;
+  border-style: double;
+  background: rgba(252, 249, 244, 0.88);
+  padding: 0.5rem 0.85rem 0.7rem;
+  margin: 6px 0;
+  border-radius: 0;
+  font: 12.5px/1.45 SnsRoboto, Arial, sans-serif;
+  color: #2b241d;
+}
+
+.sns-inline-drawer.item-summary .item-properties.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 6px 0 0;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(120, 100, 82, 0.3);
+}
+
+.sns-inline-drawer.item-summary .sns-inline-rich p {
+  margin: 0 0 5px;
+}
+
+.sns-inline-drawer.item-summary .sns-inline-rich > :last-child {
+  margin-bottom: 0;
+}
+
+/* Preserve dark contrast inside Compendium Browser */
+.sns-catalog .catalog-row > .sns-inline-drawer.item-summary.catalog-preview-drawer {
+  grid-column: 1 / -1;
+  width: 100%;
+  border-image: none;
+  border: 1px solid #6b5a44;
+  border-left: 3px solid #9d2318;
+  background: #181622;
+  color: #f2e8d2;
+  padding: 9px 11px;
+  margin-top: 6px;
+}
+
+/* =========================================================
+   PHASE 2: PF2e Inventory & Coinage (.coinage + item-line)
+   ========================================================= */
+.sns-sheet .coinage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.sns-sheet .coinage .currency {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid #8c7b65;
+  background: linear-gradient(180deg, #87745c, #74634d);
+  color: #fff8eb;
+  border-radius: 2px;
+  font: 700 13px/1.2 SnsGelasio, Georgia, serif;
+}
+
+.sns-sheet .coinage .currency li.label {
+  text-transform: uppercase;
+  font: 700 12px/1.2 SnsCondensed, Arial, sans-serif;
+  letter-spacing: 0.04em;
+  color: var(--sns-tertiary);
+  margin-right: 4px;
+}
+
+.sns-sheet .coinage .currency li.denomination.ryo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  margin-right: auto;
+  background: rgba(255, 250, 240, 0.9);
+  color: #2f241e;
+  border-radius: 2px;
+  font: 700 15px/1.2 SnsGelasio, Georgia, serif;
+}
+
+.sns-sheet .coinage .currency li.denomination.ryo i {
+  color: #9e6b17;
+}
+
+.sns-sheet .coinage .currency .coin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid rgba(233, 215, 161, 0.55);
+  border-radius: 2px;
+  background: rgba(24, 16, 12, 0.35);
+  color: #fff6e5;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sns-sheet .coinage .currency .coin-btn:hover:not(:disabled) {
+  background: var(--sns-primary);
+  border-color: var(--sns-tertiary);
+}
+
+.sns-sheet .coinage .currency .coin-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.sns-sheet .inventory-header,
+.sns-sheet .inventory-row {
+  grid-template-columns: minmax(0, 1fr) 64px 56px 50px 76px;
+  gap: 4px 6px;
+}
+
+.sns-sheet .inventory-header {
+  background: #786452;
+  color: #fff8ee;
+  border: 1px solid #9c8c75;
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 232, 0.28);
+  padding: 3px 8px;
+}
+
+.sns-sheet .inventory-row {
+  padding: 4px 6px;
+  min-height: 34px;
+}
+
+.sns-sheet .inventory-row .item-price {
+  text-align: right;
+  font: 600 11.5px/1.2 SnsCondensed, Arial, sans-serif;
+  color: #5c4b39;
+  white-space: nowrap;
+}
+
+.sns-sheet .inventory-row .entry-controls button.is-carried {
+  color: var(--sns-primary);
+}
+
+/* =========================================================
+   PHASE 3: PF2e Actions Tab (strike.hbs + action.hbs + toggles)
+   ========================================================= */
+.sns-sheet .pf-toggles-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--sns-border-subtle);
+  background: rgba(255, 251, 244, 0.65);
+  border-radius: 2px;
+}
+
+.sns-sheet .pf-toggles-list label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font: 600 12px/1.2 SnsRoboto, Arial, sans-serif;
+  color: #2f241e;
+  cursor: pointer;
+}
+
+.sns-sheet .pf-toggles-list input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--sns-primary);
+}
+
+.sns-sheet .strikes-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.sns-sheet .strikes-list li.strike-row[hidden] {
+  display: none !important;
+}
+
+.sns-sheet .strikes-list li.strike-row {
+  display: grid;
+  grid-template:
+    "img content" min-content
+    "summary summary" min-content / 2.6rem minmax(0, 1fr);
+  gap: 4px 8px;
+  padding: 6px 4px;
+  align-items: start;
+}
+
+.sns-sheet .strikes-list li.strike-row > .strike-icon {
+  grid-area: img;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 2px;
+  margin: 2px 0 0;
+  border: 1px solid #9c7842;
+  border-radius: 3px;
+  background: #2f2a24;
+  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.5), 0 0 0 1px #f3e8c4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sns-sheet .strikes-list li.strike-row > .strike-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.sns-sheet .strikes-list li.strike-row > .strike-icon i.strike-die-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 18, 14, 0.8);
+  color: #fff6de;
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.sns-sheet .strikes-list li.strike-row > .strike-icon:hover i.strike-die-overlay {
+  opacity: 1;
+}
+
+.sns-sheet .strikes-list li.strike-row > .strike-body {
+  grid-area: content;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sns-sheet .strike-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-sheet .strike-title-row .strike-name {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font: 700 14.5px/1.25 SnsGelasio, Georgia, serif;
+}
+
+.sns-sheet .strike-title-row .strike-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.sns-sheet .strike-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.sns-sheet .alt-usage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sns-sheet .alt-usage-label {
+  font: 700 10.5px/1 SnsCondensed, Arial, sans-serif;
+  color: #6b5b49;
+  text-transform: uppercase;
+  min-width: 24px;
+}
+
+.sns-sheet .auxiliary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 1px;
+}
+
+/* PF2e action.hbs list grid */
+.sns-sheet .pf-actions .entry-line {
+  display: grid;
+  grid-template:
+    "icon name controls" auto
+    "summary summary summary" auto / 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px 8px;
+  padding: 5px 4px;
+}
+
+.sns-sheet .pf-actions .entry-line > .jutsu-chat-icon {
+  grid-area: icon;
+}
+
+.sns-sheet .pf-actions .entry-line > .entry-name {
+  grid-area: name;
+  min-height: 22px;
+  font: 600 13.5px/1.25 SnsGelasio, Georgia, serif;
+}
+
+.sns-sheet .pf-actions .entry-line > .entry-controls {
+  grid-area: controls;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sns-sheet .sns-basic-reaction {
+  border-top: 0;
+  padding: 5px 4px;
+}
+
+/* =========================================================
+   PHASE 4–7: Supporting, Item Sheets, Dialogs & Chat Cards
+   ========================================================= */
+.sns-support-sheet .coinage-inline-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sns-support-sheet .coinage-inline-controls button {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 1px solid rgba(255, 248, 232, 0.45);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff6e5;
+  font-size: 10.5px;
+}
+
+.sns-editor-dialog .window-content {
+  border-radius: 2px;
+}
+
+.sns-ryo-dialog .ryo-preview {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: rgba(120, 100, 82, 0.14);
+  border-left: 3px solid var(--sns-primary);
+  font: 700 12px/1.3 SnsRoboto, Arial, sans-serif;
+  margin-top: 6px;
+}
+
+.sns-chat-message .sns-chat-tags {
+  border-bottom: 2px groove #d8ccb3;
+  padding-bottom: 4px;
+  margin-bottom: 5px;
+}
+
+/* Phase 4: Jutsus, Skills, Features & Character Tab PF2e Polish */
+.sns-sheet .power-block {
+  border: 1px solid #d0c5b4;
+  border-radius: 2px;
+  margin-bottom: 12px;
+  background: rgba(255, 253, 249, 0.55);
+}
+
+.sns-sheet .power-block > .power-heading {
+  background: linear-gradient(90deg, #5e0000 0%, #7d1616 70%, #982828 100%);
+  color: #fff6e8;
+  padding: 5px 8px;
+}
+
+.sns-sheet .power-block > .power-heading .power-title {
+  color: #fff6e8;
+  font: 700 15px/1.2 SnsGelasio, Georgia, serif;
+}
+
+.sns-sheet .power-block > .power-heading .pf-icon-btn {
+  color: #f4e6cf;
+}
+
+.sns-sheet .power-block > .jutsu-columns {
+  background: var(--sns-alt);
+  color: #fff8eb;
+  font: 700 11px/1.4 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  padding: 3px 8px;
+}
+
+.sns-sheet .sns-jutsu-row {
+  padding: 5px 8px;
+}
+
+.sns-sheet .sns-jutsu-row:not(:last-child),
+.sns-sheet .feature-list .feature-row:not(:last-child) {
+  border-bottom: 1px solid transparent;
+  border-image: var(--sns-rule-grad) 1;
+}
+
+.sns-sheet .pf-skills .pf-skill {
+  padding: 3px 4px;
+  border-bottom: 1px solid transparent;
+  border-image: var(--sns-rule-grad) 1;
+}
+
+.sns-sheet .character-body .attributes .ability {
+  border: 1px solid var(--sns-border-subtle);
+  background: rgba(255, 252, 246, 0.7);
+  border-radius: 2px;
+}
+
+/* Phase 5: Supporting Actor (NPC, Companion, Party, Loot) PF2e Polish */
+.sns-support-sheet .ability-entry {
+  border-bottom: 1px solid transparent;
+  border-image: var(--sns-rule-grad) 1;
+}
+
+.sns-support-sheet .npc-weapon-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0;
+}
+
+/* Phase 6: Item Sheet, Effect Sheet & Dialog PF2e Polish */
+.sns-document.pf-item-form > header.sheet-header,
+.sns-document .pf-item-form > header.sheet-header {
+  background: linear-gradient(135deg, #4b0808, #5e0000);
+  color: #f9f2e4;
+  padding: 6px 10px;
+  border-radius: 2px;
+}
+
+.sns-document .pf-item-form > header.sheet-header input[name="name"],
+.sns-document.pf-item-form > header.sheet-header input[name="name"] {
+  color: #fff8eb;
+  background: rgba(0, 0, 0, 0.25);
+  border-color: rgba(233, 215, 161, 0.45);
+}
+
+.sns-document .pf-item-form > header.sheet-header input::placeholder,
+.sns-document.pf-item-form > header.sheet-header input::placeholder {
+  color: rgba(255, 246, 229, 0.7);
+}
+
+.sns-document .pf-item-form > header.sheet-header .level,
+.sns-document .pf-item-form > header.sheet-header .level span,
+.sns-document.pf-item-form > header.sheet-header .level,
+.sns-document.pf-item-form > header.sheet-header .level span {
+  color: #e9d7a1;
+}
+
+.sns-document .pf-item-form > header.sheet-header .level input,
+.sns-document.pf-item-form > header.sheet-header .level input {
+  color: #fff8eb;
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(233, 215, 161, 0.45);
+}
+
+.sns-document .pf-item-form > header.sheet-header .tags,
+.sns-document.pf-item-form > header.sheet-header .tags {
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 2px;
+}
+
+.sns-document .pf-item-form > header.sheet-header .tags input,
+.sns-document.pf-item-form > header.sheet-header .tags input {
+  color: #fff8eb;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(233, 215, 161, 0.35);
+}
+
+.sns-effect-editor .sns-effect-editor-header {
+  background: linear-gradient(135deg, #4b0808, #5e0000);
+  color: #f9f2e4;
+  border-radius: 2px;
+}
+
+.sns-effect-editor .sns-effect-save {
+  background: var(--sns-primary, #6b0d0a);
+  color: #fff8ea;
+  border: 1px solid #3c0000;
+  border-radius: 2px;
+}
+
+.check-modifiers-content .roll-submit {
+  background: var(--sns-primary, #6b0d0a);
+  color: #fff8ea;
+  border: 1px solid #3c0000;
+  border-radius: 2px;
+  font: 700 13px/1.3 SnsRoboto, Arial, sans-serif;
+}
+
+/* Phase 7: Compendium Browser & Chat Card PF2e Polish */
+.sns-catalog .catalog-row:not(:last-child) {
+  border-bottom: 1px solid rgba(190, 174, 152, 0.35);
+}
+
+.sns-chat-message {
+  font-family: SnsRoboto, Arial, sans-serif;
+}
+
+.sns-chat-message .sns-technique-card header.sns-technique-title,
+.sns-chat-message .sns-item-chat-card header.sns-card-header {
+  border-bottom: 2px groove #d8ccb3;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+.sns-chat-message .card-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 4px;
+}
+
+/* =========================================================
+   PHASE 8: Collapse / Minimized Window, PF2e Containers, PF2e Rules Tab & Naruto Shinobi Identity
+   ========================================================= */
+
+/* Fix double-click titlebar collapse (override min-width/min-height/flex .window-content) */
+:is(.sns-sheet-app, .sns-support-sheet, .sns-item-sheet, .sns-document, .sns-editor-dialog).minimized {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+}
+
+:is(.sns-sheet-app, .sns-support-sheet, .sns-item-sheet, .sns-document, .sns-editor-dialog).minimized > .window-content {
+  display: none !important;
+}
+
+/* PF2e Container tree in Inventory */
+.sns-sheet .sns-containers-section {
+  margin-bottom: 10px;
+}
+
+.sns-sheet .sns-container-group {
+  border-bottom: 1px solid var(--sns-border-subtle);
+}
+
+.sns-sheet .sns-container-group.is-drop-target {
+  outline: 2px dashed var(--sns-primary);
+  background: rgba(104, 5, 0, 0.08);
+}
+
+.sns-sheet .sns-container-contents {
+  margin-left: 16px;
+  padding-left: 8px;
+  border-left: 2px solid #b5a48b;
+  background: rgba(255, 250, 240, 0.38);
+}
+
+.sns-sheet .inventory-row.is-container {
+  background: rgba(120, 100, 82, 0.08);
+  font-weight: 700;
+}
+
+/* PF2e Rules Tab (.nerd-details, .rule-element-forms, .create-rule-element) */
+.sns-item-sheet .nerd-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  margin-bottom: 8px;
+  border: 1px solid #b8ab94;
+  border-radius: 2px;
+  background: rgba(255, 251, 244, 0.65);
+}
+
+.sns-item-sheet .nerd-details .form-group {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.sns-item-sheet .nerd-details .form-group label {
+  font: 700 11px/1.2 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  color: #514739;
+  margin: 0;
+}
+
+.sns-item-sheet .nerd-details input[readonly] {
+  font-family: monospace;
+  font-size: 11px;
+  height: 23px;
+  padding: 2px 6px;
+  background: rgba(53, 47, 35, 0.08);
+  border: 1px solid #c5b9a5;
+}
+
+.sns-item-sheet .rule-element-forms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.sns-item-sheet .rule-element-card {
+  border: 1px solid #b5a48b;
+  border-left: 3px solid var(--sns-primary);
+  border-radius: 2px;
+  background: rgba(255, 252, 246, 0.8);
+  padding: 6px 8px;
+}
+
+.sns-item-sheet .rule-element-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.sns-item-sheet .rule-element-key {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: var(--sns-primary);
+  color: #fff6e5;
+  font: 700 11px/1.3 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+}
+
+.sns-item-sheet .rule-element-summary {
+  flex: 1;
+  min-width: 0;
+  font: 600 12px/1.25 SnsRoboto, Arial, sans-serif;
+  color: #2f241e;
+}
+
+.sns-item-sheet .rule-element-json {
+  margin: 0;
+  padding: 4px 6px;
+  background: rgba(35, 28, 22, 0.06);
+  border: 1px solid rgba(181, 164, 139, 0.45);
+  border-radius: 2px;
+  font: 11px/1.35 monospace;
+  color: #352b22;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.sns-item-sheet .create-rule-element {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.sns-item-sheet .create-rule-element select {
+  flex: 1;
+  height: 26px;
+}
+
+.sns-item-sheet .create-rule-element button {
+  white-space: nowrap;
+  height: 26px;
+  padding: 0 10px;
+  background: var(--sns-primary);
+  color: #fff6e5;
+  border: 1px solid #3c0000;
+  border-radius: 2px;
+  font: 700 11px/1 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+}
+
+/* Costable Features / Clan / Hijutsu GM Cost Panel & Badge */
+.sns-item-sheet .sns-feature-cost-panel {
+  border: 1px solid #c2a775;
+  border-left: 3px solid #680500;
+  background: rgba(235, 224, 200, 0.55);
+  padding: 7px 9px;
+  margin: 8px 0;
+  border-radius: 2px;
+}
+
+.sns-item-sheet .sns-feature-cost-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.sns-item-sheet .sns-feature-cost-row label {
+  flex: 1;
+  min-width: 180px;
+  margin: 0;
+}
+
+.sns-feature-cost-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: #5e0000;
+  color: #fff6e5;
+  font: 700 10.5px/1.4 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sns-feature-cost-badge.is-free {
+  background: #23583a;
+  color: #ebfff3;
+}
+
+/* =========================================================
+   Naruto Shinobi no Sho Identity & Dramatic Special Power Activations
+   ========================================================= */
+@keyframes snsChakraPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(44, 160, 232, 0.35), 0 0 8px rgba(44, 160, 232, 0.16); }
+  50% { box-shadow: 0 0 0 1px rgba(44, 160, 232, 0.72), 0 0 14px rgba(44, 160, 232, 0.32); }
+}
+
+@keyframes snsBijuuFlare {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(217, 74, 22, 0.4), 0 0 10px rgba(217, 74, 22, 0.18); }
+  50% { box-shadow: 0 0 0 1px rgba(235, 98, 28, 0.75), 0 0 16px rgba(235, 98, 28, 0.32); }
+}
+
+.sns-sheet .sns-transformations > article,
+.sns-support-sheet .sns-transformations > article {
+  border: 1px solid #c28e54;
+  border-left: 4px solid #9f220e;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(255, 247, 236, 0.9), rgba(244, 231, 212, 0.78));
+  padding: 9px 10px;
+  animation: snsBijuuFlare 4s ease-in-out infinite;
+}
+
+.sns-sheet .sns-transformations article > header strong {
+  color: #5e0000;
+  font: 700 15px/1.2 SnsEczar, SnsGelasio, Georgia, serif;
+}
+
+.sns-sheet .sns-transformations .mode-current {
+  border-radius: 2px;
+  border: 1px solid #e9d7a1;
+  background: linear-gradient(135deg, #7c140a, #b02b12);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.sns-sheet .sns-transformations .mode-buttons button.is-selected,
+.sns-sheet .sns-transformations .mode-buffs button.is-selected {
+  background: linear-gradient(135deg, #680500, #a31b0e);
+  border-color: #e9d7a1;
+  color: #fff8ea;
+  box-shadow: 0 1px 4px rgba(94, 0, 0, 0.35);
+}
+
+.sns-sheet .sns-action-toggles {
+  border: 1px solid rgba(182, 168, 149, 0.65);
+  border-left: 3px solid #1d6fa5;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(232, 241, 248, 0.45), rgba(255, 252, 246, 0.75));
+  padding: 6px 8px;
+  margin: 10px 0;
+}
+
+.sns-sheet .sns-quick-toggle.is-active,
+.sns-sheet .active-aptitude-row.is-active {
+  border-color: #1d6fa5;
+  background: linear-gradient(135deg, #103b5c, #1d6fa5);
+  color: #f4fbff;
+  animation: snsChakraPulse 3.6s ease-in-out infinite;
+}
+
+.sns-sheet .active-aptitude-row.is-active .entry-name,
+.sns-sheet .active-aptitude-row.is-active .activation-facts {
+  color: #f4fbff;
+}
+
+.sns-sheet .sns-legado-panel {
+  border: 1px solid #962226;
+  border-left: 4px solid #b31217;
+  background: linear-gradient(135deg, rgba(44, 10, 12, 0.92), rgba(79, 14, 18, 0.88));
+  color: #fcefe8;
+  border-radius: 3px;
+  padding: 8px 10px;
+}
+
+.sns-chat-message .sns-activation-card,
+.sns-chat-message .sns-technique-card {
+  border-left: 4px solid #680500;
+  padding-left: 6px;
+}
+
+.sns-chat-message .sns-technique-card header.sns-technique-title img {
+  border: 1px solid #d4af5a;
+  box-shadow: 0 0 0 1px #5e0000;
+  border-radius: 3px;
+}
+
+/* =========================================================
+   PHASE 9: Shinobi Action Glyphs, Resource Meters, Quick Steppers,
+   Elemental Tones & Thematic Special Power Banners
+   ========================================================= */
+
+/* Action Glyphs */
+.sns-action-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 1px solid rgba(120, 100, 82, 0.45);
+  background: rgba(120, 100, 82, 0.16);
+  color: #2f241e;
+  font: 700 11px/1 SnsCondensed, Arial, sans-serif;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.sns-action-glyph.is-standard {
+  background: var(--sns-primary, #6b0d0a);
+  border-color: var(--sns-gold, #c9a252);
+  color: #fff6e5;
+}
+
+.sns-action-glyph.is-move {
+  background: var(--sns-jade, #245836);
+  border-color: rgba(186, 224, 198, 0.5);
+  color: #effaf3;
+}
+
+.sns-action-glyph.is-full {
+  background: #3d110e;
+  border-color: var(--sns-gold, #c9a252);
+  color: var(--sns-tertiary, #e9d7a1);
+}
+
+.sns-action-glyph.is-reaction {
+  background: var(--sns-chakra, #1e5a78);
+  border-color: rgba(163, 214, 238, 0.55);
+  color: #eef8ff;
+}
+
+.sns-action-glyph.is-free {
+  background: var(--sns-secondary, #2c221e);
+  border-color: rgba(201, 162, 82, 0.55);
+  color: var(--sns-tertiary, #e9d7a1);
+}
+
+.sns-action-glyph.is-other {
+  background: rgba(120, 100, 82, 0.18);
+  border-color: rgba(120, 100, 82, 0.48);
+  color: #3a2e25;
+}
+
+/* Resource Meter Bars */
+.sns-meter-bar {
+  position: relative;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(34, 24, 20, 0.18);
+  border: 1px solid rgba(120, 100, 82, 0.42);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.sns-meter-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sns-jade, #245836), #327a4b);
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.sns-meter-fill.is-healthy {
+  background: linear-gradient(90deg, var(--sns-jade, #245836), #327a4b);
+}
+
+.sns-meter-fill.is-wounded {
+  background: linear-gradient(90deg, #a86c12, #d49222);
+}
+
+.sns-meter-fill.is-critical {
+  background: linear-gradient(90deg, var(--sns-primary, #6b0d0a), #b5241c);
+}
+
+.sns-meter-fill.is-down {
+  background: linear-gradient(90deg, #4b4340, #665c58);
+}
+
+.sns-meter-fill.is-chakra {
+  background: linear-gradient(90deg, #164861, var(--sns-chakra, #1e5a78), #2a7ca5);
+}
+
+/* Compact Quick Steppers (-5 / -1 / +1 / +5) */
+.sns-quick-steppers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.sns-quick-steppers button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-height: 20px;
+  padding: 0 3px;
+  border: 1px solid rgba(120, 100, 82, 0.48);
+  border-radius: 2px;
+  background: rgba(255, 250, 242, 0.85);
+  color: var(--sns-secondary, #2c221e);
+  font: 700 10.5px/1 SnsCondensed, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.sns-quick-steppers button:hover:not(:disabled) {
+  background: var(--sns-secondary, #2c221e);
+  border-color: var(--sns-gold, #c9a252);
+  color: #fff8eb;
+}
+
+.sns-quick-steppers button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Elemental & School Tones (subtle left-accent & header tint) */
+:is(.tone-katon, .tone-suiton, .tone-raiton, .tone-doton, .tone-fuuton, .tone-genjutsu, .tone-taijutsu, .tone-doujutsu, .tone-bijuu, .tone-hijutsu) {
+  border-left: 3px solid var(--sns-tone-accent, var(--sns-primary));
+  background-color: var(--sns-tone-tint, rgba(107, 13, 10, 0.04));
+}
+
+.sns-sheet .power-block:is(.tone-katon, .tone-suiton, .tone-raiton, .tone-doton, .tone-fuuton, .tone-genjutsu, .tone-taijutsu, .tone-doujutsu, .tone-bijuu, .tone-hijutsu) {
+  border-left: 3px solid var(--sns-tone-accent, var(--sns-primary));
+  background: linear-gradient(180deg, var(--sns-tone-tint, rgba(255, 253, 249, 0.65)), rgba(255, 253, 249, 0.55));
+}
+
+.sns-sheet .power-block:is(.tone-katon, .tone-suiton, .tone-raiton, .tone-doton, .tone-fuuton, .tone-genjutsu, .tone-taijutsu, .tone-doujutsu, .tone-bijuu, .tone-hijutsu) > .power-heading {
+  background: linear-gradient(90deg, var(--sns-tone-head-start, #2c221e) 0%, var(--sns-tone-head-mid, #6b0d0a) 72%, var(--sns-tone-head-end, #861410) 100%);
+}
+
+.tone-katon {
+  --sns-tone-accent: #b22c1b;
+  --sns-tone-tint: rgba(178, 44, 27, 0.06);
+  --sns-tone-head-start: #52100a;
+  --sns-tone-head-mid: #861c12;
+  --sns-tone-head-end: #a82e1d;
+}
+
+.tone-suiton {
+  --sns-tone-accent: var(--sns-chakra, #1e5a78);
+  --sns-tone-tint: rgba(30, 90, 120, 0.07);
+  --sns-tone-head-start: #12374b;
+  --sns-tone-head-mid: #1e5a78;
+  --sns-tone-head-end: #297092;
+}
+
+.tone-raiton {
+  --sns-tone-accent: #b38018;
+  --sns-tone-tint: rgba(201, 162, 82, 0.1);
+  --sns-tone-head-start: #3c2c0b;
+  --sns-tone-head-mid: #6e4f12;
+  --sns-tone-head-end: #8c6618;
+}
+
+.tone-doton {
+  --sns-tone-accent: #6e4d30;
+  --sns-tone-tint: rgba(110, 77, 48, 0.07);
+  --sns-tone-head-start: #352518;
+  --sns-tone-head-mid: #593e28;
+  --sns-tone-head-end: #735135;
+}
+
+.tone-fuuton {
+  --sns-tone-accent: var(--sns-jade, #245836);
+  --sns-tone-tint: rgba(36, 88, 54, 0.07);
+  --sns-tone-head-start: #163722;
+  --sns-tone-head-mid: #245836;
+  --sns-tone-head-end: #2f6f46;
+}
+
+.tone-genjutsu {
+  --sns-tone-accent: #5e2c6e;
+  --sns-tone-tint: rgba(94, 44, 110, 0.07);
+  --sns-tone-head-start: #32163c;
+  --sns-tone-head-mid: #542563;
+  --sns-tone-head-end: #6b317d;
+}
+
+.tone-taijutsu {
+  --sns-tone-accent: #8f4219;
+  --sns-tone-tint: rgba(143, 66, 25, 0.07);
+  --sns-tone-head-start: #45200d;
+  --sns-tone-head-mid: #743515;
+  --sns-tone-head-end: #91441c;
+}
+
+.tone-doujutsu {
+  --sns-tone-accent: #8c0f24;
+  --sns-tone-tint: rgba(140, 15, 36, 0.07);
+  --sns-tone-head-start: #2c0a11;
+  --sns-tone-head-mid: #6b0d1f;
+  --sns-tone-head-end: #8c1429;
+}
+
+.tone-bijuu {
+  --sns-tone-accent: #b84214;
+  --sns-tone-tint: rgba(184, 66, 20, 0.08);
+  --sns-tone-head-start: #471506;
+  --sns-tone-head-mid: #8c2e0c;
+  --sns-tone-head-end: #b23f15;
+}
+
+.tone-hijutsu {
+  --sns-tone-accent: var(--sns-gold, #c9a252);
+  --sns-tone-tint: rgba(201, 162, 82, 0.08);
+  --sns-tone-head-start: var(--sns-secondary, #2c221e);
+  --sns-tone-head-mid: var(--sns-secondary-hover, #43322b);
+  --sns-tone-head-end: #6b5234;
+}
+
+/* Thematic Special Power Banners */
+:is(.theme-doujutsu, .theme-bijuu, .theme-sennin, .theme-hachimon, .theme-kugutsu, .theme-hijutsu) {
+  border-radius: 3px;
+  border: 1px solid rgba(201, 162, 82, 0.5);
+  border-left-width: 4px;
+  padding: 7px 10px;
+}
+
+.theme-doujutsu {
+  border-left-color: #9e1129;
+  background: linear-gradient(135deg, rgba(44, 10, 16, 0.92), rgba(92, 14, 28, 0.88));
+  color: #fceff1;
+}
+
+.theme-bijuu {
+  border-left-color: #d94a16;
+  background: linear-gradient(135deg, rgba(58, 17, 7, 0.92), rgba(132, 42, 12, 0.88));
+  color: #fff3ea;
+}
+
+.theme-sennin {
+  border-left-color: var(--sns-jade, #245836);
+  background: linear-gradient(135deg, rgba(22, 48, 31, 0.92), rgba(36, 88, 54, 0.88));
+  color: #eef9f1;
+}
+
+.theme-hachimon {
+  border-left-color: #2f7d47;
+  background: linear-gradient(135deg, rgba(24, 42, 29, 0.92), rgba(107, 13, 10, 0.86));
+  color: #f6faee;
+}
+
+.theme-kugutsu {
+  border-left-color: var(--sns-gold, #c9a252);
+  background: linear-gradient(135deg, rgba(44, 34, 30, 0.92), rgba(74, 56, 46, 0.88));
+  color: #f9f2e4;
+}
+
+.theme-hijutsu {
+  border-left-color: var(--sns-gold, #c9a252);
+  background: linear-gradient(135deg, rgba(38, 28, 24, 0.92), rgba(107, 13, 10, 0.85));
+  color: #fcf3e3;
+}
+
+:is(.theme-doujutsu, .theme-bijuu, .theme-sennin, .theme-hachimon, .theme-kugutsu, .theme-hijutsu) :is(h2, h3, h4, strong, .power-title) {
+  color: #fff6e5;
+}

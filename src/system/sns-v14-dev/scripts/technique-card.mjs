@@ -4,8 +4,12 @@ import {traitMap} from './traits.mjs';
 import {CONDITION_STATUSES} from '../data/condition-statuses.mjs';
 import {RUNTIME_STATES} from '../data/runtime-states.mjs';
 import {jutsuRuleText,techniqueSummary,genericRule,readableRuleHtml} from './jutsu-rule-text.mjs';
+import {wrapChatTables} from './module/actor/sheet-enhancements.mjs';
+import {actionGlyph,elementTone} from './ui-tokens.mjs';
+
 export const effectLabel=id=>CONDITION_STATUSES.find(s=>s.contentId===id)?.name??RUNTIME_STATES[id]?.name??'Efeito';
 export const plainRule=html=>String(html??'').replace(/<\/(?:p|h\d|li|tr)>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s*\n\s*/g,'\n').replace(/[ \t]+/g,' ').trim();
+
 export function techniqueCard(item,projection,use=null){
  const customIllusion=String(item?.flags?.['sns-v14-dev']?.customIllusionText??'').trim();
  const rule=jutsuRuleText(item),data={...projection.data},mental=projection.magen,genjutsuSave=projection.genjutsuPower&&projection.resistanceCast,definition=projection.effect??{},text=readableRuleHtml(definition.text||item.system?.description||definition.notes||'',rule.fields),plain=plainRule(text),paragraphs=plain.split('\n').filter(Boolean),summary=customIllusion||projection.summary||(techniqueSummary(text)||plainRule(definition.notes??''));
@@ -18,11 +22,30 @@ export function techniqueCard(item,projection,use=null){
  const fact=(label,value)=>value?'<span><b>'+esc(label)+'</b> '+esc(value)+'</span>':'';
  const hasMentalSave=(mental&&!mental.unresistable)||genjutsuSave;
  const outcomes=(mental||genjutsuSave)?'<div class="sns-technique-outcomes">'+(hasMentalSave?'<p><b>Sucesso</b> O alvo resiste à ilusão.</p>':'')+'<p><b>'+(hasMentalSave?'Falha':'Efeito')+'</b> '+conditions.map(name=>'<span class="sns-condition-chip">'+esc(name)+'</span>').join(' ')+'</p></div>':'';
- return '<section class="sns-technique-card"><header class="sns-technique-title"><img src="'+esc(displayItemArt(item))+'" alt=""><strong>'+esc(item.name)+'</strong><span>'+esc(level)+'</span></header><div class="sns-chat-tags">'+traits.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div><div class="sns-technique-facts">'+fact('Ação',data.action)+fact('Chakra',data.chakraCost)+fact('Alcance',data.range)+fact('Alvos',targetLabel)+fact('Duração',data.duration)+(data.damage&&data.damage!=='Nenhum'?fact(data.damageType==='fixed'?'Dano fixo':'DB',data.damage):'')+(hasMentalSave?fact('Resistência','INT · Dif '+difficulty):'')+'</div>'+(summary?'<p class="sns-technique-summary">'+esc(summary)+'</p>':'')+outcomes+(paragraphs.length?'<details class="sns-technique-description"><summary>Descrição completa</summary>'+paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')+'</details>':'')+'</section>';
+ const tone=elementTone({name:item?.name,traits:[...(projection.traits??[]),...traits],details:item?.system?.details,contentId:item?.system?.contentId});
+ const glyph=data.action?actionGlyph(data.action):null;
+ const glyphHtml=glyph?'<span class="sns-action-glyph '+esc(glyph.cssClass)+'" title="'+esc(glyph.label)+'">'+esc(glyph.symbol)+'</span>':'';
+ return '<section class="sns-technique-card '+esc(tone.cssClass)+'">'
+  +'<header class="sns-technique-title"><img src="'+esc(displayItemArt(item))+'" alt=""><strong>'+esc(item.name)+'</strong><span class="sns-technique-badges">'+glyphHtml+'<span class="sns-technique-level">'+esc(level)+'</span></span></header>'
+  +'<div class="sns-chat-tags">'+traits.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>'
+  +'<div class="sns-technique-facts">'+fact('Ação',data.action)+fact('Chakra',data.chakraCost)+fact('Alcance',data.range)+fact('Alvos',targetLabel)+fact('Duração',data.duration)+(data.damage&&data.damage!=='Nenhum'?fact(data.damageType==='fixed'?'Dano fixo':'DB',data.damage):'')+(hasMentalSave?fact('Resistência','INT · Dif '+difficulty):'')+'</div>'
+  +(summary?'<p class="sns-technique-summary">'+esc(summary)+'</p>':'')
+  +outcomes
+  +(paragraphs.length?'<details class="sns-technique-description"><summary>Descrição completa</summary>'+wrapChatTables(paragraphs.map(p=>'<p>'+esc(p)+'</p>').join(''))+'</details>':'')
+  +'</section>';
 }
 
 // Old cards also receive readable rule text. Never change their rolls/costs.
 export async function decorateTechniqueText(message,element){
+ if(message.isContentVisible===false)return;
+ for(const card of element.querySelectorAll('.sns-technique-card')){
+  if(![...card.classList].some(c=>c.startsWith('tone-'))){
+   const tags=[...card.querySelectorAll('.sns-chat-tags span')].map(s=>s.textContent);
+   const title=card.querySelector('.sns-technique-title strong')?.textContent??'';
+   const tone=elementTone([title,...tags]);
+   if(tone.key!=='neutral')card.classList.add(tone.cssClass);
+  }
+ }
  const cast=message.getFlag('sns-v14-dev','npcJutsuCast')??message.getFlag('sns-v14-dev','standaloneTechnique');if(!cast)return;
  const item=await fromUuid(cast.itemUuid);if(!item)return;const rule=jutsuRuleText(item),labels={'Ação':'action','Alcance':'range','Duração':'duration','Alvos':'target'};
  labels.Chakra='chakraCost';

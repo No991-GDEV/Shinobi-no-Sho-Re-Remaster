@@ -12,6 +12,7 @@ import {messageVisualState} from './visual-attack.mjs';
 import {effectiveHardness} from './transformation-core.mjs';
 import {latestDamage,damageGrade,safeTargetKey,damageCalculation,damageResources,damageInputsSignature} from './damage-core.mjs';
 import {damagePresentation,readDamagePresentation,damageDice,mayWriteDamagePresentation,packetTargetSpec} from './damage-presentation.mjs';
+import {createChatCard,inheritMessageMode} from './message-mode.mjs';
 import {escapeHtml} from './kernel.mjs';
 const ns='sns-v14-dev',showing=new Set();
 export async function postFreeDamage(message,grade){
@@ -19,7 +20,7 @@ export async function postFreeDamage(message,grade){
  const packet=await readDamagePacket(message);
  if(packet.targets.length||!packet.attack||![1,2,3,4].includes(grade))throw Error('Dano livre disponível apenas para ataques sem alvo.');
  const copy={...packet,targets:[],attack:null,requestedGrade:grade};delete copy.defenseRequestUuid;
- const card=await foundry.documents.ChatMessage.create({speaker:message.speaker,content:'<div class="sns-chat-flavor"><strong>'+escapeHtml(packet.name)+'</strong><p>Dano livre</p></div>',flags:{[ns]:{damageUse:copy,freeDamage:{parentUuid:message.uuid,grade}}}});
+ const card=await createChatCard({speaker:message.speaker,content:'<div class="sns-chat-flavor"><strong>'+escapeHtml(packet.name)+'</strong><p>Dano livre</p></div>',flags:{[ns]:{damageUse:copy,freeDamage:{parentUuid:message.uuid,grade}}}},{messageMode:inheritMessageMode(message)});
  await showDamage(card);return card;
 }
 export function packetSpecFor(message,packet,shown,actor){const hardness=effectiveHardness(actor),spec=packetTargetSpec(packet,shown,actor.uuid,{hardness,bonus:sequenceBonus(message,actor.uuid),jinchuurikiHardness:(()=>{const l=Array.from(actor.items??[]).find(i=>i.system.contentId==='sns:power:jinchuuriki')?.system.level??0;return l>=5?2:l>=2?1:0;})()}),resolved=message.getFlag(ns,'defenseResults')?.[safeTargetKey(actor.uuid)];if(resolved?.weaponBroken?.automatic)spec.grade=Math.max(spec.grade??(packet.attack?damageGrade(packet.attack.natural,{criticalAt:packet.profile.criticalAt}):1),3);if(packet.profile.hardnessPolicy==='lightning'){const elements=supportHardnessRecords(actor).filter(r=>r.hardness===hardness).map(r=>r.element);spec.ignoreHardness=lightningIgnore(hardness,elements);}return protectedDamageSpec(message,packet,actor,spec);}

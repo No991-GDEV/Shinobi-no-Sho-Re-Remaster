@@ -1,5 +1,12 @@
-Beta **0.5.0-beta.7** para Foundry VTT **14.367** — Automação completa de ataque, defesa e dano para técnicas canônicas (Taijutsu de Konoha, Kyoudo Kyouka, Portões, manobras, armas e resistências).
+Versão **1.0.0** para Foundry VTT **14.367** — Compêndios embutidos no sistema, Sistema de Crafting + Ryōri no Sho, Criador de NPCs/Capangas NC 1–30, overhaul UI/UX (PF2e Evoluído + Identidade Shinobi) e correção de visibilidade das rolagens.
 
+- **Compêndios embutidos no sistema (`sns-v14-dev`):** os 14 compêndios e as 1.422 entradas canônicas agora vêm integrados diretamente ao sistema, eliminando a necessidade de instalar ou ativar um módulo externo de compêndios.
+- **Sistema de Crafting + Ryōri no Sho:** criação completa de armas, equipamentos, venenos, pratos/refeições e efeitos de refeição integrados ao inventário e à aba **Crafting**.
+- **Criador de NPCs/Capangas NC 1–30 e redesign dos Wizards:** cobertura completa de NC 1 a 30 no gerador de NPCs, abertura do wizard de evolução/criação vinculada diretamente ao botão de NC (removendo a barra redundante) e novo visual unificado para os wizards de PJ e NPC.
+- **Overhaul completo de UI/UX (PF2e Evoluído + Identidade Shinobi):** novos tokens visuais, hierarquia refinada nas fichas de PJ, NPC, Equipe, itens, catálogo, HUD e cards de chat (com destaque temático para poderes especiais, clãs, hijutsus e jinchūriki), edição de Ryo por jogadores, deslocamento reposicionado, contêineres/mochila arrastáveis, ataques rotulados como `Ataque +X`, e perícias limpas e sem duplicação na Ficha da Equipe.
+- **Visibilidade de rolagens alinhada ao PF2e:** corrigido o bug em que rolagens saíam como `Privado · GM` mesmo com o chat ou o diálogo configurados como `Público` (`eventToRollParams`, `SnsCheck.roll`, Ficha da Equipe e testes de resistência em `defense-workflow.mjs`).
+
+### Mudanças acumuladas desde a 0.5.0-beta.7
 - **Automação de técnicas canônicas sem `effectId` (`canonical-jutsu-profiles.mjs`):** `Konoha Senpū` (finta Agilidade + ataque CC + `Chute Giratório`/`Chute Inverso` sem Bloqueio), `Konoha Reppū` (Derrubar com `Rasteira`, `Ataque Giratório`, `Derrubar Agressivo` e `Arremessar`), `Konoha Daisenpū`, `Konoha Shōfū`, `Oukashou` / `Tsuutenkyaku` (fórmula oficial de `Kyoudo Kyouka` Nv 1/2, direto ou cratera em área), `Omote Renge`, `Shishi Rendan`, `Ura Renge`, `Asa Kujaku`, `Hirudora` / `Yagai` (Ataque Pesado com grau mínimo e restrições de defesa), `Sekizō`, `Sennen Goroshi`, `Uzumaki Rendan`, `Double Lariat`, `Mikazuki no Mai`, `Akurobatto`, `Avanço Ofensivo`, `Pontos Vitais`, `Tentáculo de Fios`, `Bakudan` (ativação explosiva), `Engolimento`, `Ino-Shika-Chou: Nikudan Yooyoo`, `Shukyoku Daikyusetsu: Makyo no Ran`, técnicas de Bijū, `Hipnose Sharingan`, `Tsukuyomi`, `Gōmon Heya`, `Reika no Jutsu`, `Onsei Sousa`, `Akumu no Kyūin`, `Dokugiri` e técnicas ligadas a poderes elementais/clãs.
 - **Fluxo de defesa e múltiplos ataques (`npc-jutsu-service.mjs` / `npc-jutsu-ui.mjs`):** `packetFor` agora gera `damageSnapshot` com `attackKind: 'melee'`, `weaponClass: 'Desarmado'` e `attackerSize` também em manobras sem dano (`noDamage: true`), preserva alvos entre cast e ataque e mantém o botão de ataque em técnicas de múltiplos golpes.
 - **Recursos especiais sem bloqueio por registros órfãos:** `validateSpecialResourceRegistration` agora verifica duplicidade apenas contra itens concedentes ativos na ficha, e `SnsSpecialResourceEditor.save` remove automaticamente registros órfãos do mesmo tipo quando uma origem antiga foi removida/substituída.
@@ -22,11 +29,10 @@ Beta **0.5.0-beta.7** para Foundry VTT **14.367** — Automação completa de at
 
 Mantém os 14 compêndios e as 1.422 entradas canônicas. Nenhuma alteração nas fichas já salvas ou nos textos dos livros.
 
-**Atualização:** sistema e módulo de compêndios passam juntos para **0.5.0-beta.7**. Os identificadores e os endereços de atualização permanecem os mesmos desde a beta.2; não é necessário trocar o manifesto a cada versão.
+**Atualização:** sistema passa para **1.0.0** já com os 14 compêndios embutidos (autocontido). O identificador e o endereço de atualização do sistema permanecem os mesmos desde a beta.2; não é necessário trocar o manifesto a cada versão.
 
 - Sistema: https://raw.githubusercontent.com/No991-GDEV/Shinobi-no-Sho-Re-Remaster/main/system.json
-- Compêndios: https://raw.githubusercontent.com/No991-GDEV/Shinobi-no-Sho-Re-Remaster/main/module.json
 
-Faça backup do mundo e atualize ambos os pacotes antes de reabri-lo. A publicação mantém o canal existente de atualização; a sincronização de catálogos próprios de hospedagens depende do serviço.
+Faça backup do mundo e atualize o sistema antes de reabri-lo (não é mais necessário instalar ou atualizar módulo separado de compêndios). A publicação mantém o canal existente de atualização; a sincronização de catálogos próprios de hospedagens depende do serviço.
 
 Projeto comunitário não oficial. Créditos e condições de código, textos e arte preservados em LICENCIAMENTO.md, docs/FONTES.md e nos avisos dos pacotes.

@@ -1,4 +1,5 @@
 import {isProcessor} from './processor-authority.mjs';
+import {createChatCard,rollMessageMode} from './message-mode.mjs';
 import {transformationAreas} from './area-core.mjs';
 import {transformationProjection,transformationState,resourcePayment,effectiveAttribute,profileFor} from './transformation-core.mjs';
 import {transformationLock,requestTransformation} from './transformation-service.mjs';
@@ -58,19 +59,20 @@ export async function useTransformationTechnique(actor,sourceId,id,options={}){
   await actor.update({...patch,['flags.'+ns+'.transformations']:state});performed=true;
  });
  if(!performed)return;
+ const mode=rollMessageMode();
  const speaker=foundry.documents.ChatMessage.getSpeaker({actor}),facts=plan.grant.action+' · '+(plan.resource==='vitality'?'Vitalidade ':'Chakra ')+plan.cost+' · '+plan.grant.range;
- if(creating||retracting)return foundry.documents.ChatMessage.create({speaker,content:'<strong>'+esc(plan.grant.name)+'</strong><p>'+esc(creating?'Criado · '+facts:'Recolhido · custo de Chakra devolvido; Vitalidade não é devolvida.')+'</p>'});
+ if(creating||retracting)return createChatCard({speaker,content:'<strong>'+esc(plan.grant.name)+'</strong><p>'+esc(creating?'Criado · '+facts:'Recolhido · custo de Chakra devolvido; Vitalidade não é devolvida.')+'</p>'});
  let spec,roll;
- if(plan.grant.test==='none'){spec={precision:0,adjustment:0,formula:'2d8'};roll=await new foundry.dice.Roll('2d8').evaluate();}
+ if(plan.grant.test==='none'){spec={precision:0,adjustment:0,formula:'2d8'};roll=await new foundry.dice.Roll('2d8').evaluate({allowInteractive:mode!=='blind'});}
  else{const key=plan.grant.test;
   if(actor.type==='shinobi')spec=testSpec(actor.system.toObject(),key,0,'',characteristicEffects(actor));
   else{const precision=actor.system.stats[key];spec=resolveRecordedCheck({key,name:plan.grant.name,precision,die:'2d8'},recordedTransformationRows([{id:'recorded',label:'Precisão',type:'base',enabled:true,value:precision}],characteristicEffects(actor),key,actor.system.toObject()));}
-  roll=await new foundry.dice.Roll(spec.formula).evaluate();
+  roll=await new foundry.dice.Roll(spec.formula).evaluate({allowInteractive:mode!=='blind'});
  }
  const packet=damageSnapshot(actor,item,profile,targets);packet.defenseRequestUuid=defenseRequestUuid;
  if(plan.grant.test==='none')packet.requestedGrade=damageGrade(roll.total,{automatic:true});else packet.attack=rolledCheck(roll,spec);
  const reminders={wave:'Atingidos: Vigor Dif '+(7+2*plan.usedLevel)+' para não serem empurrados; nível8 acrescenta Caído.',shot:plan.variant==='burst'?'Rajada: resolva os testes adicionais; +2 de dano por sucesso. Grau do primeiro ataque.':'Explosão: 2 m de diâmetro por nível usado.',bomb:'Zona de disparo: distância mínima5m. Remanescente exige AGI Dif '+(9+2*plan.usedLevel)+'.',horn:'Atropelar: Vigor Dif 2 + CC para não cair.',boil:'Resistência AGI ou Prontidão Dif '+plan.difficulty+'. Sem teste para quem não pode se mover.'};
- const message=await roll.toMessage({speaker,flavor:'<strong>'+esc(plan.grant.name)+'</strong><p>'+esc(facts)+'</p>'+((reminders[id])?'<p>'+esc(reminders[id])+'</p>':'')+'<small>'+esc(plan.grant.sourcePages)+'</small>',flags:{[ns]:{areaUse:transformationAreas(actor,plan),damageUse:packet}}});
+ const message=await roll.toMessage({speaker,flavor:'<strong>'+esc(plan.grant.name)+'</strong><p>'+esc(facts)+'</p>'+((reminders[id])?'<p>'+esc(reminders[id])+'</p>':'')+'<small>'+esc(plan.grant.sourcePages)+'</small>',flags:{[ns]:{messageMode:mode,areaUse:transformationAreas(actor,plan),damageUse:packet}}},{messageMode:mode});
  await showDamage(message);return message;
 }
 export async function testDomination(actor,sourceId){
@@ -81,7 +83,7 @@ async function resolveDomination(actor,sourceId){
  const p=profileFor(actor,sourceId);if(!p)throw Error('Origem ausente.');
  const before=transformationState(actor),row=before.entries.find(r=>r.sourceId===sourceId);if(!row)throw Error('Ative ou registre o poder antes do teste de domínio.');
  const current=row.domination??{phase:'required',difficulty:9,failures:0,attempts:0};if(current.phase==='lost')throw Error('O mestre resolve o controle da bijuu.');
- const roll=await new foundry.dice.Roll('2d8').evaluate(),result=versusDifficulty({natural:roll.total,total:roll.total,precision:0},current.difficulty);
+ const mode=rollMessageMode(),roll=await new foundry.dice.Roll('2d8').evaluate({allowInteractive:mode!=='blind'}),result=versusDifficulty({natural:roll.total,total:roll.total,precision:0},current.difficulty);
  const state=structuredClone(before),r=state.entries.find(r=>r.sourceId===sourceId),d={...current,attempts:current.attempts+1,failures:current.failures+(result==='failed'?1:0)};
  if(current.phase==='required'&&result==='failed'){r.mode='mode';r.tails=1;r.usedLevel=Math.max(2,Math.min(p.level,5));r.forced=true;d.phase='contesting';d.difficulty=10;d.attempts=0;d.failures=0;}
  else if(current.phase==='required'){d.phase='contained';}
@@ -89,7 +91,7 @@ async function resolveDomination(actor,sourceId){
  else if(d.attempts>=3){d.phase='contained';r.mode='normal';r.controlPaid=false;r.buffs=[];r.exhausted=true;d.pendingCondition=true;d.consequenceKey='domain-'+foundry.utils.randomID();r.problem='Exausto até descansar. Mestre libera após descanso.';}
  else d.difficulty++;
  r.domination=d;await actor.update({['flags.'+ns+'.transformations']:state});
- return roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:'<strong>Domínio · Dif '+current.difficulty+'</strong><p>'+esc(result==='passed'?'Sucesso':'Falha')+' · '+esc({required:'Teste necessário',contesting:'Disputa pelo controle',lost:'Controle da bijuu com o mestre',contained:r.exhausted?'Transformação contida · Exausto':'Controle mantido'}[d.phase])+'</p>',flags:{[ns]:{check:{actorImg:actor.img,key:'domain'},testOutcome:{dc:current.difficulty,result}}}});
+ return roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:'<strong>Domínio · Dif '+current.difficulty+'</strong><p>'+esc(result==='passed'?'Sucesso':'Falha')+' · '+esc({required:'Teste necessário',contesting:'Disputa pelo controle',lost:'Controle da bijuu com o mestre',contained:r.exhausted?'Transformação contida · Exausto':'Controle mantido'}[d.phase])+'</p>',flags:{[ns]:{messageMode:mode,check:{actorImg:actor.img,key:'domain'},testOutcome:{dc:current.difficulty,result}}}},{messageMode:mode});
 }
 export async function reconcileDominationCondition(actor){
  if(!isProcessor())return;

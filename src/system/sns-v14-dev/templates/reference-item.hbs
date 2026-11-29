@@ -2,8 +2,10 @@
 <header class="sheet-header">
   <div class="item-image framed"><img src="{{displayImage}}" alt="{{item.name}}" {{#if editable}}data-edit="img" data-action="editImage" title="Alterar imagem"{{/if}}></div>
   <div class="details">
-    <input name="name" type="text" value="{{item.name}}" aria-label="Nome">
-    <span class="level"><span>{{levelLabel}}</span> {{#if showLevel}}<input name="system.level" type="number" value="{{source.level}}" min="0" step="1" aria-label="Nível">{{/if}}</span>
+    <div class="sns-item-title-row">
+      <input name="name" type="text" value="{{item.name}}" aria-label="Nome">
+      <span class="level"><span class="sns-item-level-label">{{levelLabel}}</span> {{#if showLevel}}<input name="system.level" type="number" value="{{source.level}}" min="0" step="1" aria-label="Nível">{{/if}}</span>
+    </div>
     <div class="tags paizo-style">{{#if showKindTag}}<span class="sns-tag kind-tag">{{profile.label}}</span>{{/if}}<div data-trait-picker></div></div>
   </div>
 </header>
@@ -59,14 +61,14 @@
 </section>
 {{/if}}
 {{#if details}}
-<section class="tab details active">
-  <fieldset class="basics">
+<section class="tab details active sns-details-pane">
+  <fieldset class="basics sns-details-card">
     <legend>{{profile.label}}</legend>
     <label class="form-group">Grupo na ficha<select name="system.category">{{#each categories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
     {{#each fields}}<label class="form-group">{{label}}{{#if readonly}}<output title="Definido pela regra; editável pelo mestre.">{{value}}</output>{{else}}{{#if select}}<select name="{{path}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}{{#if powerLink}}<select name="{{path}}" aria-label="Poder vinculado">{{#each powerOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<input name="{{path}}" value="{{value}}" {{#if numeric}}type="number" step="1" data-nullable placeholder="—"{{/if}}>{{/if}}{{/if}}{{/if}}</label>{{/each}}
   </fieldset>
   {{#if choiceUsesRecordedPrecision}}<p class="choice-precision-note">Bônus incluído na precisão da ficha.</p>{{/if}}
-  <fieldset class="publication">
+  <fieldset class="publication sns-details-card">
     <legend>Publicação</legend>
     <label>Título<input name="system.source.id" value="{{source.source.id}}"></label>
     <div class="publication-row">
@@ -78,6 +80,20 @@
 {{/if}}
 {{#if rulesTab}}
 <section class="tab rules active sns-rules-pane">
+  <div class="nerd-details">
+    <div class="form-group">
+      <label><span>UUID</span></label>
+      <div class="form-fields"><input type="text" value="{{item.uuid}}" readonly></div>
+      <div class="item-controls"><button type="button" class="inline-control pf-icon-btn" data-action="copyUuid" data-clipboard="{{item.uuid}}" title="Copiar UUID" aria-label="Copiar UUID"><i class="fa-solid fa-clipboard" aria-hidden="true"></i></button></div>
+    </div>
+    {{#if source.contentId}}
+    <div class="form-group">
+      <label><span>Slug / ID</span></label>
+      <div class="form-fields"><input type="text" value="{{source.contentId}}" readonly></div>
+      <div class="item-controls"><button type="button" class="inline-control pf-icon-btn" data-action="copyUuid" data-clipboard="{{source.contentId}}" title="Copiar Slug" aria-label="Copiar Slug"><i class="fa-solid fa-clipboard" aria-hidden="true"></i></button></div>
+    </div>
+    {{/if}}
+  </div>
   {{#if hasRulesToolbar}}
     <div class="item-mechanics-toolbar">
       {{#if canCastJutsu}}<button type="button" data-action="castJutsu"><i class="fa-solid fa-dice-d8" aria-hidden="true"></i> Usar jutsu</button>{{/if}}
@@ -90,6 +106,15 @@
       {{#if canChooseAcuity}}{{#if editable}}<button type="button" data-action="toggleAcuity"><i class="fa-solid fa-hand-fist" aria-hidden="true"></i> {{#if usesAcuity}}Usar Força{{else}}Usar Destreza · Acuidade{{/if}}</button>{{/if}}{{/if}}
     </div>
   {{/if}}
+  {{#if isCostableFeature}}{{#if isGM}}
+    <section class="sns-feature-cost-panel" aria-label="Custo em Pontos de Poder">
+      <div class="sns-feature-cost-row">
+        <label>Custo padrão em PP (Mestre)<input name="system.details.powerCost" type="number" min="0" step="1" data-nullable value="{{source.details.powerCost}}" placeholder="0" {{#unless editable}}disabled{{/unless}}></label>
+        {{#if hasActor}}{{#if editable}}<button type="button" class="pf-btn-secondary" data-action="configureFeatureCost"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Definir / Conceder na ficha</button>{{/if}}{{/if}}
+      </div>
+      <small>Quando maior que 0, cobra automaticamente em Pontos de Poder na ficha (ou pode ser concedido gratuitamente pelo mestre).</small>
+    </section>
+  {{/if}}{{/if}}
   {{#if isJutsu}}{{#if mechanics.problems}}<p class="validation-notes">{{#each mechanics.problems}}{{this}} {{/each}}</p>{{/if}}{{/if}}
   {{#if automationSummary}}
     <div class="sns-item-automation-summary">
@@ -127,6 +152,44 @@
       <label>Definição verificada<select name="system.ruleId">{{#each ruleChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
     </details>
   {{/if}}{{/if}}{{/if}}
+  {{#if hasRuleElements}}
+    <div class="rule-element-forms" aria-label="Rule Elements">
+      {{#each ruleElements}}
+        <article class="rule-element-card">
+          <header class="rule-element-header">
+            <span class="rule-element-key">{{key}}</span>
+            <span class="rule-element-summary">{{summary}}</span>
+            {{#if @root.canEditRuleElements}}<button type="button" class="inline-control pf-icon-btn" data-action="removeRuleElement" data-rule-index="{{index}}" title="Remover Rule Element" aria-label="Remover regra"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+          </header>
+          <pre class="rule-element-json">{{json}}</pre>
+        </article>
+      {{/each}}
+    </div>
+  {{/if}}
+  {{#if canEditRuleElements}}
+    <div class="create-rule-element">
+      <select data-rule-create-key aria-label="Selecionar tipo de Rule Element">
+        {{#each ruleElementKeys}}<option value="{{this}}">{{this}}</option>{{/each}}
+      </select>
+      <button type="button" class="inline-control" data-action="addRuleElement"><i class="fa-solid fa-plus" aria-hidden="true"></i> Novo Elemento de Regra</button>
+    </div>
+    <details class="sns-rule-preset-builder">
+      <summary>Presets guiados</summary>
+      <div class="sns-rule-preset-fields">
+        <label>Preset<select data-rule-preset="presetId">{{#each rulePresets}}<option value="{{id}}">{{label}}</option>{{/each}}</select></label>
+        <label>Alvo / Seletor<select data-rule-preset="selector">{{#each ruleElementSelectors}}<option value="{{id}}">{{label}} ({{id}})</option>{{/each}}<option value="all">Todos os ataques (all)</option><option value="melee">Corpo a corpo (melee)</option><option value="projectile">À distância (projectile)</option><option value="unarmed">Desarmado (unarmed)</option><option value="technique">Técnicas (technique)</option></select></label>
+        <label>Valor inteiro<input type="number" step="1" value="1" data-rule-preset="value"></label>
+        <label>Rótulo / Nota<input type="text" placeholder="Ex.: Bônus de técnica" data-rule-preset="label"></label>
+        <label>Identificador / Slug<input type="text" placeholder="Opcional (ex.: postura-juuken)" data-rule-preset="slug"></label>
+      </div>
+      <button type="button" data-action="applyRulePreset"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Aplicar preset</button>
+    </details>
+    <details class="sns-rule-elements-json-box">
+      <summary>Código JSON avançado ({{ruleElements.length}})</summary>
+      <textarea data-rule-elements-json rows="6" spellcheck="false" aria-label="Rule Elements JSON">{{ruleElementsJson}}</textarea>
+      <button type="button" data-action="saveRuleElementsJson"><i class="fa-solid fa-check" aria-hidden="true"></i> Salvar Rule Elements JSON</button>
+    </details>
+  {{/if}}
   {{#unless hasRulesContent}}<p class="hint">Nenhuma regra ou ajuste mecânico adicional configurado para este item.</p>{{/unless}}
 </section>
 {{/if}}

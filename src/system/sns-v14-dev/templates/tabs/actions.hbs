@@ -4,18 +4,139 @@
 <button type="button" data-action="chooseContext" data-group="actions" data-context="exploration" class="{{#if exploration}}active{{/if}}">Exploração</button>
 <button type="button" data-action="chooseContext" data-group="actions" data-context="downtime" class="{{#if downtime}}active{{/if}}">Interlúdio</button></nav>
 {{#if encounter}}
-<header class="pf-section"><h2>Ataques</h2></header>
-<ol class="strike-list">{{#each weaponEntries}}<li class="strike-row"><button type="button" class="strike-icon jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button><div class="strike-body"><div class="strike-head"><h3 class="strike-name"><button type="button" data-action="editEntry" data-item-id="{{id}}">{{name}}</button></h3><div class="entry-tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}{{#unless temporaryFists}}{{#if details.damage}}<span class="sns-tag damage-record">Dano da arma {{details.damage}}</span>{{/if}}{{/unless}}</div>{{#unless temporaryFists}}{{#if @root.editable}}<button type="button" class="weapon-usage {{#if equipped}}is-equipped{{/if}}" data-action="toggleEquipped" data-item-id="{{id}}">{{#if equipped}}EM USO · GUARDAR{{else}}MARCAR EM USO{{/if}}</button>{{/if}}{{/unless}}</div><div class="strike-modes">{{#each weaponChecks}}<div class="strike-mode strike-buttons"><button type="button" data-action="rollTest" data-roll="{{key}}" data-item-id="{{../id}}" {{#unless available}}disabled{{/unless}}{{#unless @root.editable}} disabled{{/unless}}>{{label}} {{display}}{{#if origin}} · {{origin}}{{/if}}</button><button type="button" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="1" aria-label="Dano {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}}>DANO{{#if hasDamage}} {{damageBase}}{{/if}}</button><button type="button" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="4" aria-label="Crítico {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}}>CRÍTICO</button></div>{{else}}<div class="strike-mode strike-buttons"><button type="button" data-action="editEntry" data-item-id="{{id}}">Definir formas de ataque</button></div>{{/each}}</div></div></li>{{/each}}{{#each combat}}{{#unless fixed}}{{#unless (snsIsTab key "lm")}}
-<li class="strike-row"><div class="strike-icon"><i class="fa-solid {{#if (snsIsTab key 'cc')}}fa-hand-fist{{else}}fa-bullseye{{/if}}" aria-hidden="true"></i></div><div class="strike-body"><h3 class="strike-name">{{label}}</h3><div class="strike-buttons"><button type="button" data-action="rollTest" data-roll="{{key}}">TESTE {{signedPrecision}}</button></div></div></li>
-{{/unless}}{{/unless}}{{/each}}</ol>
-{{#each actionGroups}}<header class="pf-section"><h2>{{label}}</h2><div class="controls">
-{{#if ../editable}}<button type="button" data-action="createEntry" data-category="{{id}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> CRIAR AÇÃO</button>{{/if}}<button type="button" data-action="browseEntries" data-category="{{id}}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> BUSCAR</button></div></header>
-<ol class="compact-list">{{#each entries}}<li class="entry-line"><button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button><button type="button" class="entry-name" data-action="editEntry" data-item-id="{{id}}">{{name}}</button>{{#if @root.editable}}<button type="button" class="inline-control" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}<div class="entry-tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</div></li>{{/each}}
-{{#if (snsIsTab id "reaction")}}<li class="sns-reaction-basics-entry">{{> "systems/sns-v14-dev/templates/partials/basic-reactions.hbs" dodgeValue=@root.d.fixedDodge editable=@root.editable}}</li>{{/if}}</ol>
+{{#if rollOptionToggles.length}}
+<ul class="pf-toggles-list option-toggles" aria-label="Posturas e opções ativas">
+  {{#each rollOptionToggles}}
+  <li><label title="Origem: {{sourceName}}"><input type="checkbox" data-action="toggleRollOption" data-option="{{option}}" {{#if active}}checked{{/if}} {{#unless @root.editable}}disabled{{/unless}}><span>{{label}}</span></label></li>
+  {{/each}}
+</ul>
+{{/if}}
+<header class="pf-section"><h2>Ataques</h2>{{#if hasStowedWeapons}}<div class="controls"><button type="button" class="pf-stowed-toggle {{#if hideStowed}}is-inactive{{/if}}" data-action="toggleHideStowed" title="Alternar visibilidade de armas guardadas"><i class="fa-solid {{#if hideStowed}}fa-eye-slash{{else}}fa-eye{{/if}}" aria-hidden="true"></i> Guardadas</button></div>{{/if}}</header>
+<ol class="strike-list strikes-list">
+{{#each weaponEntries}}
+<li class="strike-row strike" {{#if hiddenByStowed}}hidden{{/if}}>
+  {{#if primaryCheck}}
+    <button type="button" class="strike-icon" data-action="rollTest" data-roll="{{primaryCheck.key}}" data-item-id="{{id}}" title="Rolar {{primaryCheck.label}} com {{name}}" aria-label="Atacar com {{name}}" {{#unless primaryCheck.available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>
+      <img src="{{img}}" alt="">
+      <i class="fa-solid fa-dice-d8 strike-die-overlay" aria-hidden="true"></i>
+    </button>
+  {{else}}
+    <button type="button" class="strike-icon jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat">
+      <img src="{{img}}" alt="">
+      <i class="fa-solid fa-message" aria-hidden="true"></i>
+    </button>
+  {{/if}}
+  <div class="strike-body">
+    <div class="strike-title-row">
+      {{#if actionGlyph}}<span class="sns-action-glyph {{actionGlyph.cssClass}}" title="{{actionGlyph.label}}" aria-label="{{actionGlyph.label}}">{{actionGlyph.symbol}}</span>{{/if}}
+      <h4 class="strike-name"><button type="button" class="sns-inline-title" data-sns-inline-toggle aria-expanded="false" title="Ver descrição inline">{{name}}</button></h4>
+      <div class="strike-controls">
+        <button type="button" class="pf-icon-btn" data-action="shareItem" data-item-id="{{id}}" title="Enviar ao chat" aria-label="Enviar {{name}} ao chat"><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    {{#if weaponChecks.length}}
+      {{#with primaryCheck as |chk|}}
+      <div class="strike-buttons">
+        <button type="button" class="pf-btn-secondary" data-action="rollTest" data-roll="{{chk.key}}" data-item-id="{{../id}}" {{#unless chk.available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Ataque {{chk.label}} {{chk.display}}{{#if chk.origin}} · {{chk.origin}}{{/if}}</button>
+        <button type="button" class="pf-btn-primary" data-action="sheetDamage" data-roll="{{chk.key}}" data-item-id="{{../id}}" data-grade="1" aria-label="Dano {{chk.label}} de {{../name}}" {{#unless chk.available}}disabled{{/unless}}>Dano{{#if chk.hasDamage}} {{chk.damageBase}}{{/if}}</button>
+        <button type="button" class="pf-btn-primary" data-action="sheetDamage" data-roll="{{chk.key}}" data-item-id="{{../id}}" data-grade="4" aria-label="Crítico {{chk.label}} de {{../name}}" {{#unless chk.available}}disabled{{/unless}}>Crítico</button>
+      </div>
+      {{/with}}
+      {{#each altChecks}}
+      <div class="alt-usage strike-buttons">
+        <span class="alt-usage-label">{{label}}</span>
+        <button type="button" class="pf-btn-secondary" data-action="rollTest" data-roll="{{key}}" data-item-id="{{../id}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Ataque {{label}} {{display}}{{#if origin}} · {{origin}}{{/if}}</button>
+        <button type="button" class="pf-btn-primary" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="1" aria-label="Dano {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}}>Dano{{#if hasDamage}} {{damageBase}}{{/if}}</button>
+        <button type="button" class="pf-btn-primary" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="4" aria-label="Crítico {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}}>Crítico</button>
+      </div>
+      {{/each}}
+    {{else}}
+      <div class="strike-buttons"><button type="button" class="pf-btn-aux" data-action="editEntry" data-item-id="{{id}}">Definir formas de ataque</button></div>
+    {{/if}}
+    {{#unless temporaryFists}}{{#if @root.editable}}
+    <div class="auxiliary-actions">
+      <button type="button" class="pf-btn-aux" data-action="toggleEquipped" data-item-id="{{id}}"><i class="fa-solid {{#if equipped}}fa-box-archive{{else}}fa-hand-fist{{/if}}" aria-hidden="true"></i> {{#if equipped}}Guardar{{else}}Sacar{{/if}}</button>
+    </div>
+    {{/if}}{{/unless}}
+  </div>
+  <div class="sns-inline-drawer item-summary" hidden>
+    <div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>
+    <div class="item-properties tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}{{#unless temporaryFists}}{{#if details.damage}}<span class="sns-tag">Dano {{details.damage}}</span>{{/if}}{{#if details.range}}<span class="sns-tag">{{details.range}}</span>{{/if}}{{/unless}}</div>
+    {{#if inlineSummary.source}}<div class="sns-inline-drawer-meta"><span>{{inlineSummary.source}}</span></div>{{/if}}
+  </div>
+</li>
+{{/each}}
+{{#each combat}}{{#unless fixed}}{{#unless (snsIsTab key "lm")}}
+<li class="strike-row strike">
+  <button type="button" class="strike-icon" data-action="rollTest" data-roll="{{key}}" title="Rolar {{label}}" {{#unless @root.editable}}disabled{{/unless}}><i class="fa-solid {{#if (snsIsTab key 'cc')}}fa-hand-fist{{else}}fa-bullseye{{/if}}" aria-hidden="true"></i></button>
+  <div class="strike-body"><div class="strike-title-row">{{#if actionGlyph}}<span class="sns-action-glyph {{actionGlyph.cssClass}}" title="{{actionGlyph.label}}" aria-label="{{actionGlyph.label}}">{{actionGlyph.symbol}}</span>{{/if}}<h4 class="strike-name">{{label}}</h4></div><div class="strike-buttons"><button type="button" class="pf-btn-secondary" data-action="rollTest" data-roll="{{key}}" {{#unless @root.editable}}disabled{{/unless}}>Ataque {{signedPrecision}}</button></div></div>
+</li>
+{{/unless}}{{/unless}}{{/each}}
+</ol>
+{{#each actionGroups}}
+<header class="pf-section"><h2>{{label}}</h2><div class="controls">{{#if ../editable}}<button type="button" data-action="createEntry" data-category="{{id}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Criar</button>{{/if}}<button type="button" data-action="browseEntries" data-category="{{id}}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button></div></header>
+<ol class="compact-list">
+{{#each entries}}
+<li class="entry-line">
+  <button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+  <button type="button" class="entry-name" data-sns-inline-toggle aria-expanded="false" title="Ver descrição inline">{{name}}</button>
+  {{#if actionGlyph}}<span class="sns-action-glyph {{actionGlyph.cssClass}}" title="{{actionGlyph.label}}" aria-label="{{actionGlyph.label}}">{{actionGlyph.symbol}}</span>{{/if}}
+  <div class="entry-controls"><button type="button" class="pf-icon-btn" data-action="editEntry" data-item-id="{{id}}" title="Abrir / Editar {{name}}" aria-label="Editar {{name}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>{{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</div>
+  <div class="sns-inline-drawer item-summary" hidden>{{#if inlineSummary.facts.length}}<div class="sns-inline-drawer-meta">{{#each inlineSummary.facts}}<span>{{this}}</span>{{/each}}</div>{{/if}}<div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>{{#if tags.length}}<div class="item-properties tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</div>{{/if}}{{#if inlineSummary.source}}<div class="sns-inline-drawer-meta"><span>{{inlineSummary.source}}</span></div>{{/if}}</div>
+</li>
+{{/each}}
+{{#if (snsIsTab id "reaction")}}<li class="sns-reaction-basics-entry">{{> "systems/sns-v14-dev/templates/partials/basic-reactions.hbs" dodgeValue=@root.d.fixedDodge blockSummary=@root.blockSummary editable=@root.editable}}</li>{{/if}}
+</ol>
 {{/each}}
 {{> "systems/sns-v14-dev/templates/partials/transformations.hbs"}}
 {{> "systems/sns-v14-dev/templates/partials/active-aptitudes.hbs" compact=true}}
-<header class="pf-section"><h2>Técnicas / Jutsus</h2></header><ol class="compact-list">{{#each techniqueEntries}}<li class="entry-line jutsu-action-row"><div class="jutsu-entry-header"><button type="button" class="item-image framed jutsu-chat-icon" data-action="shareJutsu" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button><button type="button" class="entry-name" data-action="editEntry" data-item-id="{{id}}">{{name}}</button></div><span class="jutsu-action-meta">{{#if blockedReason}}{{blockedReason}}{{else}}{{details.action}} · Chakra {{details.chakraCost}} · {{details.range}}{{#if details.damage}} · DB {{details.damage}}{{/if}}{{/if}}</span>{{#if canUse}}{{#if @root.editable}}<button type="button" data-action="useJutsu" data-item-id="{{id}}" aria-label="Usar {{name}}"><i class="fa-solid fa-dice" aria-hidden="true"></i> Usar</button>{{/if}}{{/if}}</li>{{else}}<li class="empty-state">Cadastre técnicas na aba Jutsus.</li>{{/each}}</ol>
-{{else}}<header class="pf-section"><h2>Ações</h2><div class="controls">{{#if editable}}<button type="button" data-action="createEntry" data-category="{{actionTab}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> CRIAR AÇÃO</button>{{/if}}<button type="button" data-action="browseEntries" data-category="{{actionTab}}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> BUSCAR</button></div></header>
-<ol class="compact-list">{{#if exploration}}{{#each explorationEntries}}<li class="entry-line"><button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button><button type="button" class="entry-name" data-action="editEntry" data-item-id="{{id}}">{{name}}</button>{{#if @root.editable}}<button type="button" class="inline-control" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}<div class="entry-tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</div></li>{{/each}}{{/if}}{{#if downtime}}{{#each downtimeEntries}}<li class="entry-line"><button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button><button type="button" class="entry-name" data-action="editEntry" data-item-id="{{id}}">{{name}}</button>{{#if @root.editable}}<button type="button" class="inline-control" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}<div class="entry-tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</div></li>{{/each}}{{/if}}</ol>{{/if}}
+<section class="sns-combat-jutsus" aria-label="Jutsus prontos em combate">
+  <header class="pf-section">
+    <h2>Jutsus prontos em combate</h2>
+    <div class="controls">
+      <button type="button" data-action="chooseTab" data-tabid="jutsus" title="Abrir aba Jutsus">Ver todos <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+    </div>
+  </header>
+  {{#if combatJutsus.length}}
+  <ol class="sns-combat-jutsu-list">
+    {{#each combatJutsus}}
+    <li class="sns-combat-jutsu-row {{elementTone.cssClass}}">
+      <button type="button" class="item-image framed jutsu-chat-icon" data-action="shareJutsu" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+      <div class="sns-combat-jutsu-main">
+        <div class="sns-combat-jutsu-title">
+          <span class="sns-action-glyph {{actionGlyph.cssClass}}" title="{{actionGlyph.label}}" aria-label="{{actionGlyph.label}}">{{actionGlyph.symbol}}</span>
+          <button type="button" class="entry-name" data-sns-inline-toggle aria-expanded="false" title="Ver descrição inline">{{name}}</button>
+        </div>
+        <div class="sns-combat-jutsu-meta">
+          <span class="sns-combat-jutsu-chip"><i class="fa-solid fa-droplet" aria-hidden="true"></i> {{chakraCost}}</span>
+          {{#if range}}<span class="sns-combat-jutsu-chip">{{range}}</span>{{/if}}
+          {{#if damage}}<span class="sns-combat-jutsu-chip is-damage">DB {{damage}}</span>{{/if}}
+        </div>
+      </div>
+      <div class="sns-combat-jutsu-actions">
+        {{#if @root.editable}}
+        <button type="button" class="jutsu-use pf-btn-secondary" data-action="useJutsu" data-item-id="{{id}}" aria-label="Usar {{name}}"><i class="fa-solid {{#if noRoll}}fa-hand-sparkles{{else}}fa-dice-d8{{/if}}" aria-hidden="true"></i> Usar</button>
+        {{/if}}
+      </div>
+      {{#if inlineSummary}}
+      <div class="sns-inline-drawer item-summary" hidden>
+        {{#if inlineSummary.facts.length}}<div class="sns-inline-drawer-meta">{{#each inlineSummary.facts}}<span>{{this}}</span>{{/each}}</div>{{/if}}
+        <div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>
+        {{#if inlineSummary.traits.length}}<div class="item-properties tags">{{#each inlineSummary.traits}}<span class="sns-tag">{{this}}</span>{{/each}}</div>{{/if}}
+      </div>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ol>
+  {{else}}
+  <p class="empty-power">Nenhum jutsu de combate pronto. Adicione jutsus na aba Jutsus.</p>
+  {{/if}}
+</section>
+{{else}}
+<header class="pf-section"><h2>Ações</h2><div class="controls">{{#if editable}}<button type="button" data-action="createEntry" data-category="{{actionTab}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Criar</button>{{/if}}<button type="button" data-action="browseEntries" data-category="{{actionTab}}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button></div></header>
+<ol class="compact-list">
+{{#if exploration}}{{#each explorationEntries}}<li class="entry-line"><button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button><button type="button" class="entry-name" data-sns-inline-toggle aria-expanded="false" title="Ver descrição inline">{{name}}</button><div class="entry-controls"><button type="button" class="pf-icon-btn" data-action="editEntry" data-item-id="{{id}}" title="Abrir / Editar {{name}}" aria-label="Editar {{name}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>{{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</div><div class="sns-inline-drawer item-summary" hidden><div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>{{#if tags.length}}<div class="item-properties tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</div>{{/if}}{{#if inlineSummary.source}}<div class="sns-inline-drawer-meta"><span>{{inlineSummary.source}}</span></div>{{/if}}</div></li>{{/each}}{{/if}}
+{{#if downtime}}{{#each downtimeEntries}}<li class="entry-line"><button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button><button type="button" class="entry-name" data-sns-inline-toggle aria-expanded="false" title="Ver descrição inline">{{name}}</button><div class="entry-controls"><button type="button" class="pf-icon-btn" data-action="editEntry" data-item-id="{{id}}" title="Abrir / Editar {{name}}" aria-label="Editar {{name}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>{{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</div><div class="sns-inline-drawer item-summary" hidden><div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>{{#if tags.length}}<div class="item-properties tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</div>{{/if}}{{#if inlineSummary.source}}<div class="sns-inline-drawer-meta"><span>{{inlineSummary.source}}</span></div>{{/if}}</div></li>{{/each}}{{/if}}
+</ol>
+{{/if}}
 </section>

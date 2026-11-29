@@ -3,6 +3,7 @@ import {withEffectLock,clockActors} from './effect-lifecycle.mjs';
 import {activeLegadoEffects,legadoEffect,endLegadoGroup,addLegadoEffect} from './legado-effects.mjs';
 import {legadoState,legadoEyeActive,legadoItems,isLegado} from './legado-core.mjs';
 import {SnsCheckDialog} from './check-dialog.mjs';
+import {rollMessageMode} from './message-mode.mjs';
 import {rollWithLegado} from './legado-fortune.mjs';
 import {checkFlavor} from './chat-card.mjs';
 import {rolledCheck,versusDifficulty} from './jutsu-outcomes.mjs';
@@ -17,8 +18,9 @@ export async function rollLegadoEscape(actor,item){
  const {defenseSpec}=await import('./defense-choices.mjs');
  const base=defenseSpec(actor,data.escape,null,0,[],{resistance:{keys:[data.escape]}});if(!base)throw Error('Informe a precisão deste teste na ficha.');
  const title=item.name+' · Dif '+data.dc,dialog=actor.type==='shinobi'?await SnsCheckDialog.prompt(actor,data.escape,title,base.components):await SnsCheckDialog.promptRecorded(actor,{...base,name:title},base.components);if(!dialog)return;
- const roll=await rollWithLegado(actor,dialog.spec,{kind:'defense'}),result=rolledCheck(roll,dialog.spec),outcome=versusDifficulty(result,data.dc);
- return roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{[ns]:{legadoEscape:{actorUuid:actor.uuid,effectId:item.id,dc:data.dc,key:data.escape},testOutcome:{dc:data.dc,result:outcome},check:{actorImg:actor.img,key:data.escape}}}},{messageMode:dialog.messageMode});
+ const messageMode=rollMessageMode(dialog.messageMode);
+ const roll=await rollWithLegado(actor,dialog.spec,{kind:'defense',messageMode}),result=rolledCheck(roll,dialog.spec),outcome=versusDifficulty(result,data.dc);
+ return roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{[ns]:{messageMode,legadoEscape:{actorUuid:actor.uuid,effectId:item.id,dc:data.dc,key:data.escape},testOutcome:{dc:data.dc,result:outcome},check:{actorImg:actor.img,key:data.escape}}}},{messageMode});
 }
 export async function processLegadoEscape(message){
  const proof=message.getFlag(ns,'legadoEscape');if(!isProcessor()||!proof)return;
@@ -35,6 +37,7 @@ export async function processLegadoEscape(message){
  });
 }
 export async function decorateLegadoChat(message,element){
+ if(message.isContentVisible===false)return;
  const cast=message.getFlag(ns,'npcJutsuCast');if(!cast?.plan.legado||!['kotoamatsukami','mahikami'].includes(cast.plan.legado.key))return;
  const root=element?.[0]??element;if(!root?.querySelector||root.querySelector('[data-legado-escapes]'))return;const box=document.createElement('section');box.dataset.legadoEscapes='';box.className='sns-npc-jutsu-controls';
  for(const actor of clockActors().filter(a=>a.isOwner))for(const item of activeLegadoEffects(actor).filter(i=>legadoEffect(i).sourceUuid===message.uuid&&legadoEffect(i).escape)){

@@ -15,6 +15,7 @@ export function messageVerdict(message){
  return null;
 }
 export function decorateTestVerdict(message,element){
+ if(message.isContentVisible===false)return;
  const verdict=messageVerdict(message),dice=element.querySelector('.dice-roll');if(!verdict||!dice)return;
  element.classList.add('sns-chat-message');element.querySelectorAll('.sns-save-verdict,.sns-test-verdict').forEach(e=>e.remove());
  const label=document.createElement('p');label.className='sns-test-verdict '+verdict.key;label.textContent=verdict.label;label.setAttribute('role','status');dice.before(label);

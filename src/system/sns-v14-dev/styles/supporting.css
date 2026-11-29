@@ -8,7 +8,7 @@
 .sns-support-sheet .profile-image{display:block;flex:none;width:100%;height:150px;padding:0}
 .sns-support-sheet .profile-image img{height:100%;width:100%;object-fit:contain;border:0}
 .sns-support-sheet .profile-image img[data-edit]{cursor:pointer}
-.sns-support-sheet .npc-sidebar{flex:0 0 156px;overflow:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin}
+.sns-support-sheet .npc-sidebar{flex:0 0 170px;overflow:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin}
 .sns-support-sheet .npc-sidebar>.profile-image{margin-bottom:8px}
 .sns-support-sheet .npc-body,.sns-support-sheet .auxiliary-body{display:flex;flex:1;flex-direction:column;min-width:0;height:100%;overflow:hidden}
 .sns-support-sheet .npc-header{flex:none;display:flex;flex-direction:column;gap:3px}
@@ -193,3 +193,617 @@
 .sns-support-sheet .compact-feature>img{width:25px;height:25px;flex:0 0 25px}
 .sns-support-sheet .compact-feature .entry-title{text-align:left;justify-content:flex-start;margin:0}
 .sns-support-sheet .compact-feature .activation-facts:empty{display:none}
+
+
+/* =========================================================
+   PF2e Dual-Mode NPC/Companion Statblock & Quick Steppers
+   ========================================================= */
+.sns-support-sheet .npc-sidebar .resource {
+  margin-bottom: 10px;
+}
+
+.sns-support-sheet .npc-sidebar .sns-meter-bar {
+  margin-top: 4px;
+  height: 7px;
+  background: rgba(34, 24, 20, 0.16);
+  border: 1px solid rgba(120, 100, 82, 0.42);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.sns-support-sheet .npc-sidebar .sns-quick-steppers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.sns-support-sheet .npc-sidebar .sns-quick-steppers button {
+  height: 20px;
+  min-height: 20px;
+  padding: 0 2px;
+  font: 700 10.5px/1 SnsCondensed, Arial, sans-serif;
+  border: 1px solid rgba(120, 100, 82, 0.48);
+  border-radius: 2px;
+  background: rgba(255, 250, 242, 0.9);
+  color: #2c221e;
+  cursor: pointer;
+}
+
+.sns-support-sheet .npc-sidebar .sns-quick-steppers button:hover:not(:disabled) {
+  background: #6b0d0a;
+  border-color: #c9a252;
+  color: #fff8eb;
+}
+
+/* Book-style Statblock Header */
+.sns-support-sheet .npc-statblock-header {
+  padding: 4px 0 6px;
+  border-bottom: 2px solid #6b0d0a;
+  gap: 5px;
+}
+
+.sns-support-sheet .npc-statblock-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sns-support-sheet .npc-statblock-title-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.sns-support-sheet .npc-statblock-name {
+  margin: 0;
+  border: 0;
+  font: 700 24px/1.12 SnsEczar, SnsGelasio, Georgia, serif;
+  color: #5e0000;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.sns-support-sheet .npc-statblock-subtitle {
+  margin: 2px 0 0;
+  font: 600 12.5px/1.3 SnsGelasio, Georgia, serif;
+  color: #51463a;
+}
+
+.sns-support-sheet .npc-statblock-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.sns-support-sheet .npc-nc-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1.5px solid #c9a252;
+  background: linear-gradient(145deg, #6b0d0a, #3d0907);
+  color: #fff6e5;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.sns-support-sheet .npc-nc-seal span {
+  font: 700 9.5px/1 SnsCondensed, Arial, sans-serif;
+  letter-spacing: 0.08em;
+  color: #e9d7a1;
+}
+
+.sns-support-sheet .npc-nc-seal strong {
+  font: 700 18px/1.1 SnsGelasio, Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.sns-support-sheet .npc-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid #9c7e54;
+  border-radius: 3px;
+  background: rgba(255, 250, 240, 0.9);
+  color: #2c221e;
+  font: 700 11.5px/1 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sns-support-sheet .npc-mode-toggle:hover {
+  background: #2c221e;
+  border-color: #c9a252;
+  color: #fff6e5;
+}
+
+.sns-support-sheet .npc-mode-toggle.is-editing {
+  background: #245836;
+  border-color: #c9a252;
+  color: #fff8eb;
+  margin-left: 6px;
+}
+
+.sns-support-sheet .npc-mode-toggle.is-editing:hover {
+  background: #1a4228;
+}
+
+.sns-support-sheet .npc-statblock-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+/* Statblock Core Strip: Combat + Attribute Ribbon + Senses */
+.sns-support-sheet .statblock-core-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 7px;
+}
+
+.sns-support-sheet .npc-statblock-combat {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sns-support-sheet .statblock-combat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 5px 4px;
+  border: 1px solid #b5a389;
+  border-radius: 3px;
+  background: rgba(255, 251, 244, 0.88);
+  color: #2c221e;
+  min-height: 46px;
+  position: relative;
+}
+
+.sns-support-sheet .statblock-combat-pill.is-rollable {
+  cursor: pointer;
+  border-color: #8f6d43;
+}
+
+.sns-support-sheet .statblock-combat-pill.is-rollable:hover:not(:disabled) {
+  background: #6b0d0a;
+  border-color: #c9a252;
+  color: #fff6e5;
+}
+
+.sns-support-sheet .statblock-combat-pill.is-rollable i {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  opacity: 0.65;
+}
+
+.sns-support-sheet .statblock-combat-pill small {
+  font: 700 10.5px/1 SnsCondensed, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.sns-support-sheet .statblock-combat-pill strong {
+  font: 700 17px/1.1 SnsGelasio, Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.sns-support-sheet .statblock-combat-pill .statblock-combat-sub {
+  font: 600 9.5px/1 SnsRoboto, Arial, sans-serif;
+  opacity: 0.75;
+}
+
+.sns-support-sheet .statblock-combat-pill.is-defense {
+  background: rgba(235, 226, 206, 0.72);
+  border-color: #a68c64;
+}
+
+.sns-support-sheet .npc-statblock-attributes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 4px;
+}
+
+.sns-support-sheet .statblock-attr-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 2px;
+  border: 1px solid #c2b29a;
+  border-radius: 3px;
+  background: rgba(246, 240, 228, 0.85);
+  color: #2f241e;
+  cursor: pointer;
+  min-height: 40px;
+}
+
+.sns-support-sheet .statblock-attr-pill:hover:not(:disabled) {
+  background: #2c221e;
+  border-color: #c9a252;
+  color: #fff8eb;
+}
+
+.sns-support-sheet .statblock-attr-pill small {
+  font: 700 10px/1 SnsCondensed, Arial, sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.sns-support-sheet .statblock-attr-pill strong {
+  font: 700 15px/1.15 SnsGelasio, Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.sns-support-sheet .statblock-attr-pill .statblock-attr-base {
+  font: 400 9.5px/1 SnsRoboto, Arial, sans-serif;
+  opacity: 0.7;
+}
+
+.sns-support-sheet .npc-statblock-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 4px 6px;
+  border-top: 1px dashed rgba(120, 100, 82, 0.35);
+  font: 12px/1.35 SnsRoboto, Arial, sans-serif;
+  color: #3a3026;
+}
+
+.sns-support-sheet .npc-statblock-meta-strip strong {
+  color: #5e0000;
+}
+
+/* Statblock Recorded Skills */
+.sns-support-sheet .npc-recorded-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sns-support-sheet .npc-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid #a89982;
+  border-radius: 3px;
+  background: rgba(255, 252, 246, 0.88);
+  color: #2c221e;
+  font: 600 12px/1.35 SnsRoboto, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.sns-support-sheet .npc-skill:hover:not(:disabled) {
+  background: #6b0d0a;
+  border-color: #c9a252;
+  color: #fff6e5;
+}
+
+.sns-support-sheet .npc-skill.untrained {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* Statblock Jutsus Lançáveis */
+.sns-support-sheet .npc-statblock-jutsus .section-header .entry-controls {
+  width: auto;
+}
+
+.sns-support-sheet .statblock-manage-btn {
+  padding: 1px 7px !important;
+  height: 20px !important;
+  border: 1px solid rgba(233, 215, 161, 0.55);
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff6e5;
+  font: 700 10.5px/1 SnsCondensed, Arial, sans-serif !important;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sns-support-sheet .statblock-manage-btn:hover {
+  background: rgba(201, 162, 82, 0.25);
+  border-color: #e9d7a1;
+}
+
+.sns-support-sheet .statblock-jutsu-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 5px 6px;
+}
+
+.sns-support-sheet .statblock-jutsu-row > .sns-action-glyph {
+  margin-top: 2px;
+}
+
+.sns-support-sheet .statblock-jutsu-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sns-support-sheet .statblock-jutsu-power {
+  font: 600 10.5px/1.2 SnsCondensed, Arial, sans-serif;
+  color: #6b5b49;
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(120, 100, 82, 0.14);
+}
+
+.sns-support-sheet .statblock-jutsu-row .activation-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  margin: 2px 0 0;
+}
+
+.sns-support-sheet .statblock-jutsu-row .activation-facts .is-damage {
+  font-weight: 700;
+  color: #6b0d0a;
+}
+
+.sns-support-sheet .statblock-jutsu-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
+}
+
+.sns-support-sheet .statblock-jutsu-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   GM Party Tactical Dashboard
+   ========================================================= */
+.sns-support-sheet .party-health.is-healthy .health-fill,
+.sns-support-sheet .party-health .health-fill.is-healthy {
+  background: linear-gradient(90deg, #245836, #327a4b);
+}
+
+.sns-support-sheet .party-health.is-wounded .health-fill,
+.sns-support-sheet .party-health .health-fill.is-wounded {
+  background: linear-gradient(90deg, #a86c12, #d49222);
+}
+
+.sns-support-sheet .party-health.is-critical .health-fill,
+.sns-support-sheet .party-health .health-fill.is-critical {
+  background: linear-gradient(90deg, #6b0d0a, #b5241c);
+}
+
+.sns-support-sheet .party-health.is-down .health-fill,
+.sns-support-sheet .party-health .health-fill.is-down {
+  background: #4b4340;
+}
+
+.sns-support-sheet .party-chakra.is-critical .chakra-fill,
+.sns-support-sheet .party-chakra .chakra-fill.is-critical {
+  background: linear-gradient(90deg, #1b4f6e, #246a91);
+}
+
+.sns-support-sheet .party-chakra.is-down .chakra-fill,
+.sns-support-sheet .party-chakra .chakra-fill.is-down {
+  background: #42484d;
+}
+
+.sns-document.sns-support-sheet .window-content .member-tactical-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 7px 0 6px;
+}
+
+.sns-document.sns-support-sheet .window-content :is(button.party-tactical-roll, span.party-tactical-badge, button.party-skill-badge, span.party-skill-badge) {
+  --badge-ink: #342921;
+  --badge-bg: #f6efe0;
+  --badge-border: #a99573;
+  --badge-mod-bg: rgba(44, 34, 30, 0.08);
+}
+
+.sns-document.sns-support-sheet .window-content .rank-gray {
+  --badge-ink: #474139;
+  --badge-bg: #ede6d8;
+  --badge-border: #afa390;
+}
+
+.sns-document.sns-support-sheet .window-content .rank-blue {
+  --badge-ink: #184363;
+  --badge-bg: #e7f0f6;
+  --badge-border: #769cb9;
+  --badge-mod-bg: rgba(24, 67, 99, 0.12);
+}
+
+.sns-document.sns-support-sheet .window-content .rank-purple {
+  --badge-ink: #4f205e;
+  --badge-bg: #f3eaf7;
+  --badge-border: #9a70a8;
+  --badge-mod-bg: rgba(79, 32, 94, 0.12);
+}
+
+.sns-document.sns-support-sheet .window-content .rank-gold {
+  --badge-ink: #6b4208;
+  --badge-bg: #faf1d6;
+  --badge-border: #c4983d;
+  --badge-mod-bg: rgba(168, 120, 32, 0.16);
+}
+
+.sns-document.sns-support-sheet .window-content .rank-red {
+  --badge-ink: #6b0d0a;
+  --badge-bg: #f9e6e4;
+  --badge-border: #b85c57;
+  --badge-mod-bg: rgba(107, 13, 10, 0.12);
+}
+
+.sns-document.sns-support-sheet .window-content :is(button.party-tactical-roll, span.party-tactical-badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--badge-border);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font: 600 11.5px/1.25 SnsRoboto, Arial, sans-serif;
+  min-height: 24px;
+  height: auto;
+  box-shadow: 0 1px 2px rgba(40, 28, 16, 0.1);
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+}
+
+.sns-document.sns-support-sheet .window-content button.party-tactical-roll {
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .window-content button.party-tactical-roll:hover {
+  background: #2c221e;
+  border-color: #c9a252;
+  color: #fff6e5;
+  text-shadow: none;
+  transform: translateY(-1px);
+}
+
+.sns-document.sns-support-sheet .window-content :is(button.party-tactical-roll, span.party-tactical-badge) i {
+  font-size: 10.5px;
+  opacity: 0.85;
+}
+
+.sns-document.sns-support-sheet .window-content :is(button.party-tactical-roll, span.party-tactical-badge) strong {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--badge-mod-bg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sns-document.sns-support-sheet .window-content button.party-tactical-roll:hover strong {
+  background: rgba(201, 162, 82, 0.25);
+  color: #ffe9b8;
+}
+
+.sns-document.sns-support-sheet .window-content .member-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.sns-document.sns-support-sheet .window-content :is(button.party-skill-badge, span.party-skill-badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1px solid var(--badge-border);
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font: 600 10.5px/1.3 SnsRoboto, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  min-height: 21px;
+  height: auto;
+  box-shadow: 0 1px 1px rgba(40, 28, 16, 0.08);
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.sns-document.sns-support-sheet .window-content :is(button.party-skill-badge, span.party-skill-badge) .skill-mod {
+  padding: 0 4px;
+  border-radius: 2px;
+  background: var(--badge-mod-bg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sns-document.sns-support-sheet .window-content button.party-skill-badge.rollable {
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .window-content button.party-skill-badge.rollable:hover {
+  background: #6b0d0a;
+  border-color: #c9a252;
+  color: #fff6e5;
+  text-shadow: none;
+}
+
+.sns-document.sns-support-sheet .window-content button.party-skill-badge.rollable:hover .skill-mod {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffe9b8;
+}
+
+.sns-support-sheet .member-active-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 3px 0 5px;
+}
+
+.sns-support-sheet .party-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 100, 82, 0.45);
+  background: rgba(235, 228, 214, 0.85);
+  color: #31271e;
+  font: 600 10.5px/1.3 SnsRoboto, Arial, sans-serif;
+}
+
+.sns-support-sheet .party-status-badge small {
+  opacity: 0.75;
+  font-size: 9.5px;
+}
+
+.sns-support-sheet .party-status-badge.is-condition {
+  background: rgba(166, 29, 20, 0.12);
+  border-color: rgba(166, 29, 20, 0.45);
+  color: #7c140e;
+}
+
+.sns-support-sheet .party-status-badge.is-meal {
+  background: rgba(36, 88, 54, 0.14);
+  border-color: rgba(36, 88, 54, 0.45);
+  color: #194d2c;
+}
+
+.sns-support-sheet .party-status-badge.is-transformation {
+  background: rgba(201, 162, 82, 0.22);
+  border-color: rgba(168, 120, 32, 0.55);
+  color: #5c3c08;
+}
+
+.sns-support-sheet .party-status-badge.is-aptitude {
+  background: rgba(94, 44, 110, 0.12);
+  border-color: rgba(94, 44, 110, 0.4);
+  color: #4f205e;
+}
+
+.sns-support-sheet .party-status-badge.is-effect {
+  background: rgba(30, 90, 120, 0.12);
+  border-color: rgba(30, 90, 120, 0.42);
+  color: #164861;
+}

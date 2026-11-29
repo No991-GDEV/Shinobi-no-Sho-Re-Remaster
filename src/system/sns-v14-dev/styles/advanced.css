@@ -122,7 +122,7 @@
 .sns-catalog .level-filters label{margin:2px 0}
 .sns-catalog .catalog-results{background:#0d0c13;padding-right:3px;overflow:auto}
 .sns-catalog .catalog-results>header{display:flex;justify-content:space-between;position:sticky;top:0;z-index:1;background:#15131b;color:#baa88b;border:0;padding:5px 35px 6px 5px;font:11px SnsRoboto}
-.sns-catalog .catalog-row{grid-template-columns:32px minmax(0,1fr) 95px 26px 22px;gap:7px;padding:6px 5px;margin:2px 0;border:0;background:#25222b;min-height:46px}
+.sns-catalog .catalog-row{grid-template-columns:32px minmax(0,1fr) 95px 26px auto;gap:7px;padding:6px 5px;margin:2px 0;border:0;background:#25222b;min-height:46px}
 .sns-catalog .catalog-row:nth-of-type(even){background:#100f16}
 .sns-catalog .catalog-row:hover{background:#332b38}
 .sns-catalog .catalog-row>img{width:31px;height:31px;object-fit:contain;border:0}
@@ -158,11 +158,25 @@
    O header de equipamentos recebe display:grid EXPLÍCITO aqui (a base não
    define grid para o header com preço), com o primeiro span ocupando as
    três primeiras colunas e nível/preço alinhados às colunas 4 e 5. */
-.sns-catalog .catalog-results>header.catalog-header-prices{display:grid;grid-template-columns:32px minmax(0,1fr) 95px 26px 70px 22px;gap:7px;padding:0 5px 6px}
+.sns-catalog .catalog-results>header.catalog-header-prices{display:grid;grid-template-columns:32px minmax(0,1fr) 95px 26px 70px auto;gap:7px;padding:0 5px 6px}
 .sns-catalog .catalog-header-prices span:first-child{grid-column:1/4}
 .sns-catalog .catalog-header-prices span:nth-child(2){grid-column:4;text-align:right}
 .sns-catalog .catalog-header-prices span:nth-child(3){grid-column:5;text-align:right}
-.sns-catalog .catalog-row-prices{grid-template-columns:32px minmax(0,1fr) 95px 26px 70px 22px}
+.sns-catalog .catalog-row-prices{grid-template-columns:32px minmax(0,1fr) 95px 26px 70px auto}
+.sns-catalog .catalog-row-main{min-width:0}
+.sns-catalog .catalog-row .catalog-title:hover{text-decoration:underline;color:#fff0c0}
+.sns-catalog .catalog-row .catalog-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.sns-catalog .catalog-row .catalog-row-actions button{min-width:20px;width:20px;height:22px;min-height:22px;display:inline-flex;align-items:center;justify-content:center;color:#d6bd83}
+.sns-catalog .catalog-row .catalog-row-actions button:hover{color:#fff0c0}
+.sns-catalog .catalog-row .catalog-preview-drawer{grid-column:1 / -1;width:100%;margin-top:6px;padding:9px 11px;border-left:3px solid #9d2318;background:#17151f;color:#eee3cb;border-top:1px solid #6b5a44;border-radius:0 4px 4px 0}
+.sns-catalog .catalog-row .catalog-preview-drawer .sns-inline-drawer-meta{color:#c9b896;border-color:#6b5a4480}
+.sns-catalog .catalog-row .catalog-preview-drawer p,.sns-catalog .catalog-row .catalog-preview-drawer li{color:#eee3cb}
 @media (min-width:720px){
- .sns-catalog .catalog-row-prices{grid-template-columns:32px minmax(0,1fr) 95px 26px 70px 22px}
+ .sns-catalog .catalog-row-prices{grid-template-columns:32px minmax(0,1fr) 95px 26px 70px auto}
 }
+/* Floating Effects HUD semantic tone variables */
+#sns-effects-panel.sns-effects-hud .hud-tone-condition{--sns-hud-accent:#c9382e}
+#sns-effects-panel.sns-effects-hud .hud-tone-transformation{--sns-hud-accent:#d9a742}
+#sns-effects-panel.sns-effects-hud .hud-tone-doujutsu{--sns-hud-accent:#9e62d8}
+#sns-effects-panel.sns-effects-hud .hud-tone-meal{--sns-hud-accent:#3da864}
+#sns-effects-panel.sns-effects-hud .hud-tone-support{--sns-hud-accent:#3b9cd1}

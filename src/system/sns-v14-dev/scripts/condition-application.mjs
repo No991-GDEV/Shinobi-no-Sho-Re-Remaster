@@ -2,6 +2,7 @@ import {mountDurationFields} from './effect-duration.mjs';
 import {RUNTIME_STATES,runtimeStateCopy} from '../data/runtime-states.mjs';
 import {durationRule as normalizeDuration,durationClock,durationFields,durationFromForm,actorCombat} from './effect-duration.mjs';
 import {loadCanonicalLibrary,canonicalCopy} from './canonical-content.mjs';
+import {displayItemArt} from './item-art.mjs';
 import {CONDITION_SCOPES,isManagedCondition,conditionApplicationPlan} from './condition-effects.mjs';
 import {escapeHtml,ATTRIBUTES} from './kernel.mjs';
 const pending=new WeakSet();
@@ -9,6 +10,7 @@ export function conditionCopy(entry,{scope='all',degree=1,origin='Mestre',source
  if(!CONDITION_SCOPES.includes(scope)||!Number.isInteger(degree)||degree<1||degree>3)throw Error('Escopo ou grau inválido para a condição.');
  if(!entry||entry.document.type!=='condition'||!entry.id.startsWith('sns:condition:'))throw Error('Selecione uma condição do livro.');
  const data=canonicalCopy(entry);data.system.details.degree=degree;
+ data.img=displayItemArt(data)||data.img;
  data.system.appliedCondition={managed:true,active:true,scope,origin,sourceUuid,casterUuid,duration,durationRule:normalizeDuration(durationRule),durationClock,note,applicationKey,appliedBy:user,appliedAt:at,endedAt:''};
  return data;
 }

@@ -1,4 +1,5 @@
 import {jutsuRuleText,rulePlain} from './jutsu-rule-text.mjs';
+import {createChatCard} from './message-mode.mjs';
 import {techniqueCard} from './technique-card.mjs';
 
 // A reference technique can be shared without pretending it has an executor.
@@ -29,9 +30,9 @@ function techniquePreviewCard(actor,item,manualNote=false){
 }
 export async function shareTechniqueToChat(actor,item){
  if(!actor?.isOwner&&!globalThis.game?.user?.isGM||item?.actor!==actor||item?.type!=='jutsu')return;
- return foundry.documents.ChatMessage.create({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:techniquePreviewCard(actor,item,false),flags:{'sns-v14-dev':{sharedTechniqueCard:{actorUuid:actor.uuid,itemUuid:item.uuid},check:{actorImg:actor.img,key:'jutsu'}}}});
+ return createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:techniquePreviewCard(actor,item,false),flags:{'sns-v14-dev':{sharedTechniqueCard:{actorUuid:actor.uuid,itemUuid:item.uuid},check:{actorImg:actor.img,key:'jutsu'}}}});
 }
 export async function postStandaloneTechnique(actor,item){
  if(!actor?.isOwner&&!globalThis.game?.user?.isGM||item?.actor!==actor||!isStandaloneTechnique(item))return;
- return foundry.documents.ChatMessage.create({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:techniquePreviewCard(actor,item,true),flags:{'sns-v14-dev':{standaloneTechnique:{actorUuid:actor.uuid,itemUuid:item.uuid},check:{actorImg:actor.img,key:'jutsu'}}}});
+ return createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:techniquePreviewCard(actor,item,true),flags:{'sns-v14-dev':{standaloneTechnique:{actorUuid:actor.uuid,itemUuid:item.uuid},check:{actorImg:actor.img,key:'jutsu'}}}});
 }

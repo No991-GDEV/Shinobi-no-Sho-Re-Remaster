@@ -1,4 +1,4 @@
-import {powerInvestment} from './power-investment.mjs';
+import {powerInvestment,COSTABLE_FEATURE_TYPES} from './power-investment.mjs';
 import {bookPowerDiscount} from './book-power-grants.mjs';
 import {mayApplyStandardProgression} from './progression-policy.mjs';
 // Básico p.58; catálogo B2 conferido; D043: 36 opções, três vagas.
@@ -15,7 +15,7 @@ export function investmentBudget(system,items=[]){
  for(const row of result.rows){
   const a=acquisitionOf(list.find(i=>i.id===row.id));
   if(['granted','manual'].includes(a?.mode)&&(!a.authorizedBy||!a.reason?.trim())&&row.known){
-   result.spent-=row.cost;if(row.type==='power')result.powerSpent-=row.cost;else result.aptitudeSpent-=row.cost;
+   result.spent-=row.cost;if(row.type==='power')result.powerSpent-=row.cost;else if(row.type==='aptitude')result.aptitudeSpent-=row.cost;else result.featureSpent=Math.max(0,(result.featureSpent??0)-row.cost);
    row.known=false;row.pending=true;row.notes.push('Somente o mestre pode conceder pontos extras.');result.pending.push(row.name+': '+row.notes.at(-1));
   }
  }
@@ -27,7 +27,7 @@ export function investmentBudget(system,items=[]){
  return {...result,computedSpent:result.spent,spent,legacyPending,pending,complete:!pending.length&&!result.overflow};
 }
 export function acquisitionProblems(item,items=[]){
- const a=acquisitionOf(item);if(!['power','aptitude'].includes(item.type))return [];
+ const a=acquisitionOf(item),costable=COSTABLE_FEATURE_TYPES.has(item.type);if(!['power','aptitude'].includes(item.type)&&!costable)return [];
  if(!a)return item.type==='aptitude'?['Escolha como esta aptidão foi adquirida.']:[];
  const list=Array.from(items).filter(i=>(i.id??i._id)!==(item.id??item._id));
  const candidate={...item,id:item.id??item._id??'new-acquisition',system:sys(item)};
@@ -38,6 +38,7 @@ export function mayEditAcquisition(before,after,isGM){
  if(isGM)return true;
  const a=acquisitionOf(before),b=acquisitionOf(after);
  if(JSON.stringify(a)===JSON.stringify(b))return true;
+ if(COSTABLE_FEATURE_TYPES.has(after?.type??before?.type))return false;
  if(['granted','manual'].includes(a?.mode)||a?.freeAuthorization)return false;
  if(!b||!['paid','free'].includes(b.mode))return false;
  return Object.keys(b).every(k=>['mode','user','at'].includes(k))&&(b.mode!=='free'||freeEligible(after));

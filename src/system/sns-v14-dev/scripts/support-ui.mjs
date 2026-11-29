@@ -10,6 +10,7 @@ const button=(label,callback)=>{const b=el('button',label);b.type='button';b.add
 const select=(label,rows)=>{const field=el('label',label),input=el('select');for(const row of rows){const o=el('option',row.label);o.value=row.id;input.append(o);}field.append(input);return {field,input};};
 export async function decorateSupportMessage(message,element){
  const f=message.flags?.[ns]??{};if(f.supportChoice||f.supportControl){element.classList.add('sns-internal-message');return;}
+ if(message.isContentVisible===false)return;
  const r=f.supportUse;if(!r||element.querySelector('[data-sns-support]'))return;
  const actor=await fromUuid(r.actorUuid),item=await fromUuid(r.itemUuid),p=item&&jutsuProjection(item),box=el('section','','sns-target-resolution sns-support-controls');box.dataset.snsSupport='';
  if(r.status==='active'){

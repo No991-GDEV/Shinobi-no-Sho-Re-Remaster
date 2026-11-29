@@ -1,0 +1,31 @@
+{{#each conditions}}
+<div class="effect-item sns-effect-hud-item is-{{kind}} {{toneClass}}" data-item-id="{{id}}" data-tone="{{toneKey}}">
+  <button type="button"
+    class="icon sns-effect-hud-tile is-{{kind}} {{toneClass}}"
+    data-effect-key="{{key}}"
+    data-item-id="{{id}}"
+    data-kind="{{kind}}"
+    data-tone="{{toneKey}}"
+    style="background-image: url('{{img}}')"
+    data-tooltip="{{name}}{{#if origin}} ({{origin}}){{/if}}{{#if durationLabel}} · {{durationLabel}}{{/if}}{{#if description}} — {{description}}{{/if}}{{#if canEnd}} · Clique direito para encerrar{{/if}}"
+    aria-label="{{name}}">
+    {{#if badgeText}}<div class="value-wrapper"><div class="value"><strong>{{badgeText}}</strong></div></div>{{/if}}
+  </button>
+</div>
+{{/each}}
+{{#if hasDivider}}<hr />{{/if}}
+{{#each otherEffects}}
+<div class="effect-item sns-effect-hud-item is-{{kind}} {{toneClass}}" data-item-id="{{id}}" data-tone="{{toneKey}}">
+  <button type="button"
+    class="icon sns-effect-hud-tile is-{{kind}} {{toneClass}}"
+    data-effect-key="{{key}}"
+    data-item-id="{{id}}"
+    data-kind="{{kind}}"
+    data-tone="{{toneKey}}"
+    style="background-image: url('{{img}}')"
+    data-tooltip="{{name}}{{#if origin}} ({{origin}}){{/if}}{{#if durationLabel}} · {{durationLabel}}{{/if}}{{#if description}} — {{description}}{{/if}}{{#if canEnd}} · Clique direito para encerrar{{/if}}"
+    aria-label="{{name}}">
+    {{#if badgeText}}<div class="value-wrapper"><div class="value"><strong>{{badgeText}}</strong></div></div>{{/if}}
+  </button>
+</div>
+{{/each}}

@@ -28,6 +28,9 @@ import {acuityAvailable,toggleWeaponAcuity} from './weapon-checks.mjs';
 import {equipmentAcuity,equipmentUse} from './equipment-use.mjs';
 import {configureJutsuEffects} from './jutsu-effect-editor.mjs';
 import {configureItemAutomation,itemAutomationSummary} from './item-automation.mjs';
+import {prepareRuleElementsTabContext,promptAddRuleElement,saveRuleElementsFromJson,removeRuleElementAt,applyRulePreset} from './module/item/sheet-rules-tab.mjs';
+import {COSTABLE_FEATURE_TYPES} from './power-investment.mjs';
+import {configureAcquisition} from './acquisition-ui.mjs';
 
 const hasValue=v=>v!==null&&v!==undefined&&String(v).trim()!=='';
 const clipFact=(value,max=105)=>{
@@ -48,7 +51,7 @@ function formatAutomationFact(summary){
 export class ReferenceItemSheet extends SnsHandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2){
  activeTab='description';
  _hasRulesTab=false;
- static DEFAULT_OPTIONS={classes:['sns-document','sns-item-sheet'],position:{width:720,height:580},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false},actions:{toggleAcuity:ReferenceItemSheet.toggleAcuity,editDescription:ReferenceItemSheet.editDescription,castJutsu:ReferenceItemSheet.castJutsu,shareItem:ReferenceItemSheet.shareItem,configureCraft:ReferenceItemSheet.configureCraft,configureRequirements:ReferenceItemSheet.configureRequirements,configureEffects:ReferenceItemSheet.configureEffects,configureAutomation:ReferenceItemSheet.configureAutomation,correctChoice:ReferenceItemSheet.correctChoice,updateBookText:ReferenceItemSheet.updateBookText,documentTab:ReferenceItemSheet.tab,editTags:ReferenceItemSheet.editTags,learnEffects:ReferenceItemSheet.learnEffects,buildJutsu:ReferenceItemSheet.buildJutsu}};
+ static DEFAULT_OPTIONS={classes:['sns-document','sns-item-sheet'],position:{width:720,height:580},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false},actions:{toggleAcuity:ReferenceItemSheet.toggleAcuity,editDescription:ReferenceItemSheet.editDescription,castJutsu:ReferenceItemSheet.castJutsu,shareItem:ReferenceItemSheet.shareItem,configureCraft:ReferenceItemSheet.configureCraft,configureRequirements:ReferenceItemSheet.configureRequirements,configureEffects:ReferenceItemSheet.configureEffects,configureAutomation:ReferenceItemSheet.configureAutomation,correctChoice:ReferenceItemSheet.correctChoice,updateBookText:ReferenceItemSheet.updateBookText,documentTab:ReferenceItemSheet.tab,editTags:ReferenceItemSheet.editTags,learnEffects:ReferenceItemSheet.learnEffects,buildJutsu:ReferenceItemSheet.buildJutsu,addRuleElement:ReferenceItemSheet.addRuleElement,removeRuleElement:ReferenceItemSheet.removeRuleElement,saveRuleElementsJson:ReferenceItemSheet.saveRuleElementsJson,applyRulePreset:ReferenceItemSheet.applyRulePreset,copyUuid:ReferenceItemSheet.copyUuid,configureFeatureCost:ReferenceItemSheet.configureFeatureCost}};
  static PARTS={sheet:{scrollable:['', '.sidebar', '.sheet-body'],template:'systems/sns-v14-dev/templates/reference-item.hbs'}};
  async close(options={}){if(!options.force&&this.isEditable&&this.element?.isConnected)await this.submit();return super.close(options);}
  async _prepareContext(options){
@@ -152,16 +155,19 @@ export class ReferenceItemSheet extends SnsHandlebarsApplicationMixin(foundry.ap
   const showSidebarActions=canCastJutsu||(canChooseAcuity&&this.isEditable)||hasActor;
   const showSidebar=profile.physical||isJutsu||sidebarFacts.length>0||hasActor||guidedPower;
 
-  const hasRulesTab=isGM||canConfigureAutomation||canUpdateBook||canCorrectChoice||guidedPower||isJutsu||equipmentUseData.configured||requirements.configured||isOrigin||canHaveRule||!!automationSummary||isFormula;
+  const isCostableFeature=COSTABLE_FEATURE_TYPES.has(this.item.type);
+  const ruleElementsContext=prepareRuleElementsTabContext(this.item,{isGM,editable:this.isEditable});
+  const hasRulesTab=isGM||canConfigureAutomation||canUpdateBook||canCorrectChoice||guidedPower||isJutsu||equipmentUseData.configured||requirements.configured||isOrigin||canHaveRule||!!automationSummary||isFormula||ruleElementsContext.hasRuleElements||isCostableFeature;
   this._hasRulesTab=hasRulesTab;
   const activeTab=this.activeTab==='rules'&&!hasRulesTab?'description':this.activeTab;
   if(activeTab!==this.activeTab)this.activeTab=activeTab;
 
   const hasRulesToolbar=canCastJutsu||(isJutsu&&this.isEditable&&(hasActor||isGM))||guidedPower||(isGM&&this.isEditable)||canConfigureAutomation||canUpdateBook||canCorrectChoice||(canChooseAcuity&&this.isEditable);
-  const hasRulesContent=hasRulesToolbar||(isJutsu&&!!mechanics?.problems?.length)||!!automationSummary||equipmentUseData.configured||requirements.configured||isOrigin||(canHaveRule&&isGM&&this.isEditable);
+  const hasRulesContent=hasRulesToolbar||(isJutsu&&!!mechanics?.problems?.length)||!!automationSummary||equipmentUseData.configured||requirements.configured||isOrigin||(canHaveRule&&isGM&&this.isEditable)||ruleElementsContext.hasRuleElements||(isGM&&isCostableFeature);
 
   return {
    ...await super._prepareContext(options),
+   ...ruleElementsContext,
    isFormula,item:this.item,reading,
    readingLevels:reading?.max>reading?.min?Array.from({length:reading.max-reading.min+1},(_,i)=>({value:reading.min+i,selected:reading.min+i===reading.level})):[],
    displayImage:displayItemArt(this.item),source,profile,equipmentUse:equipmentUseData,
@@ -179,7 +185,7 @@ export class ReferenceItemSheet extends SnsHandlebarsApplicationMixin(foundry.ap
    requirements,
    narrativeNotes:narrativeFields.filter(key=>source.details?.[key]).map(key=>({label:key==='requirements'?'Requisitos anotados':'Restrições anotadas',text:source.details[key]})),
    optionalSourceLabel:OPTIONAL_SOURCES.find(s=>s.id===optionalSourceId(this.item))?.label??'',
-   canChooseAcuity,usesAcuity,isPower:this.item.type==='power',guidedPower,canConfigureAutomation,automationSummary,canCastJutsu,isJutsu,hasActor,mechanics,
+   canChooseAcuity,usesAcuity,isPower:this.item.type==='power',isCostableFeature,guidedPower,canConfigureAutomation,automationSummary,canCastJutsu,isJutsu,hasActor,mechanics,
    tags:source.tags,tagText:(source.tags??[]).join(', '),
    categories,
    showKindTag,showSidebar,sidebarTitle,sidebarFacts,showSidebarActions,
@@ -243,4 +249,10 @@ export class ReferenceItemSheet extends SnsHandlebarsApplicationMixin(foundry.ap
  static async configureRequirements(){if(!game.user.isGM||!this.isEditable)return;await this.submit();await new SnsRequirementEditor(this.item).render({force:true});}
  static async configureEffects(){if(!game.user.isGM||!this.isEditable)return;await this.submit();await configureJutsuEffects(this.item);await this.render({force:true});}
  static async configureAutomation(){if(!this.isEditable&&!game.user.isGM)return;await this.submit();await configureItemAutomation(this.item);await this.render({force:true});}
+ static async addRuleElement(){if(!game.user.isGM||!this.isEditable)return;const selectedKey=this.element?.querySelector('[data-rule-create-key]')?.value??'';await this.submit();try{await promptAddRuleElement(this.item,selectedKey);await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
+ static async copyUuid(_e,target){const text=target?.dataset?.clipboard||this.item.uuid;if(!text)return;try{if(game.clipboard?.copyPlainText)await game.clipboard.copyPlainText(text);else await navigator.clipboard?.writeText(text);ui.notifications.info('UUID copiado.');}catch{ui.notifications.warn('Não foi possível copiar o UUID.');}}
+ static async configureFeatureCost(){if(!game.user.isGM||!this.isEditable||!this.item.actor)return;await this.submit();await configureAcquisition(this.item.actor,this.item.id);await this.render({force:true});}
+ static async removeRuleElement(event,target){if(!game.user.isGM||!this.isEditable)return;await this.submit();await removeRuleElementAt(this.item,Number(target.dataset.ruleIndex));await this.render({force:true});}
+ static async saveRuleElementsJson(){if(!game.user.isGM||!this.isEditable)return;const input=this.element.querySelector('[data-rule-elements-json]');if(!input)return;try{await saveRuleElementsFromJson(this.item,input.value);ui.notifications.info('Rule Elements salvos.');await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
+ static async applyRulePreset(){if(!game.user.isGM||!this.isEditable)return;const read=name=>this.element.querySelector(`[data-rule-preset="${name}"]`)?.value??'';try{await applyRulePreset(this.item,read('presetId'),{selector:read('selector'),value:read('value'),label:read('label'),slug:read('slug')});ui.notifications.info('Preset de regra adicionado.');await this.render({force:true});}catch(e){ui.notifications.warn(e.message);}}
 }

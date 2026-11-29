@@ -285,53 +285,8 @@ export async function promptPartyCheck(party){
 }
 
 export async function rollActorCheckDirect(actor,key,{dc=null,secret=false,event=null,showDialog=null}={}){
- if(!actor||(!actor.isOwner&&!game.user.isGM))throw Error('Sem permissão para rolar por esta ficha.');
- const label=partyCheckLabel(key);
- const openDialog=typeof showDialog==='boolean'?showDialog:((globalThis.game?.user?.getFlag?.(ns,'showCheckDialogs')!==false)||!!event?.shiftKey);
- const {SnsCheckDialog}=await import('./check-dialog.mjs');
- const {checkFlavor}=await import('./chat-card.mjs');
- const {rollWithLegado}=await import('./legado-fortune.mjs');
- let defaultMode='public';
- try{defaultMode=globalThis.game?.settings?.get?.('core','messageMode')??'public';}catch{}
- let spec,messageMode=secret?(game.user.isGM?'gm':'blind'):defaultMode;
- if(!['public','gm','blind','self'].includes(messageMode))messageMode='public';
- if(actor.type==='shinobi'){
-  if(openDialog){
-   const res=await SnsCheckDialog.prompt(actor,key,label);
-   if(!res)return null;
-   spec=res.spec;
-   if(!secret)messageMode=res.messageMode;
-  }else{
-   const source=actor.system.toObject(),effects=characteristicEffects(actor);
-   spec=resolveCheck(source,key,conditionCheckRows(checkComponents(source,key,effects),effects,key),effects);
-  }
- }else{
-  const source=actor.system.toObject(),effects=characteristicEffects(actor);
-  let precision=null;
-  if(key.startsWith('attribute:'))precision=source.attributes?.[key.slice(10)]??null;
-  else if(key.startsWith('skill:')){
-   const row=virtualRecordedSkills(recordedSkills(source),effects).find(r=>r.key===key.slice(6)&&!r.untrained);
-   precision=row?.precision??null;
-  }else if(['cc','cd','lm','initiative'].includes(key))precision=source.stats?.[key]??null;
-  if(!Number.isInteger(precision))throw Error(`${actor.name}: teste de ${label} não informado na ficha.`);
-  const die=key==='initiative'?'1d8':'2d8';
-  if(openDialog){
-   const res=await SnsCheckDialog.promptRecorded(actor,{key,name:label,precision,die});
-   if(!res)return null;
-   spec=res.spec;
-   if(!secret)messageMode=res.messageMode;
-  }else{
-   spec=resolveRecordedCheck({key,name:label,precision,die},conditionCheckRows([{id:'recorded',label:'Precisão',value:precision,type:'base',enabled:true}],effects,key));
-  }
- }
- const roll=await rollWithLegado(actor,spec,{kind:['cc','cd'].includes(key)?'attack':'test'});
- const natural=roll.dice?.[0]?.results?.filter(r=>r.active!==false).reduce((a,r)=>a+r.result,0)??null;
- const tag=dc?`Dif ${dc}`:'';
- return roll.toMessage({
-  speaker:foundry.documents.ChatMessage.getSpeaker({actor}),
-  flavor:checkFlavor(spec,{tag}),
-  flags:{[ns]:{check:{actorImg:actor.img,key:spec.key,natural}}}
- },{messageMode});
+ const {SnsCheck}=await import('./module/system/check/check.mjs');
+ return SnsCheck.roll(actor,key,{dc,secret,event,showDialog,tag:dc?`Dif ${dc}`:''});
 }
 
 async function resolveActorForPrompt(promptData){

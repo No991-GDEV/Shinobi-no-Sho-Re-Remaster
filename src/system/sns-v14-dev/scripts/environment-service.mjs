@@ -13,13 +13,14 @@ import {applyCondition} from './condition-application.mjs';
 import {techniqueCard} from './technique-card.mjs';
 import {escapeHtml as esc} from './kernel.mjs';
 import {runCastStep} from './cast-undo-service.mjs';
+import {createChatCard,rollMessageMode} from './message-mode.mjs';
 const ns='sns-v14-dev',busy=new Set(),again=new Set(),key=u=>u.replaceAll('.','~');
 const advancedContext=()=>({applyMember,clearMember,endEnvironment,environmentAttack,stamp});
 const stamp=actor=>{const c=actorCombat(actor);return c?.started?{combatId:c.id,round:c.round,combatantId:c.combatant?.id,actorUuid:c.combatant?.actor?.uuid}:null;};
 export async function postEnvironmentUse(actor,item,{usedLevel}={}){
  if(!actor.isOwner||item?.actor!==actor||!game.users.activeGM)throw Error('Um mestre ativo precisa acompanhar esta técnica.');
  const p=jutsuProjection(item,{usedLevel});if(!p?.valid||!p.environment)throw Error('Revise os requisitos da técnica.');
- return ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:techniqueCard(item,p),flags:{[ns]:{undoVersion:1,areaUse:jutsuAreas(item,p),check:{actorImg:actor.img,key:'jutsu'},environmentUse:{actorUuid:actor.uuid,itemUuid:item.uuid,usedLevel:p.usedLevel,targets:damageTargets(game.user.targets??[]),status:'choose'}}}});
+ return createChatCard({speaker:ChatMessage.getSpeaker({actor}),content:techniqueCard(item,p),flags:{[ns]:{undoVersion:1,areaUse:jutsuAreas(item,p),check:{actorImg:actor.img,key:'jutsu'},environmentUse:{actorUuid:actor.uuid,itemUuid:item.uuid,usedLevel:p.usedLevel,targets:damageTargets(game.user.targets??[]),status:'choose'}}}});
 }
 export async function requestEnvironmentCast(message,selection){
  const r=message.getFlag(ns,'environmentUse'),actor=await fromUuid(r?.actorUuid);if(!actor?.isOwner||!['choose','blocked'].includes(r.status)||!game.users.activeGM)throw Error('Uso indisponível.');
@@ -98,8 +99,8 @@ export async function environmentAttack(root,targets,{initial=false}={}){
  const profile={base:0,fixed:0,nature:'lethal',criticalAt:15,noDamage:true,attackKind:m.kind==='restringente'?'area':'techniqueProjectile',environment:{rootUuid:root.uuid,kind:m.kind,initial},attackerSize:actor.system.identity?.size||actor.system.details?.size||''};
  if(initial&&m.kind==='restringente')for(const t of list){if(hasFlight(t.actor))continue;const entry=environmentData(root).members[key(t.actor.uuid)];if(!entry)await root.update({['flags.'+ns+'.environment.members.'+key(t.actor.uuid)]:{uuid:t.actor.uuid,name:t.actor.name,inside:true,initialPending:true,generation:0}});}
  const uuid=await declareDefenses(actor,item,profile,list);if(uuid===null)return null;let spec=defenseSpec(actor,'cd');if(!spec)throw Error('Informe Combate à Distância.');const penalty=m.kind==='prisao-de-agua'?-3:m.kind==='barreira'?-2:0;spec={...spec,adjustment:spec.adjustment+penalty,formula:spec.formula+(penalty?' - '+(-penalty):'')};
- const roll=await new foundry.dice.Roll(spec.formula).evaluate(),packet=damageSnapshot(actor,item,profile,list,roll,spec);packet.defenseRequestUuid=uuid;
- return roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:'<section class="sns-technique-card"><header class="sns-technique-title"><img src="'+root.img+'" alt=""><strong>'+esc(root.name)+'</strong></header><p>'+esc(m.kind==='prisao-de-agua'?'CD−3 ·1m · contato e concentração':m.kind==='barreira'?'Enjaular · CD−2':'Área grudenta · defesa inicial')+'</p></section>',flags:{[ns]:{damageUse:packet,check:{actorImg:actor.img,key:'cd'}}}});
+ const mode=rollMessageMode(),roll=await new foundry.dice.Roll(spec.formula).evaluate({allowInteractive:mode!=='blind'}),packet=damageSnapshot(actor,item,profile,list,roll,spec);packet.defenseRequestUuid=uuid;
+ return roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:'<section class="sns-technique-card"><header class="sns-technique-title"><img src="'+root.img+'" alt=""><strong>'+esc(root.name)+'</strong></header><p>'+esc(m.kind==='prisao-de-agua'?'CD−3 ·1m · contato e concentração':m.kind==='barreira'?'Enjaular · CD−2':'Área grudenta · defesa inicial')+'</p></section>',flags:{[ns]:{messageMode:mode,damageUse:packet,check:{actorImg:actor.img,key:'cd'}}}},{messageMode:mode});
 }
 async function applyAttackMembers(message){
  const p=message.getFlag(ns,'damageUse');if(!p?.profile.environment||!message.getFlag(ns,'defenseResults'))return;
@@ -112,7 +113,7 @@ async function applyAttackMembers(message){
   if(environmentData(root).members[key(actor.uuid)])await root.update({['flags.'+ns+'.environment.members.'+key(actor.uuid)+'.attackUuid']:message.uuid});
  }
 }
-async function rollTest(actor,testKey,dc,name){const spec=defenseSpec(actor,testKey);if(!spec)throw Error('Informe a precisão de '+testKey+'.');const roll=await new foundry.dice.Roll(spec.formula).evaluate(),r=rolledCheck(roll,spec);const message=await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:'<section class="sns-technique-card"><header class="sns-technique-title"><strong>'+esc(name)+'</strong></header><p>Dif '+dc+'</p></section>',flags:{[ns]:{undoVersion:1,check:{actorImg:actor.img,key:testKey},environmentTest:{dc,result:versusDifficulty(r,dc)}}}});return {passed:versusDifficulty(r,dc)==='passed',roll:r,message};}
+async function rollTest(actor,testKey,dc,name){const spec=defenseSpec(actor,testKey);if(!spec)throw Error('Informe a precisão de '+testKey+'.');const mode=rollMessageMode(),roll=await new foundry.dice.Roll(spec.formula).evaluate({allowInteractive:mode!=='blind'}),r=rolledCheck(roll,spec);const message=await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:'<section class="sns-technique-card"><header class="sns-technique-title"><strong>'+esc(name)+'</strong></header><p>Dif '+dc+'</p></section>',flags:{[ns]:{undoVersion:1,messageMode:mode,check:{actorImg:actor.img,key:testKey},environmentTest:{dc,result:versusDifficulty(r,dc)}}}},{messageMode:mode});return {passed:versusDifficulty(r,dc)==='passed',roll:r,message};}
 async function purify(root,uuid){const source=await fromUuid(uuid),m=environmentData(root),s=environmentData(source);if(!s||!['nuvem','nevoa','restringente'].includes(s.kind)||source.parent?.documentName!=='Actor')throw Error('Escolha uma substância ambiental conhecida. Objetos/prisões não são substâncias para Purificar.');const plan=purificationPlan(m.usedLevel,s);if(!plan.allowed)throw Error('Nível insuficiente para purificar esta substância.');if(plan.automatic||(await rollTest(root.actor,'attribute:esp',s.dc,'Purificar')).passed)await endEnvironment(source,'Ambiente purificado.');await endEnvironment(root,'Purificação resolvida.');}
 async function acceptControl(reply){
  const r=reply.getFlag(ns,'environmentControl');if(!r)return;r.requestUuid=reply.uuid.replaceAll('.','~');const root=await fromUuid(r.rootUuid),m=environmentData(root);if(!m)return;const target=r.targetUuid&&await fromUuid(r.targetUuid),owner=root.actor.testUserPermission(reply.author,'OWNER'),member=target&&m.members[key(target.uuid)];
@@ -143,7 +144,7 @@ async function pulseCloud(root,eventKey){
   const actor=await fromUuid(member.uuid);if(!actor)continue;const id=key(eventKey+'#'+actor.uuid);if(environmentData(root).pulses?.[id])continue;
   const profile={base:0,fixed:m.damage,nature:'lethal',criticalAt:15,attackKind:'resistance',resistance:{keys:['attribute:vig'],difficulty:m.dc-2},environmentPulse:{rootUuid:root.uuid,eventKey,generation:environmentData(root).members[key(actor.uuid)]?.generation??0}},req=await beginDefenseDeclaration(root.actor,root.actor.items.get(m.sourceId),profile,[{actor,name:actor.name}]);
   const p=damageSnapshot(root.actor,root.actor.items.get(m.sourceId),profile,[{actor,name:actor.name}]);p.defenseRequestUuid=req.uuid;
-  const message=await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:root.actor}),content:'<section class="sns-technique-card"><header class="sns-technique-title"><img src="icons/svg/acid.svg" alt=""><strong>Nuvem · '+esc(actor.name)+'</strong></header><p>Vigor Dif'+(m.dc-2)+' · falha: dano fixo'+m.damage+' e Lento.</p></section>',flags:{[ns]:{damageUse:p,environmentPulse:{rootUuid:root.uuid,targetUuid:actor.uuid,generation:profile.environmentPulse.generation},check:{actorImg:root.actor.img,key:'jutsu'}}}});
+  const message=await createChatCard({speaker:ChatMessage.getSpeaker({actor:root.actor}),content:'<section class="sns-technique-card"><header class="sns-technique-title"><img src="icons/svg/acid.svg" alt=""><strong>Nuvem · '+esc(actor.name)+'</strong></header><p>Vigor Dif'+(m.dc-2)+' · falha: dano fixo'+m.damage+' e Lento.</p></section>',flags:{[ns]:{damageUse:p,environmentPulse:{rootUuid:root.uuid,targetUuid:actor.uuid,generation:profile.environmentPulse.generation},check:{actorImg:root.actor.img,key:'jutsu'}}}});
   await root.update({['flags.'+ns+'.environment.pulses.'+id]:message.uuid});
  }
 }

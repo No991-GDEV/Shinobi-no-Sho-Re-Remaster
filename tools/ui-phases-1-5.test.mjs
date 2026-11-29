@@ -368,8 +368,9 @@ test('chooseContext, openActiveAptitudes, sheetView and templates connect compac
  const craftTplSrc=readSystem('templates/tabs/crafting.hbs');
  const supTplSrc=readSystem('templates/supporting-actor.hbs');
  assert.match(actionsTplSrc,/active-aptitudes\.hbs"\s+compact=true/);
- assert.match(actionsTplSrc,/strike-icon jutsu-chat-icon/);
- assert.match(actionsTplSrc,/data-action="shareJutsu"/);
+ assert.match(actionsTplSrc,/class="strike-icon"/);
+ assert.match(actionsTplSrc,/data-action="shareItem"/);
+ assert.doesNotMatch(actionsTplSrc,/techniqueEntries/);
  assert.doesNotMatch(jutsusTplSrc,/data-context="effects"|Efeitos ativos/);
  assert.match(jutsusTplSrc,/data-context="aptitudes"[^>]*>Aptidões ativas/);
  assert.match(activeTplSrc,/class="active-aptitudes sns-action-toggles"/);
@@ -406,7 +407,9 @@ test('chooseContext, openActiveAptitudes, sheetView and templates connect compac
   assert.match(actionsHtml,/class="sns-quick-upkeep" data-action="payAptitudeUpkeep"/);
   assert.match(actionsHtml,/class="sns-quick-charge"/);
   assert.match(actionsHtml,/data-action="runItemQuickAction"/);
-  assert.match(actionsHtml,/class="strike-icon jutsu-chat-icon" data-action="shareItem"/);
+  assert.match(actionsHtml,/class="strike-icon" data-action="rollTest"/);
+  assert.match(actionsHtml,/data-action="shareItem" data-item-id="k1"/);
+  assert.match(actionsHtml,/class="sns-combat-jutsus"/);
   assert.match(actionsHtml,/data-action="shareJutsu"/);
 
   const tplJutsus=Handlebars.compile(jutsusTplSrc);
@@ -510,7 +513,7 @@ test('ReferenceItemSheet, reference-item.hbs and effect-item.hbs render descript
  const jDetails=await renderRef(jutsu,'details');
  assert.equal(jDetails.ctx.details,true);
  if(tplRef){
-  assert.match(jDetails.html,/class="tab details active"/);
+  assert.match(jDetails.html,/class="tab details active\b/);
   assert.match(jDetails.html,/name="system\.details\.chakraCost"/);
  }
 

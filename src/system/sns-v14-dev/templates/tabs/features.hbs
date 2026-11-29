@@ -13,18 +13,20 @@
       {{#each entries}}
       <li class="feature-row">
         <button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{displayName}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button>
-        <button type="button" class="feature-name" data-action="editEntry" data-item-id="{{id}}" aria-label="Consultar {{displayName}}">
+        <button type="button" class="feature-name" data-sns-inline-toggle aria-expanded="false" aria-label="Expandir {{displayName}}" title="Ver descrição inline">
           <span>{{name}}{{#if selectionLabel}}<small class="aptitude-choice-label">{{selectionLabel}}</small>{{/if}}</span>
         </button>
         {{#if automation.hasToggle}}{{#if @root.editable}}<button type="button" class="sns-inline-activation {{#if automation.active}}is-active{{/if}}" data-action="toggleItemActivation" data-item-id="{{id}}">{{#if automation.active}}Desativar{{else}}Ativar{{/if}}</button>{{/if}}{{/if}}
         {{#if automation.hasQuickAction}}{{#if @root.editable}}<button type="button" class="sns-inline-activation" data-action="runItemQuickAction" data-item-id="{{id}}"><i class="fa-solid fa-dice-d8" aria-hidden="true"></i> Usar</button>{{/if}}{{/if}}
         {{#if automation.hasChargePool}}<span class="sns-inline-charge">{{#if @root.editable}}<button type="button" class="sns-inline-activation" data-action="adjustItemCharge" data-item-id="{{id}}" data-charge-delta="-1" aria-label="Gastar 1 {{automation.charge.unit}}">−</button>{{/if}}<span>{{automation.charge.value}}/{{automation.charge.max}}</span>{{#if @root.editable}}<button type="button" class="sns-inline-activation" data-action="adjustItemCharge" data-item-id="{{id}}" data-charge-delta="1" aria-label="Adicionar 1 {{automation.charge.unit}}">+</button>{{/if}}</span>{{/if}}
         {{#if (snsIsTab type "aptitude")}}{{#if @root.editable}}<button type="button" class="sns-acquisition-button" data-action="acquisition" data-item-id="{{id}}" data-tooltip="Conferir aquisição e custo em PP">Aquisição</button>{{/if}}{{/if}}
-        {{#if @root.editable}}<button type="button" class="feature-remove" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{displayName}}" data-tooltip="Remover {{displayName}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+        {{#if isCostableFeature}}{{#if hasFeatureCost}}<span class="sns-feature-cost-badge {{#if featureGmFree}}is-free{{/if}}" title="Contabilização em Pontos de Poder">{{#if featureGmFree}}Gratuito · Mestre{{else}}{{featurePpCost}} PP{{/if}}</span>{{/if}}{{#if @root.isGM}}{{#if @root.editable}}<button type="button" class="sns-acquisition-button" data-action="acquisition" data-item-id="{{id}}" data-tooltip="Definir custo em PP ou conceder gratuitamente (Mestre)">{{#if hasFeatureCost}}Ajustar PP{{else}}Custo PP{{/if}}</button>{{/if}}{{/if}}{{/if}}
+        <button type="button" class="feature-edit inline-control pf-icon-btn" data-action="editEntry" data-item-id="{{id}}" aria-label="Editar {{displayName}}" title="Abrir ficha / Editar"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
+        {{#if @root.editable}}<button type="button" class="feature-remove pf-icon-btn" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{displayName}}" data-tooltip="Remover {{displayName}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+        <div class="sns-inline-drawer item-summary" hidden>{{#if inlineSummary.facts.length}}<div class="sns-inline-drawer-meta">{{#each inlineSummary.facts}}<span>{{this}}</span>{{/each}}</div>{{/if}}<div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>{{#if inlineSummary.traits.length}}<div class="item-properties tags">{{#each inlineSummary.traits}}<span class="sns-tag">{{this}}</span>{{/each}}</div>{{/if}}{{#if inlineSummary.source}}<div class="sns-inline-drawer-meta"><span>{{inlineSummary.source}}</span></div>{{/if}}</div>
       </li>
       {{else}}<li class="feature-empty">Nenhuma característica. Busque no compêndio{{#if @root.editable}} ou adicione à ficha{{/if}}.</li>{{/each}}
     </ol>
   </section>
   {{/each}}
-  <div class="character-tools"><button type="button" data-action="showEvolution"><i class="fa-solid fa-arrow-up-right-dots" aria-hidden="true"></i> Evolução{{#if issueCount}}<span class="notification-badge" title="{{issueCount}} pendência(s) para conferir">{{issueCount}}</span>{{/if}}</button></div>
 </section>

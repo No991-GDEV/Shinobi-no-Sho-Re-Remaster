@@ -5,7 +5,7 @@ const ns='sns-v14-dev',node=(tag,text='',cls='')=>{const e=document.createElemen
 const button=(text,callback)=>{const b=node('button',text);b.type='button';b.addEventListener('click',async()=>{b.disabled=true;try{await callback();}catch(e){ui.notifications.warn(e.message);}finally{b.disabled=false;}});return b;};
 export async function decoratePhantasmMessage(message,element){
  const f=message.flags?.[ns]??{};if(f.phantasmAttack||f.phantasmEnd||f.phantasmDirection||f.phantasmResolution||f.phantasmVisualProof||f.phantasmLocationProof||f.phantasmObservationProof){element.classList.add('sns-internal-message');return;}
- if(element.querySelector('[data-sns-phantasm]'))return;
+ if(message.isContentVisible===false||element.querySelector('[data-sns-phantasm]'))return;
  const box=node('section','','sns-target-resolution');box.dataset.snsPhantasm='';
  if(f.phantasmActivation){
   const status=f.phantasmActivation,root=status.rootUuid&&await fromUuid(status.rootUuid);box.append(node('p',status.status==='blocked'?status.reason:status.status==='pending'?'Aplicando ilusão…':root?.system.appliedCondition.active?'Ilusão ativa · Chakra '+status.cost:'Ilusão encerrada','sns-save-state'));

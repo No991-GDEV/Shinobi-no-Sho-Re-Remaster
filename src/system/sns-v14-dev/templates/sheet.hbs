@@ -7,7 +7,7 @@
         <span class="page-name">{{activeLabel}}</span>
         {{#each tabs}}
         <button type="button" role="tab" class="{{#if active}}active{{/if}}" data-action="chooseTab" data-tabid="{{id}}" aria-label="{{label}}" aria-selected="{{#if active}}true{{else}}false{{/if}}" data-tooltip="{{label}}">
-          <i class="fa-solid {{icon}}" aria-hidden="true"></i><span class="tab-label">{{label}}</span>
+          <i class="fa-solid {{icon}}" aria-hidden="true"></i><span class="tab-label">{{shortLabel}}</span>{{#if badge}}<span class="sns-tab-badge" aria-label="{{badge}} efeito(s) ativo(s)">{{badge}}</span>{{/if}}
         </button>
         {{/each}}
       </nav>

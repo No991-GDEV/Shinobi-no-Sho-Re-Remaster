@@ -161,8 +161,9 @@
 /* A check heading without an icon occupies the whole title row. */
 .sns-sheet-app .sns-budget-context{display:inline-flex;align-items:baseline;justify-content:flex-start;gap:7px;width:auto;min-height:22px;height:auto;padding:1px 0;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;color:#655a49;font:11px/1.3 SnsRoboto,Arial;flex:0 1 auto;flex-wrap:wrap;text-align:left}
 .sns-sheet-app .sns-budget-context strong{font-weight:700;color:#6d3021;font-size:11px}.sns-sheet-app .sns-budget-context small{font-size:10px;color:#786d5b}.sns-sheet-app .sns-budget-context:hover strong{text-decoration:underline}.sns-attribute-budgets,.sns-power-budget{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:2px 0 7px}.sns-sheet-app .sns-aptitude-budget{margin-left:auto;gap:5px}.sns-sheet-app .sns-budget-review{width:auto;height:auto;min-height:22px;border:0;background:transparent;box-shadow:none;padding:1px 0;font:11px/1.3 SnsRoboto,Arial;color:#852d1f}
-.sns-sheet-app .sns-sheet .hero .level label{padding:5px 0 0;text-align:center}
+.sns-sheet-app .sns-sheet .hero .level label{padding:5px 0 0;text-align:center;position:relative}
 .sns-sheet-app .sns-sheet .hero .level .sns-level-button{position:absolute;top:21px;left:8px;display:flex;align-items:center;justify-content:center;background:transparent;color:inherit;border:0;box-shadow:none;font:400 23px/29px SnsGelasio,Georgia;width:34px;min-width:0;height:29px;min-height:29px;margin:0;padding:0;letter-spacing:-.4px;font-variant-numeric:lining-nums tabular-nums;box-sizing:border-box}.sns-sheet-app .sns-level-button:hover{color:#e8c985;text-shadow:0 0 5px #e8c985}
+.sns-sheet-app .sns-sheet .hero .level .sns-nc-alert{position:absolute;top:-5px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#b98a44;color:#2c0907;border:1px solid #fff3d6;box-shadow:0 1px 3px rgba(0,0,0,.45);font:700 10px/14px SnsRoboto,Arial;text-align:center;pointer-events:none;z-index:2}
 .sns-investment-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #b9ac9560;font-size:12px}.sns-investment-row>span{min-width:0;overflow-wrap:anywhere}.sns-investment-row button{width:auto;height:auto;min-height:24px;margin:0;flex-shrink:0;font-size:11px}.sns-investment-list h3{font-size:15px}.sns-investment-list p{font-size:12px}.sns-evolution-proposal{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;margin:8px 0;padding:7px;background:#d9e0cd}.sns-evolution-proposal strong{flex-basis:100%}.sns-acquisition-button{width:auto!important;flex:0 0 auto;font-size:10px!important;padding:2px 5px!important}
 .sns-technique-title>strong:first-child{grid-column:1/-1;min-width:0}
 .sns-sheet-app .sns-effect-inline-actions button,.sns-support-sheet .window-content .sns-effect-inline-actions button{display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;min-height:22px;height:auto;padding:2px 6px;margin:0;border:1px solid #a18e7b;border-radius:2px;background:#e3ddcf;color:#4f2922;box-shadow:none;font:11px/1.25 SnsRoboto,Arial}
@@ -600,3 +601,149 @@
 .sns-support-sheet .party-exploration-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #b8af9e}
 .sns-support-sheet .party-exploration-toolbar button{display:inline-flex;align-items:center;gap:5px;width:auto;min-height:26px;padding:3px 9px;border:1px solid #a88f64;border-radius:3px;background:#eee3cb;color:#541a14;font:700 11px SnsRoboto,Arial}
 .sns-support-sheet .party-economy-card.is-drop-target{outline:2px dashed #680500;background:#fff8eb}
+
+/* Bancada de Crafting & Refeições Ryori no Sho */
+.sns-crafting-status-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:7px 10px;margin-bottom:8px;border:1px solid #b89e72;border-left:3px solid #680500;border-radius:3px;background:#efe6d4;font:600 12px/1.3 SnsRoboto,Arial;color:#3d2a1b}
+.sns-crafting-status-bar .sns-craft-stat i{color:#740800;margin-right:3px}
+.sns-well-fed-badge{background:#2d5a2b!important;color:#fff6e5!important;border-color:#9fc48d!important}
+.sns-craft-catalog-section{margin-top:12px;padding-top:8px;border-top:1px solid #b7a887}
+.sns-craft-filter-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.crafting-filter-btn{width:auto;height:auto;min-height:24px;padding:2px 8px;margin:0;border:1px solid #a9946b;border-radius:3px;background:#eee3cb;color:#4a2b1a;font:700 11px SnsRoboto,Arial}
+.crafting-filter-btn.is-active{background:#680500;color:#fff6e5;border-color:#c9a252}
+.craft-catalog-search{margin:6px 0 8px}
+.craft-catalog-list{max-height:360px;overflow-y:auto;padding-right:2px}
+.craft-catalog-row{align-items:flex-start!important;gap:8px;padding:5px 4px}
+.craft-catalog-row .item-image.framed{width:30px;height:30px;min-width:30px;flex:none;display:inline-flex;align-items:center;justify-content:center;padding:2px;background:#2f2a24;border:1px solid #9c7842;border-radius:3px;overflow:hidden}
+.craft-catalog-row .item-image.framed img{width:24px;height:24px;max-width:24px;max-height:24px;object-fit:contain;display:block}
+.craft-catalog-row[hidden]{display:none!important}
+.craft-catalog-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.craft-catalog-info strong{font-size:13px;color:#381a12}
+.craft-catalog-info small{font-size:11px;color:#684f34}
+.craft-catalog-effect{font-size:11.5px;color:#46392a;line-height:1.35}
+.sns-craft-meta{color:#6a5136;font-size:11px;margin-right:4px;white-space:nowrap}
+.sns-consume-btn{color:#680500!important;border-color:#b89555!important;background:#f8eed8!important}
+.sns-crafting .craft-recipe-effect{margin:0 0 8px;padding:7px 9px;border:1px solid #c3ad81;border-left:3px solid #680500;background:#fbf5e6;border-radius:3px;font-size:12.5px}
+.sns-crafting .craft-utensils{margin:4px 0 8px;color:#4a3b2a}
+.sns-crafting .craft-header-actions{display:flex;gap:6px}
+.sns-meal-replace-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.sns-meal-replace-option{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:8px;padding:6px 8px;border:1px solid #b7a887;border-radius:3px;background:#fbf6e8;cursor:pointer}
+.sns-meal-replace-option span{display:flex;flex-direction:column;gap:2px}
+.sns-meal-replace-option small{color:#5b4a36;font-size:11.5px;font-weight:400}
+
+/* =========================================================
+   UI/UX Overhaul — Chat Cards, Special Power Banners, Check & Damage Dialogs, Effects HUD
+   ========================================================= */
+
+/* 1. Chat Headers, Framed 28x28 Portraits, Element Tones & Grade Pills */
+.sns-chat-message .message-header{grid-template-columns:28px minmax(0,1fr) auto;gap:2px 8px;align-items:center}
+.sns-chat-message .message-header .sns-chat-portrait{width:28px;height:28px;padding:2px;border:1px solid #c9a252;border-radius:4px;background:#2c221e;box-shadow:inset 0 0 4px rgba(0,0,0,.45);object-fit:cover}
+.sns-chat-message .sns-check-header{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}
+.sns-chat-message .sns-check-header .sns-check-name{margin:0;flex:1;min-width:0}
+.sns-chat-message .sns-chat-flavor:is(.tone-katon,.tone-suiton,.tone-raiton,.tone-doton,.tone-fuuton,.tone-genjutsu,.tone-taijutsu,.tone-doujutsu,.tone-bijuu,.tone-hijutsu){padding:6px 8px;border-radius:3px;border-left:3px solid var(--sns-tone-accent,#6b0d0a);background:var(--sns-tone-tint,rgba(107,13,10,.05))}
+
+.sns-chat-message .sns-technique-card{padding:7px 9px;border:1px solid rgba(162,157,141,.6);border-left:4px solid var(--sns-tone-accent,#6b0d0a);border-radius:3px;background:rgba(255,252,246,.72)}
+.sns-chat-message .sns-technique-card header.sns-technique-title{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:7px;align-items:center;border-top:0;border-bottom:2px groove #d8ccb3;padding:2px 0 6px;margin-bottom:5px}
+.sns-chat-message .sns-technique-card header.sns-technique-title>img{width:28px;height:28px;padding:2px;object-fit:contain;border:1px solid #c9a252;border-radius:4px;background:#2c221e;box-shadow:inset 0 0 4px rgba(0,0,0,.5)}
+.sns-chat-message .sns-technique-card header.sns-technique-title>strong:first-child{grid-column:1/-1}
+.sns-technique-badges{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sns-technique-level{display:inline-flex;align-items:center;padding:2px 6px;border-radius:2px;background:#2c221e;border:1px solid rgba(201,162,82,.55);color:#f7e9c6;font:700 10.5px/1.2 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+
+.sns-chat-message .sns-technique-card .sns-technique-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;padding:6px 8px;margin:5px 0;border:1px solid rgba(182,168,149,.65);border-radius:2px;background:rgba(244,238,226,.72)}
+.sns-chat-message .sns-technique-card .sns-technique-facts>span{display:flex;flex-direction:column;gap:1px;font:12px/1.3 SnsRoboto,Arial,sans-serif;color:#2b241d}
+.sns-chat-message .sns-technique-card .sns-technique-facts>span>b{font:700 9.5px/1.15 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#6e5a44}
+
+.sns-chat-message .sns-grade-badge{display:inline-flex;align-items:center;gap:4px;margin-top:5px;padding:2px 9px;border-radius:999px;font:700 11px/1.3 SnsRoboto,Arial,sans-serif;background:#2c221e;color:#fff8ee;border:1px solid #c9a252;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.sns-chat-message .sns-grade-badge.is-grade-2{background:#1e5a78;color:#f1f9fd;border-color:#84bedc}
+.sns-chat-message .sns-grade-badge.is-grade-3{background:#245836;color:#effaf3;border-color:#83c499}
+.sns-chat-message .sns-grade-badge.is-crit{background:linear-gradient(135deg,#6b0d0a,#9c1914);color:#fff6e5;border-color:#e9c97b;box-shadow:0 1px 4px rgba(107,13,10,.35)}
+.sns-chat-message .sns-grade-badge.is-fumble{background:#342927;color:#ffd9d2;border-color:#b5544d}
+
+/* 2. Thematic Special Power Banners (.sns-activation-card) */
+.sns-chat-message .sns-activation-card:is(.theme-doujutsu,.theme-bijuu,.theme-sennin,.theme-hachimon,.theme-kugutsu,.theme-hijutsu,.theme-standard){padding:0;border:1px solid #b5a284;border-left:4px solid #6b0d0a;border-radius:4px;overflow:hidden;background:#fdf9f1;color:#2b231c}
+.sns-chat-message .sns-activation-card>header{display:flex;align-items:center;gap:9px;padding:8px 10px;border-bottom:1px solid rgba(201,162,82,.45);background:linear-gradient(135deg,#2c221e,#4a352c);color:#fff6e5}
+.sns-chat-message .sns-activation-card.theme-doujutsu{border-left-color:#9e1129}
+.sns-chat-message .sns-activation-card.theme-doujutsu>header{background:linear-gradient(135deg,#270710,#6e1024)}
+.sns-chat-message .sns-activation-card.theme-bijuu{border-left-color:#d94a16}
+.sns-chat-message .sns-activation-card.theme-bijuu>header{background:linear-gradient(135deg,#3b1106,#962f0d)}
+.sns-chat-message .sns-activation-card.theme-sennin{border-left-color:#245836}
+.sns-chat-message .sns-activation-card.theme-sennin>header{background:linear-gradient(135deg,#16301f,#245836)}
+.sns-chat-message .sns-activation-card.theme-hachimon{border-left-color:#2f7d47}
+.sns-chat-message .sns-activation-card.theme-hachimon>header{background:linear-gradient(135deg,#192d1e,#6b0d0a)}
+.sns-chat-message .sns-activation-card.theme-kugutsu{border-left-color:#c9a252}
+.sns-chat-message .sns-activation-card.theme-kugutsu>header{background:linear-gradient(135deg,#2b211d,#574133)}
+.sns-chat-message .sns-activation-card.theme-hijutsu{border-left-color:#c9a252}
+.sns-chat-message .sns-activation-card.theme-hijutsu>header{background:linear-gradient(135deg,#2b1d1b,#6b0d0a)}
+
+.sns-chat-message .sns-activation-card>header .sns-activation-crest,.sns-chat-message .sns-activation-card>header>img{flex:0 0 30px;width:30px;height:30px;padding:2px;border:1px solid #c9a252;border-radius:4px;background:rgba(16,12,10,.78);box-shadow:inset 0 0 4px rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sns-chat-message .sns-activation-card>header .sns-activation-crest img,.sns-chat-message .sns-activation-card>header>img{width:100%;height:100%;object-fit:contain;border:0;border-radius:0;background:transparent;padding:0}
+.sns-chat-message .sns-activation-card>header>img{flex:0 0 30px;width:30px;height:30px;padding:3px;border:1px solid #c9a252;border-radius:4px;background:rgba(16,12,10,.78)}
+.sns-activation-title-wrap{flex:1;min-width:0}
+.sns-chat-message .sns-activation-card>header strong{display:block;font:700 15px/1.2 SnsGelasio,Georgia,serif;color:#fff6e5}
+.sns-activation-sub{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:3px}
+.sns-chat-message .sns-activation-card .sns-power-crest{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:999px;background:rgba(255,246,229,.14);border:1px solid rgba(201,162,82,.55);color:#f8e7be;font:700 9.5px/1.2 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.sns-chat-message .sns-activation-card .sns-activation-state,.sns-chat-message .sns-activation-card>header>div>span:not(.sns-power-crest){display:inline-flex;align-items:center;padding:1px 6px;border-radius:2px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.22);color:#e9dfd0;font:700 9.5px/1.2 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.sns-chat-message .sns-activation-card .sns-activation-state.is-active{background:rgba(36,88,54,.85);border-color:#84c99b;color:#eefaf2}
+.sns-chat-message .sns-activation-card .sns-activation-facts{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px 0}
+.sns-chat-message .sns-activation-card .sns-activation-facts>span{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;background:#efe6d5;border:1px solid #c5b599;border-radius:3px;color:#382c21;font:600 11px/1.2 SnsRoboto,Arial,sans-serif}
+.sns-chat-message .sns-activation-card>p{margin:7px 10px;color:#2b231c;font-size:12px;line-height:1.4}
+.sns-chat-message .sns-activation-card>details{padding:7px 10px;border-top:1px solid #d4c4ac;color:#2b231c;font-size:12px}
+.sns-chat-message .sns-activation-card>details summary{color:#6b0d0a}
+
+/* 3. Check & Damage Dialogs */
+.sns-check-dialog .sns-dialog-field{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font:700 12px/1.3 SnsRoboto,Arial,sans-serif;color:#3a2d22}
+.sns-check-dialog .dialog-row{padding:6px 4px;min-height:32px;border-radius:2px}
+.sns-check-dialog .dialog-row:nth-child(even):not(.header){background:rgba(120,100,82,.06)}
+.sns-check-dialog .dialog-row .value{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;padding:2px 6px;border-radius:999px;font:700 12px/1.2 SnsRoboto,Arial,sans-serif;font-variant-numeric:tabular-nums;border:1px solid rgba(120,100,82,.35);background:rgba(120,100,82,.12);color:#3a2e25}
+.sns-check-dialog .dialog-row .value[data-signed^="+"]{background:#e2f2e7;border-color:#7fb38f;color:#154d26}
+.sns-check-dialog .dialog-row .value[data-signed^="−"],.sns-check-dialog .dialog-row .value[data-signed^="-"]{background:#fbe5e3;border-color:#c9857f;color:#7a140e}
+.sns-check-dialog .dialog-row .value[data-signed="+0"],.sns-check-dialog .dialog-row .value[data-signed="0"]{background:rgba(120,100,82,.12);border-color:rgba(120,100,82,.35);color:#4e4237}
+.sns-check-dialog .check-formula{background:linear-gradient(90deg,#2c221e,#43322b);border:1px solid #c9a252;border-radius:3px;padding:7px 10px;color:#f6ead2;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.sns-check-dialog .check-formula .sns-formula-label{display:inline-flex;align-items:center;gap:6px;font:700 12px/1.2 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#e9d7a1}
+.sns-check-dialog .check-formula output{font:800 16px/1.2 SnsRoboto,Arial,sans-serif;color:#fff8ea;font-variant-numeric:tabular-nums}
+
+.sns-damage-dialog .sns-damage-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:8px;margin-bottom:10px;border-bottom:2px solid #8a6c46}
+.sns-damage-dialog .sns-damage-dialog-header h2{color:#6b0d0a;font:700 19px/1.15 SnsGelasio,Georgia,serif;margin:0 0 3px}
+.sns-damage-dialog .sns-damage-order{margin:0;font:11.5px/1.35 SnsRoboto,Arial,sans-serif;color:#5b4d3e}
+.sns-damage-dialog .sns-damage-attack-pill{display:inline-flex;align-items:center;gap:5px;flex:none;padding:3px 9px;border-radius:999px;background:#2c221e;border:1px solid #c9a252;color:#fff6e5;font:700 12px/1.2 SnsCondensed,Arial,sans-serif;white-space:nowrap}
+.sns-damage-dialog .sns-damage-target-card{border:1px solid #b8a88e;border-left:4px solid #6b0d0a;border-radius:4px;background:rgba(255,252,246,.76);padding:10px;margin:0 0 10px}
+.sns-damage-dialog .sns-damage-target-card.is-applied{border-left-color:#245836}
+.sns-damage-dialog .sns-damage-target-card>legend{display:inline-flex;align-items:center;gap:7px;padding:0 6px;font:700 14px/1.2 SnsGelasio,Georgia,serif;color:#2c221e}
+.sns-damage-dialog .sns-damage-status{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font:700 10px/1.3 SnsCondensed,Arial,sans-serif;text-transform:uppercase}
+.sns-damage-dialog .sns-damage-status.is-ready{background:#e2f2e7;border:1px solid #7fb38f;color:#154d26}
+.sns-damage-dialog .sns-damage-status.is-applied{background:#245836;color:#effaf3}
+.sns-damage-dialog .sns-damage-status.is-pending{background:#efe5d2;border:1px solid #b8a482;color:#5a4a38}
+.sns-damage-dialog .sns-damage-defense-bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:end;margin-bottom:8px;padding:7px;border-radius:3px;background:rgba(120,100,82,.1);border:1px solid rgba(168,148,118,.45)}
+.sns-damage-dialog .sns-damage-defense-controls{display:flex;gap:6px;align-items:center;margin:0}
+.sns-damage-dialog .sns-damage-defense-controls button{white-space:nowrap;flex:none;height:26px;padding:2px 9px;background:#2c221e;border:1px solid #c9a252;color:#fff6e5;font:700 11.5px/1.2 SnsCondensed,Arial,sans-serif;border-radius:2px}
+.sns-damage-dialog .sns-damage-inputs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.sns-damage-dialog .sns-damage-inputs-grid.is-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sns-damage-dialog .sns-damage-note-field{margin-bottom:6px}
+.sns-damage-dialog .sns-damage-protection-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px 8px;margin:6px 0;border-radius:3px;background:#efe8d9;border:1px solid #c2b296;font:12px/1.3 SnsRoboto,Arial,sans-serif;color:#362b20}
+.sns-damage-dialog .sns-damage-protection-strip button{margin-left:auto;width:auto;min-height:24px;height:24px;padding:2px 8px;background:#fff8eb;border:1px solid #9c7842;color:#5b1a14;font:700 11px/1.2 SnsCondensed,Arial,sans-serif;border-radius:2px}
+.sns-damage-dialog .sns-damage-breakdown{display:flex;flex-direction:column;gap:6px;margin:8px 0;padding:8px;border:1px solid #baa98c;border-radius:4px;background:#f7f2e7}
+.sns-damage-dialog .sns-damage-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sns-damage-dialog .sns-damage-step{padding:5px 8px;border-radius:3px;background:rgba(255,255,255,.72);border:1px solid rgba(182,168,149,.55);font:12px/1.35 SnsRoboto,Arial,sans-serif;color:#2c221e}
+.sns-damage-dialog .sns-damage-step small{display:block;font:700 10px/1.2 SnsCondensed,Arial,sans-serif;text-transform:uppercase;color:#6e5a44;margin-bottom:2px}
+.sns-damage-dialog .sns-vitality-delta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:3px;background:linear-gradient(90deg,#2c221e,#4b1d19);border:1px solid #c9a252;color:#fff6e5}
+.sns-damage-dialog .sns-vitality-label{display:inline-flex;align-items:center;gap:6px;font:700 12px/1.2 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#e9d7a1}
+.sns-damage-dialog .sns-vitality-values{display:inline-flex;align-items:center;gap:8px;font:800 16px/1.2 SnsRoboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.sns-damage-dialog .sns-vitality-before{color:#d8cbb8}
+.sns-damage-dialog .sns-vitality-after{color:#ffd285}
+.sns-damage-dialog .sns-damage-rule-note,.sns-damage-dialog .sns-damage-applied-hint{display:block;font-size:11px;color:#5c4b39;margin:2px 0}
+.sns-damage-dialog .sns-damage-bleeding{padding:5px 8px;border-left:3px solid #9e1129;background:#fbe6e4;color:#7a140e;font:600 12px/1.3 SnsRoboto,Arial,sans-serif;border-radius:2px}
+.sns-damage-dialog .sns-damage-cta-row{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:8px}
+.sns-damage-dialog .sns-damage-preview-btn{min-height:32px;background:#efe6d4;border:1px solid #9c7842;color:#3d251b;font:700 12.5px/1.2 SnsRoboto,Arial,sans-serif;border-radius:3px}
+.sns-damage-dialog .sns-damage-apply-btn{min-height:32px;background:linear-gradient(180deg,#7a1510,#580b07);border:1px solid #c9a252;color:#fff6e5;font:700 13px/1.2 SnsRoboto,Arial,sans-serif;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.sns-damage-dialog .sns-damage-apply-btn:disabled{opacity:.5;cursor:default}
+.sns-damage-dialog .sns-damage-history{margin-top:8px;border-top:1px solid #c7b79a;padding-top:6px;font-size:12px}
+.sns-damage-dialog .sns-damage-record{padding:5px 7px;margin:4px 0;border-radius:3px;background:rgba(120,100,82,.08);border:1px solid rgba(168,148,118,.35)}
+.sns-damage-dialog .sns-damage-footnote{display:block;margin-top:6px;font-size:11px;color:#5b4d3e}
+
+/* 4. Floating Effects HUD Category Tones */
+#sns-effects-panel.sns-effects-hud .sns-effect-hud-tile{width:46px;height:46px;border-width:2px;border-radius:5px;background-size:78%;background-position:center;background-repeat:no-repeat;transition:transform 120ms ease,filter 120ms ease,border-color 120ms ease}
+#sns-effects-panel.sns-effects-hud .sns-effect-hud-tile:hover{transform:translateX(-2px);filter:brightness(1.12)}
+#sns-effects-panel.sns-effects-hud .sns-effect-hud-tile.hud-tone-condition{border-color:#c9382e;background-color:rgba(46,12,12,.92);box-shadow:inset 0 0 6px rgba(201,56,46,.42),0 2px 6px rgba(0,0,0,.5)}
+#sns-effects-panel.sns-effects-hud .sns-effect-hud-tile.hud-tone-transformation{border-color:#d9a742;background-color:rgba(44,29,10,.92);box-shadow:inset 0 0 6px rgba(217,167,66,.46),0 2px 6px rgba(0,0,0,.5)}
+#sns-effects-panel.sns-effects-hud .sns-effect-hud-tile.hud-tone-doujutsu{border-color:#9e62d8;background-color:rgba(34,16,48,.92);box-shadow:inset 0 0 6px rgba(158,98,216,.46),0 2px 6px rgba(0,0,0,.5)}
+#sns-effects-panel.sns-effects-hud .sns-effect-hud-tile.hud-tone-meal{border-color:#3da864;background-color:rgba(14,38,22,.92);box-shadow:inset 0 0 6px rgba(61,168,100,.46),0 2px 6px rgba(0,0,0,.5)}
+#sns-effects-panel.sns-effects-hud .sns-effect-hud-tile.hud-tone-support{border-color:#3b9cd1;background-color:rgba(12,32,46,.92);box-shadow:inset 0 0 6px rgba(59,156,209,.46),0 2px 6px rgba(0,0,0,.5)}

@@ -1,4 +1,115 @@
 <section class="tab-pane crafting-pane" role="tabpanel" aria-label="Produção" {{#unless (snsIsTab activeTab "crafting")}}hidden{{/unless}}>
-<header class="pf-section"><h2>Fórmulas conhecidas</h2><div class="controls">{{#if editable}}<button type="button" data-action="createEntry" data-category="formula"><i class="fa-solid fa-plus" aria-hidden="true"></i> ADICIONAR</button>{{/if}}<button type="button" data-action="browseEntries" data-category="formula"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> BUSCAR</button></div></header>
-{{#unless formulas}}<p class="crafting-empty">Nenhuma fórmula conhecida.</p>{{/unless}}
-<ol class="formula-list">{{#each formulas}}<li class="formula-row"><div class="jutsu-entry-header"><button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button><button type="button" class="entry-name" data-action="editEntry" data-item-id="{{id}}" aria-label="Consultar fórmula {{name}}"><span>{{name}}<span class="entry-tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</span></span></button></div><div class="entry-controls"><button type="button" data-action="craftEntry" data-item-id="{{id}}" aria-label="Preparar {{name}}"><i class="fa-solid fa-hammer" aria-hidden="true"></i> {{#if @root.editable}}Fabricar{{else}}Ver preparo{{/if}}</button>{{#if @root.editable}}<button type="button" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}</div></li>{{/each}}</ol></section>
+ <div class="sns-crafting-status-bar">
+  <span class="sns-craft-stat"><i class="fa-solid fa-coins" aria-hidden="true"></i> Saldo: <strong>{{ryo}} Ryo</strong></span>
+  <span class="sns-craft-stat"><i class="fa-solid fa-bowl-food" aria-hidden="true"></i> Refeições ativas: <strong>{{mealSummary.count}} / {{mealSummary.max}}</strong></span>
+  {{#if mealSummary.wellFed}}<span class="sns-tag sns-well-fed-badge"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Bem Alimentado (+1 vs fadiga)</span>{{/if}}
+ </div>
+
+ <header class="pf-section">
+  <h2>Minhas fórmulas e preparos</h2>
+  <div class="controls">
+   {{#if editable}}<button type="button" data-action="createEntry" data-category="formula"><i class="fa-solid fa-plus" aria-hidden="true"></i> Criar</button>{{/if}}
+   <button type="button" data-action="browseEntries" data-category="formula"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Compêndio</button>
+  </div>
+ </header>
+ {{#unless formulas}}<p class="crafting-empty">Nenhuma fórmula pessoal salva. Você pode escolher uma receita pronta abaixo para fabricar diretamente.</p>{{/unless}}
+ <ol class="formula-list">
+  {{#each formulas}}
+  <li class="formula-row">
+   <div class="jutsu-entry-header">
+    <button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+    <button type="button" class="entry-name" data-sns-inline-toggle aria-expanded="false" title="Ver descrição inline"><span>{{name}}</span>{{#if activeJobState}}<span class="sns-tag">{{activeJobState}}</span>{{/if}}</button>
+   </div>
+   <div class="entry-controls">
+    <small class="sns-craft-meta">{{craftSummary}}</small>
+    <button type="button" class="pf-btn-aux" data-action="craftEntry" data-item-id="{{id}}" aria-label="Preparar {{name}}"><i class="fa-solid fa-hammer" aria-hidden="true"></i> {{#if @root.editable}}Fabricar{{else}}Ver preparo{{/if}}</button>
+    <button type="button" class="pf-icon-btn" data-action="editEntry" data-item-id="{{id}}" title="Editar fórmula" aria-label="Editar {{name}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
+    {{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+   </div>
+   <div class="sns-inline-drawer item-summary" hidden>
+    {{#if inlineSummary.facts.length}}<div class="sns-inline-drawer-meta">{{#each inlineSummary.facts}}<span>{{this}}</span>{{/each}}</div>{{/if}}
+    <div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>
+    {{#if tags.length}}<div class="item-properties tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</div>{{/if}}
+    {{#if inlineSummary.source}}<div class="sns-inline-drawer-meta"><span>{{inlineSummary.source}}</span></div>{{/if}}
+   </div>
+  </li>
+  {{/each}}
+ </ol>
+
+ {{#if editable}}
+ <section class="sns-craft-catalog-section" aria-label="Bancada Rápida do Sistema e Ryōri no Sho">
+  <header class="pf-section">
+   <h2>Bancada Rápida · Receitas e Itens</h2>
+   <div class="sns-craft-filter-tabs" role="tablist">
+    <button type="button" class="crafting-filter-btn {{#if (snsIsTab craftCatalogTab "ryori")}}is-active{{/if}}" data-craft-tab="ryori">Ryōri no Sho ({{craftCatalog.ryori.length}})</button>
+    <button type="button" class="crafting-filter-btn {{#if (snsIsTab craftCatalogTab "poisons")}}is-active{{/if}}" data-craft-tab="poisons">Venenos ({{craftCatalog.poisons.length}})</button>
+    <button type="button" class="crafting-filter-btn {{#if (snsIsTab craftCatalogTab "system")}}is-active{{/if}}" data-craft-tab="system">Itens do Sistema ({{craftCatalog.system.length}})</button>
+   </div>
+  </header>
+  <div class="inventory-search craft-catalog-search">
+   <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+   <input type="search" data-craft-search placeholder="Pesquisar receita, veneno ou equipamento…" aria-label="Pesquisar catálogo de fabricação" value="{{craftSearch}}">
+  </div>
+
+  <div class="sns-craft-catalog-panel" data-craft-panel="ryori" {{#unless (snsIsTab craftCatalogTab "ryori")}}hidden{{/unless}}>
+   <ol class="formula-list craft-catalog-list">
+    {{#each craftCatalog.ryori}}
+    <li class="formula-row craft-catalog-row" data-search-text="{{name}} {{category}} {{effect}}">
+     <div class="jutsu-entry-header">
+      <span class="item-image framed"><img src="{{img}}" alt=""></span>
+      <div class="craft-catalog-info">
+       <strong>{{name}}</strong>
+       <small>{{category}} · Dif {{dc}} · {{cost}} Ryo · {{minutes}} min</small>
+       {{#if effect}}<span class="craft-catalog-effect">{{effect}}</span>{{/if}}
+      </div>
+     </div>
+     <div class="entry-controls">
+      <button type="button" class="pf-btn-aux" data-action="craftCatalogEntry" data-catalog-id="{{id}}" data-catalog-kind="ryori"><i class="fa-solid fa-utensils" aria-hidden="true"></i> Preparar</button>
+     </div>
+    </li>
+    {{/each}}
+   </ol>
+  </div>
+
+  <div class="sns-craft-catalog-panel" data-craft-panel="poisons" {{#unless (snsIsTab craftCatalogTab "poisons")}}hidden{{/unless}}>
+   <ol class="formula-list craft-catalog-list">
+    {{#each craftCatalog.poisons}}
+    <li class="formula-row craft-catalog-row" data-search-text="{{name}} {{category}} {{effect}}">
+     <div class="jutsu-entry-header">
+      <span class="item-image framed"><img src="{{img}}" alt=""></span>
+      <div class="craft-catalog-info">
+       <strong>{{name}}</strong>
+       <small>{{category}} · Dif {{dc}} · {{cost}} Ryo/dose · {{minutes}} min</small>
+       <span class="craft-catalog-effect">{{effect}}</span>
+      </div>
+     </div>
+     <div class="entry-controls">
+      <button type="button" class="pf-btn-aux" data-action="craftCatalogEntry" data-catalog-id="{{id}}" data-catalog-kind="poison"><i class="fa-solid fa-flask" aria-hidden="true"></i> Destilar</button>
+     </div>
+    </li>
+    {{/each}}
+   </ol>
+  </div>
+
+  <div class="sns-craft-catalog-panel" data-craft-panel="system" {{#unless (snsIsTab craftCatalogTab "system")}}hidden{{/unless}}>
+   <ol class="formula-list craft-catalog-list">
+    {{#each craftCatalog.system}}
+    <li class="formula-row craft-catalog-row" data-search-text="{{name}} {{category}} {{effect}}">
+     <div class="jutsu-entry-header">
+      <span class="item-image framed"><img src="{{img}}" alt=""></span>
+      <div class="craft-catalog-info">
+       <strong>{{name}}</strong>
+       <small>{{category}} · Dif {{dc}} · Matéria-prima {{cost}} Ryo (50%) · {{minutes}} min</small>
+       {{#if effect}}<span class="craft-catalog-effect">{{effect}}</span>{{/if}}
+      </div>
+     </div>
+     <div class="entry-controls">
+      <button type="button" class="pf-btn-aux" data-action="craftCatalogEntry" data-catalog-id="{{id}}" data-catalog-kind="system"><i class="fa-solid fa-hammer" aria-hidden="true"></i> Fabricar</button>
+     </div>
+    </li>
+    {{else}}<li class="crafting-empty">Abra a aba Produção na ficha ao vivo para listar os equipamentos do sistema.</li>{{/each}}
+   </ol>
+  </div>
+ </section>
+ {{/if}}
+</section>

@@ -15,7 +15,14 @@ import {mayEditMagenActor} from './magen-core.mjs';
 import {mayEditBudgets,mayCreateBudgets} from './investment-budget.mjs';
 import {mayEditProgressionHistory} from './progression-policy.mjs';
 import {mayCreateNpcBuild,mayEditNpcBuild} from './npc-build-permissions.mjs';
+import {buildActorStatistics} from './module/system/statistic/statistic.mjs';
+import {buildActorStrikes} from './module/system/action/strike.mjs';
 export class ShinobiActor extends foundry.documents.Actor {
+  prepareDerivedData(){
+    super.prepareDerivedData();
+    this.statistics = buildActorStatistics(this);
+    if (this.system && typeof this.system === 'object') this.system.actions = buildActorStrikes(this);
+  }
   static getDefaultArtwork(actorData){
     const icon={npc:'npc',companion:'familiar',hazard:'hazard',loot:'loot',party:'party',vehicle:'vehicle',squad:'army'}[actorData?.type];
     const img=icon?'systems/sns-v14-dev/assets/pf-actor-'+icon+'.svg':(this.DEFAULT_ICON??'icons/svg/mystery-man.svg');
@@ -33,7 +40,7 @@ export class ShinobiActor extends foundry.documents.Actor {
     if(!mayEditSummon(this.toObject(),after,user.isGM)){ui.notifications.warn('Use Construção para ajustar os valores calculados da invocação.');return false;}
     if(!mayEditTurnLedger(this.flags?.['sns-v14-dev']?.turnMaintenance,expanded,user.isGM)){ui.notifications.warn('A manutenção é atualizada no início do turno.');return false;}
     if(!user.isGM&&(Object.hasOwn(system??{},'statsOriginal')||Object.hasOwn(system??{},'skillLevels'))){ui.notifications.warn('Atributos e níveis originais do NPC: somente o mestre pode editar.');return false;}
-    if(!mayEditCraftActor(this.toObject(),after,user.isGM)){ui.notifications.warn('Abra Fabricação para alterar o preparo.');return false;}
+    if(!mayEditCraftActor(this.toObject(),after,user.isGM||(!game.users.activeGM&&!!options?.snsDirectCraft&&this.isOwner))){ui.notifications.warn('Abra Fabricação para alterar o preparo.');return false;}
     if(this.type==='shinobi'&&!mayEditBudgets(this.toObject(),after,user.isGM)){ui.notifications.warn('Use a progressão da tabela. Concessões extras e ajustes do contador continuam com o mestre.');return false;}
     if(this.type==='shinobi'&&!mayEditProgressionHistory(this.toObject(),after,user.isGM,user.id)){ui.notifications.warn('O histórico de NC só registra a alteração aplicada à ficha.');return false;}
     if(this.type==='shinobi'&&!user.isGM&&this.system.phase==='creation'&&after.system.phase==='evolution'){

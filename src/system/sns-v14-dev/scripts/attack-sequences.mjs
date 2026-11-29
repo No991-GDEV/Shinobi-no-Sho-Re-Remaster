@@ -1,5 +1,6 @@
 import {isProcessor} from './processor-authority.mjs';
 import {attackOutcome,rolledCheck} from './jutsu-outcomes.mjs';
+import {inheritMessageMode} from './message-mode.mjs';
 import {escapeHtml as esc} from './kernel.mjs';
 const ns='sns-v14-dev',working=new Set(),again=new Set(),key=uuid=>uuid.replaceAll('.','~');
 export function ricochetTargetState(packet,results,uuid){
@@ -35,7 +36,7 @@ async function resolve(message,packet){
   const rolls=[];
   for(let index=0;index<packet.profile.followups;index++){
    let child=game.messages.find(m=>m.author?.isGM&&m.getFlag(ns,'followupRoll')?.parentUuid===message.uuid&&m.getFlag(ns,'followupRoll').targetUuid===target.uuid&&m.getFlag(ns,'followupRoll').index===index);
-   if(!child){const actor=await fromUuid(packet.actorUuid),roll=await new foundry.dice.Roll('2d8 + '+packet.attack.precision).evaluate();child=await roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:'<strong>'+esc(packet.name)+' · disparo adicional '+(index+1)+'</strong><p>'+esc(target.name)+' · mesma defesa</p>',flags:{[ns]:{followupRoll:{parentUuid:message.uuid,targetUuid:target.uuid,index}}}});}
+   if(!child){const actor=await fromUuid(packet.actorUuid),mode=inheritMessageMode(message),roll=await new foundry.dice.Roll('2d8 + '+packet.attack.precision).evaluate({allowInteractive:mode!=='blind'});child=await roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:'<strong>'+esc(packet.name)+' · disparo adicional '+(index+1)+'</strong><p>'+esc(target.name)+' · mesma defesa</p>',flags:{[ns]:{messageMode:mode,followupRoll:{parentUuid:message.uuid,targetUuid:target.uuid,index}}}},{messageMode:mode});}
    const attack=rolledCheck(child.rolls?.[0],{precision:packet.attack.precision,adjustment:0}),hit=followupHit(attack,defense,packet.profile);if(hit==='pending')return;rolls.push({uuid:child.uuid,attack,hit});
   }
   await message.update({['flags.'+ns+'.attackSequences.'+k]:{complete:true,hits:rolls.filter(r=>r.hit==='hit').length,rolls}});

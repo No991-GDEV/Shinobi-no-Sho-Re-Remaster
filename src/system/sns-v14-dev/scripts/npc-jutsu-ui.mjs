@@ -5,6 +5,7 @@ const ns='sns-v14-dev';
 const labels={'attribute:agi':'Agilidade','attribute:vig':'Vigor','attribute:int':'Inteligência','attribute:esp':'Espírito','skill:prontidao':'Prontidão'};
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',async()=>{b.disabled=true;try{await fn();}catch(e){ui.notifications.warn(e.message);}finally{b.disabled=false;}});return b;}
 export async function decorateNpcJutsu(message,element){
+ if(message.isContentVisible===false)return;
  const cast=message.getFlag(ns,'npcJutsuCast');if(!cast||element.querySelector('[data-npc-jutsu-actions]'))return;
  const actor=await fromUuid(cast.actorUuid);if(!actor)return;
  const controls=document.createElement('section');controls.className='sns-npc-jutsu-controls';controls.dataset.npcJutsuActions='';

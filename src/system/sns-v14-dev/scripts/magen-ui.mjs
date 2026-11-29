@@ -16,6 +16,7 @@ export async function illusionAction(event,target){
  }catch(e){ui.notifications.warn(e.message);}
 }
 export function decorateMagenMessage(message,element){
+ if(message.isContentVisible===false)return;
  const use=message.getFlag(ns,'jutsuUse');if(!use?.bindings.some(b=>b.id.startsWith('book_magen_'))||element.querySelector('[data-sns-magen]'))return;
  const container=document.createElement('section');container.dataset.snsMagen='';container.className='sns-magen-interaction';(element.querySelector('.message-content')??element).append(container);
  Promise.all(use.targets.map(async ref=>{

@@ -5,6 +5,7 @@ import {itemArt,displayItemArt,assignedItemArt,isPlaceholderArt} from './item-ar
 import {SnsHandlebarsApplicationMixin} from './view-state.mjs';
 import {loadCanonicalLibrary,preferCanonicalRows,isAcquisitionPack,isCatalogWorldItem} from './canonical-content.mjs';
 import {chooseCanonicalCopy} from './canonical-dialog.mjs';
+import {jinchuurikiFeatureEntry,syncJinchuurikiBundle} from './jinchuuriki-bundle.mjs';
 import {requirementsFor} from './item-requirements.mjs';
 import {packageAcquisitionProblems} from './restricted-access.mjs';
 import {catalogTabs,catalogTabFor,initialCatalogTab,mayBrowseCatalogRow,filterCatalog,catalogTraitLabel,catalogRating,CATALOG_RANKS} from './catalog-core.mjs';
@@ -13,16 +14,21 @@ import {requirementGate} from './catalog-requirement-filter.mjs';
 import {catalogPrice} from './catalog-equipment-price.mjs';
 import {mountCatalogTraits} from './catalog-traits.mjs';
 import {traitMap} from './traits.mjs';
+import {loadCatalogEntryPreview} from './module/compendium-browser/preview.mjs';
+import {applyDroppedEffectToToken} from './module/compendium-browser/canvas-drop.mjs';
+import {wrapChatTables} from './module/actor/sheet-enhancements.mjs';
+import {createChatCard} from './message-mode.mjs';
 import {POWER_DEFINITIONS,EFFECT_DEFINITIONS} from '../data/power-definitions.mjs';
 import {TRAITS} from '../data/traits-v1.mjs';
 import {itemCategory} from './sheet-profiles.mjs';
 import {escapeHtml} from './kernel.mjs';
+import {actionGlyph,elementTone} from './ui-tokens.mjs';
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
-const defaults=()=>({query:'',allCategories:false,type:'',category:'',source:'',sources:[],min:'',max:'',traits:[],excludedTraits:[],sizes:[],ranks:[],match:'all',sort:'level',direction:'asc',includeWorld:false,onlyMet:false});
+const defaults=()=>({query:'',allCategories:false,type:'',category:'',source:'',sources:[],min:'',max:'',traits:[],excludedTraits:[],sizes:[],ranks:[],actionType:'',chakraMax:'',priceMax:'',element:'',match:'all',sort:'level',direction:'asc',includeWorld:false,onlyMet:false});
 export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
- static DEFAULT_OPTIONS={classes:['sns-editor-dialog','sns-catalog'],position:{width:940,height:720},window:{title:'Compêndios SNS'},actions:{loadMore:SnsCatalog.loadMore,retry:SnsCatalog.retry,open:SnsCatalog.open,add:SnsCatalog.add,switchCategory:SnsCatalog.switchCategory,clearFilters:SnsCatalog.clearFilters,clearTraits:SnsCatalog.clearTraits,removeTrait:SnsCatalog.removeTrait,toggleTrait:SnsCatalog.toggleTrait,reverseSort:SnsCatalog.reverseSort}};
+ static DEFAULT_OPTIONS={classes:['sns-editor-dialog','sns-catalog'],position:{width:940,height:720},window:{title:'Compêndios SNS'},actions:{loadMore:SnsCatalog.loadMore,retry:SnsCatalog.retry,open:SnsCatalog.open,add:SnsCatalog.add,togglePreview:SnsCatalog.togglePreview,shareRow:SnsCatalog.shareRow,applyToSelected:SnsCatalog.applyToSelected,switchCategory:SnsCatalog.switchCategory,clearFilters:SnsCatalog.clearFilters,clearTraits:SnsCatalog.clearTraits,removeTrait:SnsCatalog.removeTrait,toggleTrait:SnsCatalog.toggleTrait,reverseSort:SnsCatalog.reverseSort}};
  static PARTS={catalog:{scrollable:["", ".catalog-filters", ".catalog-results"],template:'systems/sns-v14-dev/templates/catalog.hbs'}};
- constructor({actor=null,category='',powerId=''}={}){super();this.actor=actor;this.powerId=powerId;this.activeCategory=initialCatalogTab(category);this.filters={...defaults(),...entryFilterForCategory(category)};this.savedFilters=new Map();this.openFilters=new Set(['types','sizes']);}
+ constructor({actor=null,category='',powerId=''}={}){super();this.actor=actor;this.powerId=powerId;this.activeCategory=initialCatalogTab(category);this.filters={...defaults(),...entryFilterForCategory(category)};this.savedFilters=new Map();this.openFilters=new Set(['types','sizes']);this.expandedPreviews=new Map();}
  async load(){
   // D142 · system.choice acompanha o loader: uma escolha já publicada no
   // catálogo não pode virar opção genérica/pendente por falta do campo.
@@ -47,7 +53,12 @@ export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
     this.rows.push({inMemoryEntry:entry,documentName:'Item',requirementFlags:{'sns-v14-dev':structuredClone(d.flags?.['sns-v14-dev']??{})},contentId:entry.id,id:entry.id,uuid:'sns-d115:'+entry.id,name:d.name,img:itemArt(d),type:d.type,category:itemCategory(d),level:d.system.level>0?d.system.level:null,tags:d.system.tags??[],traits:d.system.traits??[],sourceId:d.system.source?.id??'',source:[d.system.source?.id,d.system.source?.edition,d.system.source?.pages].filter(Boolean).join(' · '),origin:lib.source,canAdd:!!this.actor?.isOwner,ruleSystem:{contentId:d.system.contentId,ruleId:d.system.ruleId,details:d.system.details,choice:d.system.choice}});
    }
   }
-  this.library=await loadCanonicalLibrary();this.rows=preferCanonicalRows(this.rows,this.library);
+  this.library=await loadCanonicalLibrary();
+  if(!this.rows.some(r=>r.contentId==='sns:feature:jinchuuriki')){
+   const e=this.library?.entries?.find(x=>x.id==='sns:feature:jinchuuriki')??jinchuurikiFeatureEntry(),d=e.document;
+   this.rows.push({inMemoryEntry:e,documentName:'Item',requirementFlags:{'sns-v14-dev':structuredClone(d.flags?.['sns-v14-dev']??{})},contentId:e.id,id:e.id,uuid:'sns-jinchuuriki:'+e.id,name:d.name,img:itemArt(d),type:d.type,category:itemCategory(d),level:null,tags:d.system.tags??[],traits:d.system.traits??[],sourceId:d.system.source?.id??'',source:[d.system.source?.id,d.system.source?.edition,d.system.source?.pages].filter(Boolean).join(' · '),origin:'Livro de Hijutsus',canAdd:!!this.actor?.isOwner,ruleSystem:{contentId:d.system.contentId,ruleId:d.system.ruleId,details:d.system.details,choice:d.system.choice}});
+  }
+  this.rows=preferCanonicalRows(this.rows,this.library);
  }
  async _prepareContext(){
   if(!this.rows)await this.load();
@@ -61,7 +72,14 @@ export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
   const hiddenUnknown=onlyMet?filtered.filter(row=>gateFor(row)==='unknown').length:0;
   const shown=eligible.slice(0,this.visibleLimit).map(row=>{
    const gate=gateFor(row);
-   const base={...row,shortSource:row.sourceId?.replace('Naruto: Shinobi no Sho — ','')||row.origin,levelDisplay:catalogRating(row,this.filters.allCategories?catalogTabFor(row):tab.id).display,levelTitle:catalogRating(row,this.filters.allCategories?catalogTabFor(row):tab.id).title,typeLabel:entryTypeLabel(row.type),price:catalogPrice(row,tab.id),gate};
+   const preview=this.expandedPreviews?.get(row.id)??null;
+   const canApplyCondition=['condition','effect','affliction'].includes(row.type);
+   const rawAction=String(row.ruleSystem?.details?.action??'').trim()||(row.type==='action'?(row.category==='reaction'?'Reação':row.category==='free'?'Livre':''):'');
+   const parsedGlyph=['jutsu','action','attack','effectDefinition'].includes(row.type)&&rawAction?actionGlyph(rawAction):null;
+   const rowActionGlyph=parsedGlyph&&parsedGlyph.code!=='other'?parsedGlyph:null;
+   const tone=elementTone({name:row.name,traits:row.traits,tags:row.tags,contentId:row.contentId,details:row.ruleSystem?.details});
+   const toneClass=tone&&tone.key!=='neutral'?tone.cssClass:'';
+   const base={...row,shortSource:row.sourceId?.replace('Naruto: Shinobi no Sho — ','')||row.origin,levelDisplay:catalogRating(row,this.filters.allCategories?catalogTabFor(row):tab.id).display,levelTitle:catalogRating(row,this.filters.allCategories?catalogTabFor(row):tab.id).title,typeLabel:entryTypeLabel(row.type),price:catalogPrice(row,tab.id),gate,preview,previewExpanded:!!preview,canApplyCondition,actionGlyph:rowActionGlyph,toneClass};
    if(!this.actor||row.builtin||row.documentName==='Actor')return base;
    const candidate={type:row.type,flags:row.requirementFlags,system:row.ruleSystem},r=requirementsFor(candidate,this.actor,[],true);
    const strictPkg=packageAcquisitionProblems(candidate,this.actor),pkg=packageAcquisitionProblems(candidate,this.actor,{isGM:game.user.isGM}),problems=[...new Set([...pkg,...(r.configured&&!r.valid?r.problems:[])])];
@@ -69,7 +87,9 @@ export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
    return {...base,canAdd,addBlocked:row.canAdd&&!canAdd,requirementTitle:problems.length?problems.join(' '):(gmOriginOverride?'Exceção do mestre: '+strictPkg.join(' '):''),requirementMessage:problems.length?problems[0]+(problems.length>1?' (+'+(problems.length-1)+')':''):gmOriginOverride?'Exceção do mestre: combina origens':gate==='missing'&&EQUIPMENT_TAB_ROWS.has(tab.id)?'Requisitos de uso; posse permitida':r.configured?(r.rows.some(x=>x.kind==='choice')?'Escolha a opção ao adicionar':'Requisitos atendidos'):['aptitude','feature'].includes(row.type)?'Requisitos na descrição':''};
   });
   const sources=[...new Set(inCategory.map(r=>r.sourceId).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  return {showRanks:!this.filters.allCategories&&tab.id==='jutsus',showPrices:!this.filters.allCategories&&tab.id==='equipment',ratingLabel:tab.id==='jutsus'?'Nível/Rank':'Nível',priceLabel:'Preço',levelsLabel:tab.id==='jutsus'?'Níveis / Ranks':'Níveis',rankChoices:[...CATALOG_RANKS,'unknown'].map(id=>({id,label:id==='unknown'?'Sem rank informado':'Rank '+id,selected:this.filters.ranks.includes(id)})),openTypes:this.openFilters.has('types'),openSizes:this.openFilters.has('sizes'),openSources:this.openFilters.has('sources'),openLevels:this.openFilters.has('levels'),appId:this.id,rows:shown,count:eligible.length,renderedCount:shown.length,hasMore:shown.length<eligible.length,remainingCount:eligible.length-shown.length,total:inCategory.length,filters:this.filters,activeCategory:this.filters.allCategories?'Todas as categorias':tab.label,categoryId:tab.id,isGM:game.user.isGM,
+  const hasActiveFilters=!!(this.filters.query||this.filters.allCategories||this.filters.type||this.filters.category||this.filters.sources.length||this.filters.sizes.length||this.filters.ranks.length||this.filters.traits.length||this.filters.excludedTraits.length||this.filters.min!==''||this.filters.max!==''||this.filters.actionType||this.filters.element||this.filters.chakraMax!==''||this.filters.priceMax!==''||this.filters.includeWorld||(this.filters.onlyMet&&this.actor));
+  const actionTypeOptions=[{value:'',label:'Qualquer ação'},{value:'padrao',label:'Padrão'},{value:'movimento',label:'Movimento'},{value:'reacao',label:'Reação'},{value:'livre',label:'Livre'}].map(o=>({...o,selected:(this.filters.actionType??'')===o.value}));
+  return {showRanks:!this.filters.allCategories&&tab.id==='jutsus',showJutsuFilters:!this.filters.allCategories&&tab.id==='jutsus',showEquipmentFilters:!this.filters.allCategories&&tab.id==='equipment',showPrices:!this.filters.allCategories&&tab.id==='equipment',ratingLabel:tab.id==='jutsus'?'Nível/Rank':'Nível',priceLabel:'Preço',levelsLabel:tab.id==='jutsus'?'Níveis / Ranks':'Níveis',rankChoices:[...CATALOG_RANKS,'unknown'].map(id=>({id,label:id==='unknown'?'Sem rank informado':'Rank '+id,selected:this.filters.ranks.includes(id)})),actionTypeOptions,hasActiveFilters,openTypes:this.openFilters.has('types'),openSizes:this.openFilters.has('sizes'),openSources:this.openFilters.has('sources'),openLevels:this.openFilters.has('levels'),appId:this.id,rows:shown,count:eligible.length,renderedCount:shown.length,hasMore:shown.length<eligible.length,remainingCount:eligible.length-shown.length,total:inCategory.length,filters:this.filters,activeCategory:this.filters.allCategories?'Todas as categorias':tab.label,categoryId:tab.id,isGM:game.user.isGM,
    tabs:allowed.map(t=>({...t,active:t.id===tab.id,count:visible.filter(r=>catalogTabFor(r)===t.id&&r.origin!=='Mundo').length})),
    typeGroups:entryFilterChoices({tabId:this.filters.allCategories?'':tab.id,rows:inCategory,type:this.filters.type,category:this.filters.category}),
    sources:sources.map(id=>({id,name:id,selected:this.filters.sources.includes(id)})),sizes:TRAITS.filter(t=>t.family==='porte').map(t=>({...t,selected:this.filters.sizes.includes(t.id)})),showSizes:['bestiary','hazards'].includes(tab.id),
@@ -109,6 +129,35 @@ export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
  static async removeTrait(event,target){for(const key of ['traits','excludedTraits'])this.filters[key]=this.filters[key].filter(id=>id!==target.dataset.traitId);await this.render({force:true});}
  static async toggleTrait(event,target){const id=target.dataset.traitId,key=this.filters.excludedTraits.includes(id)?'traits':'excludedTraits',other=key==='traits'?'excludedTraits':'traits';this.filters[other]=this.filters[other].filter(t=>t!==id);this.filters[key]=[...new Set([...this.filters[key],id])];await this.render({force:true});}
  static async reverseSort(){this.filters.direction=this.filters.direction==='asc'?'desc':'asc';await this.render({force:true});}
+ static async togglePreview(event,target){
+  const id=target.dataset.id;if(!id)return;
+  if(this.expandedPreviews.has(id)){this.expandedPreviews.delete(id);await this.render({force:true});return;}
+  const row=this.rows.find(r=>r.id===id);if(!row)return;
+  const preview=await loadCatalogEntryPreview(row,this.library);
+  if(preview)this.expandedPreviews.set(id,preview);
+  await this.render({force:true});
+ }
+ static async shareRow(event,target){
+  const row=this.rows.find(r=>r.id===target.dataset.id);if(!row)return;
+  const preview=this.expandedPreviews.get(row.id)??await loadCatalogEntryPreview(row,this.library);if(!preview)return;
+  const tags=[row.typeLabel,...preview.traits].filter(Boolean);
+  const tagsHtml=tags.length?`<div class="sns-chat-tags">${tags.map(t=>`<span>${escapeHtml(t)}</span>`).join('')}</div>`:'';
+  const factsHtml=preview.facts.length?`<div class="sns-technique-facts">${preview.facts.map(f=>{const [k,...rest]=String(f).split(':');return rest.length?`<span><b>${escapeHtml(k)}</b> ${escapeHtml(rest.join(':').trim())}</span>`:`<span>${escapeHtml(f)}</span>`;}).join('')}</div>`:'';
+  const bodyHtml=wrapChatTables(preview.descriptionHtml);
+  const levelText=catalogRating(row,this.filters.allCategories?catalogTabFor(row):this.activeCategory).display;
+  const rightMeta=[row.typeLabel,levelText&&levelText!=='—'?`Nível ${levelText}`:''].filter(Boolean).join(' · ');
+  const footerHtml=preview.source?`<footer class="sns-card-footer"><span>${escapeHtml(preview.source)}</span></footer>`:'';
+  await createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker(),content:`<section class="sns-technique-card sns-item-chat-card"><header class="sns-technique-title"><img src="${escapeHtml(preview.img||row.img||'icons/svg/item-bag.svg')}" alt=""><strong>${escapeHtml(preview.name)}</strong><span>${escapeHtml(rightMeta)}</span></header>${tagsHtml}<div class="card-content">${factsHtml}${bodyHtml}</div>${footerHtml}</section>`});
+ }
+ static async applyToSelected(event,target){
+  const row=this.rows.find(r=>r.id===target.dataset.id);if(!row||!['condition','effect','affliction'].includes(row.type))return;
+  const tokens=Array.from(globalThis.canvas?.tokens?.controlled??[]);
+  if(!tokens.length)return ui.notifications.warn('Selecione ao menos um token no mapa primeiro.');
+  let data=row.inMemoryEntry?.document??null;
+  if(!data&&row.uuid&&!row.uuid.startsWith('sns-')){const item=await fromUuid(row.uuid);if(item)data=item.toObject?item.toObject():item;}
+  if(!data)return ui.notifications.warn('Entrada sem documento compatível para aplicação.');
+  for(const tok of tokens)await applyDroppedEffectToToken(data,tok);
+ }
  static async open(event,target){
   const row=this.rows.find(r=>r.id===target.dataset.id);if(!row||!sourceAvailable(row)||!mayBrowseCatalogRow(row,game.user.isGM))return;
   if(row.inMemoryEntry){await DialogV2.wait({window:{title:row.name},content:'<p><small>'+escapeHtml(row.source)+'</small></p>'+(row.inMemoryEntry.document.system.description||''),buttons:[{action:'close',label:'Fechar',default:true}]});return;}
@@ -118,11 +167,11 @@ export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
  }
  static async add(event,target){
   if(!this.actor?.isOwner)return;const row=this.rows.find(r=>r.id===target.dataset.id);if(!row?.canAdd||!sourceAvailable(row)||row.documentName==='Actor'||!mayBrowseCatalogRow(row,game.user.isGM))return;
-  if(row.inMemoryEntry){const {canonicalCopy}=await import('./canonical-content.mjs');const data=canonicalCopy(row.inMemoryEntry);if(data.type==='power'&&data.system.power)data.system.power.choices=[];if(data.type==='jutsu'&&this.actor.items.has(this.powerId))data.system.details.powerId=this.powerId;const created=await this.actor.createEmbeddedDocuments('Item',[data]);if(created.length){ui.notifications.info('Adicionado à ficha.');await this.render({force:true});}return;}
+  if(row.inMemoryEntry){const {canonicalCopy}=await import('./canonical-content.mjs');let data=canonicalCopy(row.inMemoryEntry);data=await chooseCanonicalCopy(data,this.library);if(!data)return;if(data.type==='power'&&data.system.power)data.system.power.choices=[];if(data.type==='jutsu'&&this.actor.items.has(this.powerId))data.system.details.powerId=this.powerId;const created=await this.actor.createEmbeddedDocuments('Item',[data]);if(created.length){if(['sns:feature:jinchuuriki','sns:power:jinchuuriki'].includes(created[0]?.system?.contentId))await syncJinchuurikiBundle(this.actor,created[0],this.library);ui.notifications.info('Adicionado à ficha.');await this.render({force:true});}return;}
   const builtin=POWER_DEFINITIONS.find(d=>d.id===row.id);if(builtin){await this.actor.createEmbeddedDocuments('Item',[{name:builtin.name,type:'power',system:{level:0,category:'powers',power:{definitionId:builtin.id},details:{organization:'effects',powerOrigin:'common',keyAttribute:builtin.attribute},source:{id:builtin.source.id,edition:'Básico4.1b',pages:builtin.source.pages}}}]);return ui.notifications.info('Registro criado em nível0. Confira a aquisição na ficha.');}
   const item=await fromUuid(row.uuid);if(!item?.testUserPermission(game.user,'OBSERVER'))return;let data=carryRequirementProfile(item,item.toObject(),item.uuid);delete data._id;data=await chooseCanonicalCopy(data,this.library);if(!data)return;
   if(data.type==='power'&&data.system.power)data.system.power.choices=[];if(data.type==='jutsu'&&this.actor.items.has(this.powerId))data.system.details.powerId=this.powerId;
-  const created=await this.actor.createEmbeddedDocuments('Item',[data]);if(created.length){ui.notifications.info('Adicionado à ficha.');await this.render({force:true});}
+  const created=await this.actor.createEmbeddedDocuments('Item',[data]);if(created.length){if(['sns:feature:jinchuuriki','sns:power:jinchuuriki'].includes(created[0]?.system?.contentId))await syncJinchuurikiBundle(this.actor,created[0],this.library);ui.notifications.info('Adicionado à ficha.');await this.render({force:true});}
  }
  async _onClose(options){clearTimeout(this.timer);this.disposeTraits?.();await super._onClose(options);}
 }

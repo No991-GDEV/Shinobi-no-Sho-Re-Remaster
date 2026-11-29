@@ -79,12 +79,12 @@
 .sns-sheet .sub-nav button {flex:1;font-size:15px}
 .sns-sheet .inventory-pane {display:flex;flex-direction:column}
 .sns-sheet .inventory-foot {margin-top:auto}
-.sns-sheet .sidebar {gap:6px;padding-bottom:66px}
+.sns-sheet .sidebar {gap:5px;padding-bottom:16px}
 .sns-sheet .review h3 {color:var(--heading);text-shadow:none}
-.sns-sheet .combat {min-height:102px}
-.sns-sheet .combat .score {height:85px;min-height:85px;width:76px}
-.sns-sheet .chakra-emblem,.sns-sheet .chakra-maximum {height:103px}
-.sns-sheet .chakra-maximum::before {top:8px}
+.sns-sheet .combat {min-height:38px}
+.sns-sheet .combat .score {height:34px;min-height:34px;width:30px}
+.sns-sheet .chakra-emblem,.sns-sheet .chakra-maximum {height:64px}
+.sns-sheet .chakra-maximum::before {top:4px}
 .sns-reference-item .window-content {background:#eee9e0;color:#35312e;font:14px SnsGelasio,Georgia}
 .sns-reference-item label {display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
 .sns-reference-item input,.sns-reference-item textarea {background:#352f2310;color:#35312e;border:1px solid #b6a895}
@@ -226,6 +226,11 @@
 .sns-evolution-dialog details ul {padding-left:18px;margin:5px 0}
 .sns-evolution-dialog .evolution-content .evolution-save {width:100%;height:31px;min-height:31px;margin-top:12px;color:#fff6e5;background:linear-gradient(180deg,#7a1510,#580b07);border:1px solid #b89555;border-radius:2px;font:700 14px SnsUI,Arial;box-shadow:inset 0 0 0 1px #0005,inset 0 0 0 2px #fff2}
 li.chat-message.sns-chat-message {background:#eeeade url('../assets/pf-parchment.webp');border:1px solid #8b887c;border-radius:3px;box-shadow:0 0 0 1px #f1ecde80;color:#373733;padding:8px;font:13px SnsUI,Arial}
+li.chat-message.sns-chat-message.whisper,li.chat-message.sns-chat-message.sns-mode-gm,li.chat-message.sns-chat-message.sns-mode-self {background:#e7ebf4;border-color:#5b6b8e;border-left:3px solid #3f517a}
+li.chat-message.sns-chat-message.blind,li.chat-message.sns-chat-message.sns-mode-blind {background:#f3e8f2;border-color:#7a4d78;border-left:3px solid #6c3368}
+.sns-chat-message .sns-visibility-badge {grid-column:2/-1;justify-self:start;display:inline-flex;align-items:center;gap:4px;margin-top:2px;padding:1px 6px;border-radius:2px;font:700 10px/13px SnsUI,Arial;text-transform:uppercase;letter-spacing:.02em;background:#dde3f1;color:#27385f;border:1px solid #7f91b8}
+.sns-chat-message .sns-visibility-badge.is-blind {background:#edd9eb;color:#542350;border-color:#9b6b97}
+.sns-chat-message .sns-visibility-badge.is-self {background:#e5ebe7;color:#2c4a38;border-color:#759681}
 .sns-chat-message .message-header {display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 6px;align-items:start;color:#373733}
 .sns-chat-message .message-header .sns-chat-portrait {width:34px;height:34px;border:0;border-radius:50%;grid-column:1;grid-row:1 / span 2;object-fit:cover;background:#d4d0c4}
 .sns-chat-message .sns-chat-portrait[src$='mystery-man.svg'] {filter:drop-shadow(0 0 1px #555)}
@@ -255,3 +260,161 @@ li.chat-message.sns-chat-message {background:#eeeade url('../assets/pf-parchment
 .sns-sheet .pf-skill .skill-rank.rank-red {background:#5e0000}
 .sns-sheet .pf-skill .skill-rank.rank-gray {background:#424242}
 .sns-sheet .pf-skill .skill-rank:hover {filter:brightness(1.3)}
+
+/* Compact zero-scroll PC sidebar, readable navigation tabs, Encontro combat hub & Skills filter */
+.sns-sheet-app .sns-sheet .sidebar {gap:5px;padding:0 10px 14px 10px}
+.sns-sheet-app .sns-sheet .sidebar output {font:400 22px/26px SnsGelasio,Georgia;color:var(--white)}
+.sns-sheet-app .sns-sheet .chakra-maximum output {
+  position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
+  width:26px;height:24px;border-radius:50%;background:#590b08;
+  font:400 17px/24px SnsGelasio,Georgia;text-align:center;color:var(--white);
+}
+.sns-sheet-app .sns-sheet .sidebar .sns-meter-bar {
+  height:6px;margin-top:3px;background:rgba(15,5,4,0.55);border-color:rgba(233,215,161,0.35);
+}
+.sns-sheet-app .sns-sheet .sidebar .sns-tactical-bar {
+  display:flex;align-items:stretch;gap:4px;margin:0;
+}
+.sns-sheet-app .sns-sheet .sidebar .sns-tactical-pill {
+  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;padding:3px 4px;border-radius:3px;
+  border:1px solid rgba(233,215,161,0.38);background:rgba(22,6,5,0.58);
+  color:var(--gold,#e9d7a1);text-align:center;
+}
+.sns-sheet-app .sns-sheet .sidebar button.sns-tactical-pill.is-initiative {
+  cursor:pointer;border-color:rgba(201,162,82,0.72);
+  background:linear-gradient(180deg,rgba(107,13,10,0.85),rgba(48,9,8,0.9));
+}
+.sns-sheet-app .sns-sheet .sidebar button.sns-tactical-pill.is-initiative:hover {
+  border-color:#fff0c2;background:linear-gradient(180deg,rgba(134,20,16,0.95),rgba(68,12,10,0.95));
+}
+.sns-sheet-app .sns-sheet .sidebar .sns-tactical-label {
+  display:inline-flex;align-items:center;gap:3px;
+  font:700 9.5px/1 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:0.03em;
+  color:var(--gold,#e9d7a1);white-space:nowrap;
+}
+.sns-sheet-app .sns-sheet .sidebar .sns-tactical-value {
+  font:700 13.5px/1.1 SnsGelasio,Georgia,serif;color:var(--white,#f7f0df);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.sns-sheet-app .sns-sheet .sidebar .combat {
+  padding:3px 4px;gap:4px;min-height:38px;
+}
+.sns-sheet-app .sns-sheet .sidebar .combat .score {
+  width:30px;min-height:34px;height:34px;
+}
+.sns-sheet-app .sns-sheet .sidebar .combat-label {
+  font:700 10px/1.15 SnsCondensed,Arial,sans-serif;color:var(--gold,#e9d7a1);
+  overflow-wrap:normal;word-break:normal;white-space:normal;
+}
+.sns-sheet-app .sns-sheet .sidebar .sns-sidebar-defenses,
+.sns-sheet-app .sns-sheet .sidebar .sns-sidebar-conditions {
+  margin-top:2px;padding-top:4px;
+}
+.sns-sheet-app .sns-sheet .sidebar .sns-sidebar-defense-group {margin-bottom:4px;gap:2px}
+.sns-sheet-app .sns-sheet .sidebar .sns-sidebar-defense-head {font-size:10px}
+.sns-sheet-app .sns-sheet .sidebar .sns-sidebar-defenses .sns-tag {font-size:9.5px;padding:1px 4px}
+.sns-sheet-app .sns-sheet .sidebar .sns-condition-pill {font-size:10px;padding:1px 5px}
+
+/* Readable Navigation Bar (overrides mf1-additions.css & documents.css) */
+.sns-sheet-app .sns-sheet nav.navigation {
+  display:flex;align-items:center;gap:2px;min-height:32px;padding:3px 6px;
+  background:linear-gradient(90deg,#230806,#3d0c09,#230806);
+  border-top:1px solid #9e7f47;border-bottom:1px solid #9e7f47;
+  flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+}
+.sns-sheet-app .sns-sheet nav.navigation .page-name {display:none}
+.sns-sheet-app .sns-sheet nav.navigation button {
+  flex:1 1 auto;width:auto;min-width:0;height:25px;min-height:25px;
+  margin:0;padding:2px 5px;border-radius:3px;
+  border:1px solid transparent;background:transparent;box-shadow:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  color:rgba(233,215,161,0.86);
+  font:700 10.5px/1 SnsCondensed,Arial,sans-serif;text-transform:uppercase;letter-spacing:0.02em;
+  white-space:nowrap;cursor:pointer;
+}
+.sns-sheet-app .sns-sheet nav.navigation button i {font-size:11px;flex-shrink:0}
+.sns-sheet-app .sns-sheet nav.navigation button .tab-label {
+  position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:nowrap;
+}
+.sns-sheet-app .sns-sheet nav.navigation button:hover:not(:disabled) {
+  background:rgba(233,215,161,0.12);border-color:rgba(201,162,82,0.35);color:#fff6e5;
+}
+.sns-sheet-app .sns-sheet nav.navigation button.active {
+  background:linear-gradient(180deg,rgba(201,162,82,0.28),rgba(107,13,10,0.72));
+  border-color:#c9a252;color:#fff8ea;
+  box-shadow:inset 0 1px 0 rgba(255,248,225,0.25),0 0 6px rgba(233,215,161,0.22);
+}
+.sns-sheet-app .sns-sheet nav.navigation .sns-tab-badge {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:15px;height:15px;padding:0 4px;border-radius:999px;
+  background:#c9a252;color:#240c0a;font:700 9.5px/1 SnsCondensed,Arial,sans-serif;
+  flex-shrink:0;box-shadow:0 1px 2px rgba(0,0,0,0.35);
+}
+
+/* Encontro: Action glyphs & Jutsus prontos em combate */
+.sns-sheet .strike-title-row .sns-action-glyph,
+.sns-sheet .pf-actions .entry-line > .sns-action-glyph,
+.sns-sheet .sns-jutsu-row .entry-name .sns-action-glyph {flex-shrink:0}
+.sns-sheet .pf-actions .entry-line:has(> .sns-action-glyph) {
+  grid-template:
+    "icon name glyph controls" auto
+    "summary summary summary summary" auto / 28px minmax(0,1fr) auto auto;
+}
+.sns-sheet .pf-actions .entry-line > .sns-action-glyph {grid-area:glyph}
+.sns-sheet .sns-combat-jutsus {margin-top:12px}
+.sns-sheet .sns-combat-jutsu-list {
+  list-style:none;margin:0;padding:0;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;
+}
+.sns-sheet .sns-combat-jutsu-row {
+  display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;
+  gap:4px 7px;padding:5px 7px;border:1px solid rgba(182,168,149,0.55);
+  border-radius:3px;background:rgba(255,252,246,0.82);
+}
+.sns-sheet .sns-combat-jutsu-main {min-width:0;display:flex;flex-direction:column;gap:2px}
+.sns-sheet .sns-combat-jutsu-title {display:flex;align-items:center;gap:5px;min-width:0}
+.sns-sheet .sns-combat-jutsu-title .entry-name {
+  min-width:0;text-align:left;font:700 12.5px/1.2 SnsGelasio,Georgia,serif;
+  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.sns-sheet .sns-combat-jutsu-meta {
+  display:flex;flex-wrap:wrap;gap:4px;font:600 10.5px/1.2 SnsCondensed,Arial,sans-serif;color:#5c4b39;
+}
+.sns-sheet .sns-combat-jutsu-chip {
+  display:inline-flex;align-items:center;gap:3px;padding:1px 4px;border-radius:2px;
+  background:rgba(120,100,82,0.12);
+}
+.sns-sheet .sns-combat-jutsu-chip.is-damage {
+  background:rgba(107,13,10,0.12);color:#6b0d0a;font-weight:700;
+}
+.sns-sheet .sns-combat-jutsu-actions button {
+  height:22px;min-height:22px;padding:1px 7px;font:700 11px/1 SnsCondensed,Arial,sans-serif;
+}
+
+/* Skills tab: Search toolbar & General vs Special section headers */
+.sns-sheet .sns-skills-toolbar {margin-bottom:8px}
+.sns-sheet .sns-skill-search {position:relative}
+.sns-sheet .sns-skill-search i {
+  position:absolute;left:9px;top:50%;transform:translateY(-50%);
+  color:#5c4b39;font-size:12px;pointer-events:none;
+}
+.sns-sheet .sns-skill-search input {
+  height:28px;padding:3px 8px 3px 28px;border:1px solid #a59884;border-radius:2px;
+  background:rgba(255,252,246,0.85);font:13px SnsGelasio,Georgia,serif;
+}
+.sns-sheet .sns-skills-group-head {margin-top:8px}
+.sns-sheet .sns-skills-group-title {display:inline-flex;align-items:center;gap:6px}
+.sns-sheet .sns-skills-count {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:16px;padding:0 5px;border-radius:999px;
+  background:#6b0d0a;color:#fff6e5;font:700 10px/1 SnsCondensed,Arial,sans-serif;
+}
+.sns-sheet .sns-skills-subtitle {
+  font:600 11px/1.2 SnsCondensed,Arial,sans-serif;color:#655a49;text-transform:uppercase;
+}
+.sns-sheet .pf-skill[hidden] {display:none !important}
+@container sns-sheet-content (max-width:460px) {
+  .sns-sheet-app .sns-sheet nav.navigation button .tab-label {display:none}
+  .sns-sheet-app .sns-sheet nav.navigation .page-name {display:inline;margin-right:auto}
+}

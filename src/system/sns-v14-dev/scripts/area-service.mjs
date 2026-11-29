@@ -1,6 +1,7 @@
 import {assertCastActive} from './cast-undo-core.mjs';
 import {regionShape} from './area-core.mjs';
 import {escapeHtml as esc} from './kernel.mjs';
+import {tokensInRegion,applyAutoTargets,syncAreaTargetsToMessage,refreshAreaTargets} from './module/system/jutsu/area-placement.mjs';
 const ns='sns-v14-dev';let placing=false;
 export function areaAvailable(message){const npc=message.getFlag(ns,'npcJutsuCast'),env=message.getFlag(ns,'environmentUse'),support=message.getFlag(ns,'supportUse');return (!npc||npc.status!=='pending')&&(!env||env.status==='active')&&(!support||support.status==='active');}
 export async function placeArea(message,choiceId='0',index=0){
@@ -32,13 +33,22 @@ export async function placeArea(message,choiceId='0',index=0){
   const key=e=>{if(['Escape','r','R'].includes(e.key)){e.preventDefault?.();e.stopImmediatePropagation?.();}if(e.key==='Escape'){cleanup();resolve(null);}else if(e.key==='r'||e.key==='R'){direction=(direction+(e.shiftKey?-15:15)+360)%360;refresh();}};
   const down=async e=>{if(finished)return;e.stopPropagation();if(e.button===2){cleanup();return resolve(null);}if(e.button!==0)return;if(e.getLocalPosition){const p=e.getLocalPosition(canvas.stage);x=p.x;y=p.y;refresh();}const data=doc.toObject();cleanup();try{
    assertCastActive(message);const old=Array.from(canvas.scene.regions??[]).find(r=>{const f=r.getFlag(ns,'areaTemplate');return f?.messageUuid===message.uuid&&f.choiceId===choiceId&&f.index===index;});
-   if(old){if(!old.isOwner&&!game.user.isGM)throw Error('Você não controla a área já posicionada.');resolve(await old.update({shapes:data.shapes}));}
-   else resolve((await canvas.scene.createEmbeddedDocuments('Region',[data]))[0]);
+   let region;
+   if(old){if(!old.isOwner&&!game.user.isGM)throw Error('Você não controla a área já posicionada.');region=await old.update({shapes:data.shapes});}
+   else region=(await canvas.scene.createEmbeddedDocuments('Region',[data]))[0];
+   if(region){
+    const hits=tokensInRegion(region,{excludeActorUuid:area?.actorUuid??''});
+    const targets=applyAutoTargets(hits);
+    await syncAreaTargetsToMessage(message,targets);
+    ui.notifications?.info?.(targets.length+' alvo(s) marcados na área.');
+   }
+   resolve(region);
   }catch(error){reject(error);}};
   canvas.stage.on('pointermove',move);canvas.stage.on('pointerdowncapture',down);window.addEventListener('keydown',key,true);ui.notifications.info('Clique para posicionar '+choice.label+'. R: girar · Esc: cancelar.');
  });
 }
 export async function decorateAreaMessage(message,element){
+ if(message.isContentVisible===false)return;
  const area=message.getFlag(ns,'areaUse');if(!area||!areaAvailable(message)||element.querySelector('[data-sns-area]'))return;
  const actor=await fromUuid(area.actorUuid);if(!actor||!(actor.isOwner||game.user.isGM))return;
  const box=document.createElement('section');box.className='sns-npc-jutsu-controls sns-area-controls';box.dataset.snsArea='';
@@ -50,5 +60,9 @@ export async function decorateAreaMessage(message,element){
   b.addEventListener('click',async()=>{b.disabled=true;try{await placeArea(message,c.id,index);}catch(error){ui.notifications.warn(error.message);}finally{b.disabled=false;}});box.append(b);
   }
  }
+ const refreshBtn=document.createElement('button');refreshBtn.type='button';refreshBtn.dataset.snsAreaRefresh='';refreshBtn.textContent='Atualizar alvos da área';
+ refreshBtn.title='Detecta novamente os tokens dentro da área já posicionada na cena.';
+ refreshBtn.addEventListener('click',async()=>{refreshBtn.disabled=true;try{await refreshAreaTargets(message);}catch(error){ui.notifications.warn(error.message);}finally{if(refreshBtn.isConnected)refreshBtn.disabled=false;}});
+ box.append(refreshBtn);
  if(!element.querySelector('[data-sns-area]'))(element.querySelector('.message-content')??element).append(box);
 }

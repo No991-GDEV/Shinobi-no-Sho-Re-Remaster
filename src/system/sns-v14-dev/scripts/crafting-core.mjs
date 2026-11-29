@@ -1,10 +1,12 @@
 import {ATTRIBUTES,escapeHtml} from './kernel.mjs';
 import {SKILLS} from './rules.mjs';
-import {poisonProfileFields} from './poison-crafting.mjs';
+import {poisonProfileFields,RECIPE_SOURCES} from './poison-crafting.mjs';
+import {rawCraftProfile,resolveDefaultCraftProfile} from './crafting-defaults.mjs';
 const ns='sns-v14-dev';
 export const CRAFT_TESTS=[...ATTRIBUTES.map(([key,,label])=>({key:'attribute:'+key,label})),...SKILLS.map(s=>({key:'skill:'+s.key,label:s.name}))];
 export const CRAFT_PHYSICAL=['weapon','armor','shield','equipment','consumable','ammunition','container','treasure','kit','document'];
-export const craftProfile=item=>item?.flags?.[ns]?.craftProfile??null;
+export {rawCraftProfile};
+export const craftProfile=item=>rawCraftProfile(item)??resolveDefaultCraftProfile(item);
 export const craftJobs=actor=>actor?.flags?.[ns]?.craftJobs??{};
 const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
 const integer=(value,min,max,label)=>{if(!Number.isSafeInteger(value)||value<min||value>max)throw Error(label+' deve ser um inteiro entre '+min+' e '+max+'.');return value;};
@@ -70,6 +72,13 @@ export function craftProductData(formula,job,commit,reference=null){
  const quality=commit.quality,extra=quality.key==='edible'?' Apenas alimenta; sem efeito de refeição.':job.profile.kind==='cooking'?' O efeito e seu consumo seguem a descrição da receita.':'';
  data.system.description=(data.system.description??'')+'<hr><p><strong>Preparo: '+escapeHtml(quality.label)+'</strong>.'+escapeHtml(extra)+(commit.benefit?' Benefício: '+escapeHtml(CRAFT_BENEFITS[commit.benefit])+'.':'')+'</p>';
  data.flags[ns]={...data.flags[ns],craftProduct:{jobId:job.id,formulaId:formula.id,profileRevision:job.profile.revision,quality:quality.key,benefit:commit.benefit,undone:false}};
+ if(job.profile.kind==='cooking'){
+  const recipe=RECIPE_SOURCES[formula.system?.contentId||'']||RECIPE_SOURCES[formula.flags?.[ns]?.craftAutoTarget?.recipeId||''];
+  if(recipe){
+   data.system.details={...data.system.details,effect:quality.key==='edible'?'Apenas alimenta; sem efeito de refeição.':recipe.effect};
+   data.flags[ns].ryoriMeal={sourceId:recipe.id,name:formula.name,category:recipe.category,difficulty:recipe.difficulty,effect:recipe.effect,quality:quality.key,qualityLabel:quality.label,benefit:commit.benefit||''};
+  }
+ }
  if(job.profile.kind==='poison'){
   if(!job.producer?.producerUuid||!Number.isInteger(job.producer.producerSkill))throw Error('O preparo precisa registrar o produtor do veneno.');
   data.flags[ns].poisonBatch={...structuredClone(job.producer),registeredBy:job.processedBy,craftJobId:job.id,uses:{}};
@@ -79,7 +88,7 @@ export function craftProductData(formula,job,commit,reference=null){
 
 export function mayEditCraftActor(before,after,isGM){
  if(isGM)return true;if(!same(before.flags?.[ns]?.craftJobs,after.flags?.[ns]?.craftJobs))return false;
- return (after.items??[]).every(item=>{const old=(before.items??[]).find(i=>i._id===item._id);return old?mayEditCraftItem(old,item,false):!craftProfile(item)&&!protectedCraftCreation(item);});
+ return (after.items??[]).every(item=>{const old=(before.items??[]).find(i=>i._id===item._id);return old?mayEditCraftItem(old,item,false):!rawCraftProfile(item)&&!protectedCraftCreation(item);});
 }
 export function mayEditCraftItem(before,after,isGM){return isGM||['craftProfile','craftProfileSource','craftProfileHistory','craftDebits','craftProduct'].every(key=>same(before.flags?.[ns]?.[key],after.flags?.[ns]?.[key]));}
 export const protectedCraftCreation=data=>!!(data.flags?.[ns]?.craftDebits||data.flags?.[ns]?.craftProduct);

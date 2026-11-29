@@ -3,7 +3,8 @@ import { SKILLS } from "./rules.mjs";
 import { ITEM_PROFILES, ACTOR_PROFILES } from './sheet-profiles.mjs';
 import {migrateItemSystem} from './migrations.mjs';
 import {characteristicEffects,applyResourceMaximum,migrateSupportingChakra} from './characteristic-effects.mjs';
-const { SchemaField, NumberField, StringField, BooleanField, ArrayField, HTMLField } = foundry.data.fields;
+import {buildActorSynthetics} from './module/actor/synthetics.mjs';
+const { SchemaField, NumberField, StringField, BooleanField, ArrayField, HTMLField, ObjectField } = foundry.data.fields;
 const integer = (extra = {}) => new NumberField({ required: true, nullable: false, integer: true, initial: 0, ...extra });
 const text = () => new StringField({ required: true, blank: true, initial: "" });
 const modifier = () => new SchemaField({ value: integer(), origin: text() });
@@ -16,6 +17,7 @@ export class ShinobiData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       nc: integer({ initial: 4, min: 4, max: 20 }),
+      schemaVersion: integer({ initial: 4, min: 0 }),
       phase: new StringField({ initial: "creation", choices: ["creation", "evolution"], required: true }),
       traits: new ArrayField(text()),
       specialResources:specialResources(),damageState:damageState(),
@@ -45,6 +47,7 @@ export class ShinobiData extends foundry.abstract.TypeDataModel {
     };
   }
   prepareDerivedData() {
+    if (this.parent) this.parent.synthetics = buildActorSynthetics(this.parent);
     this.derived = calculate(this.toObject(),characteristicEffects(this.parent),this.parent?.items??[]);
     this.resources.vitality.max = this.derived.vitalityMax;
     this.resources.chakra.max = this.derived.chakraMax;
@@ -57,7 +60,8 @@ export class ReferenceItemData extends foundry.abstract.TypeDataModel {
       description: new HTMLField({initial:''}), personalNotes:text(), category: text(), ruleId:text(), contentId:text(),
       choice:new SchemaField({kind:text(),key:text()}),
       tags: new ArrayField(text()), level: integer({min:0}),
-      schemaVersion: integer({initial:2,min:0}),traits:new ArrayField(text()),
+      schemaVersion: integer({initial:4,min:0}),traits:new ArrayField(text()),
+      rules: new ArrayField(new ObjectField()),
       power:new SchemaField({definitionId:text(),choices:new ArrayField(new SchemaField({id:text(),slot:integer({min:1,initial:1}),effectId:text(),stage:integer({min:1,initial:1}),note:text()}))}),
       jutsu:new SchemaField({effectId:text(),grantSourceId:text(),selectionId:text(),usedLevel:integer({min:1,initial:1}),variant:text(),overrides:new ArrayField(new SchemaField({key:text(),value:text(),reason:text(),author:text()}))}),
       targetEffects:new ArrayField(new SchemaField({id:text(),conditionId:text(),trigger:text(),recipient:text(),degree:integer({initial:1,min:1,max:3}),scope:text(),resistance:text(),dcMode:text(),dc:integer({min:0}),duration:text(),durationRule:durationRule(),note:text(),source:text()})),
@@ -67,6 +71,9 @@ export class ReferenceItemData extends foundry.abstract.TypeDataModel {
       details: new SchemaField({accessRule:text(),...Object.fromEntries([...new Map(Object.values(ITEM_PROFILES).flatMap(p=>p.details).map(f=>[f.key,f])).values()].map(f=>[f.key,f.kind==='number'?integer({nullable:true,initial:null}):text()]))}),
       quantity: integer({ initial: 1, min: 0 }),
       compartments: integer({ nullable: true, initial: null, min: 0 }),
+      containerId: text(),
+      collapsed: new BooleanField({ initial: false }),
+      price: integer({ nullable: true, initial: null, min: 0 }),
       source: new SchemaField({ id: text(), edition: text(), pages: text() })
     };
   }
@@ -76,7 +83,7 @@ export class SupportingActorData extends foundry.abstract.TypeDataModel {
  static defineSchema(){
   const resource=(derived=false)=>new SchemaField({value:integer({nullable:true,initial:null}),max:integer({nullable:true,initial:null,min:0,persisted:!derived}),...(derived?{baseMax:integer({nullable:true,initial:null,min:0})}:{})});
   return {
-   contentId:text(),description:new HTMLField({initial:''}),tags:new ArrayField(text()),traits:new ArrayField(text()),nc:integer({nullable:true,initial:null,min:0}),
+   contentId:text(),schemaVersion:integer({initial:4,min:0}),description:new HTMLField({initial:''}),tags:new ArrayField(text()),traits:new ArrayField(text()),nc:integer({nullable:true,initial:null,min:0}),
    resources:new SchemaField({vitality:resource(),chakra:resource(true)}),
    specialResources:specialResources(),damageState:damageState(),
    activeAptitudes:activeAptitudes(),
@@ -87,8 +94,10 @@ export class SupportingActorData extends foundry.abstract.TypeDataModel {
    recordedSkills:new ArrayField(new SchemaField({key:new StringField({required:true,choices:SKILLS.map(s=>s.key)}),precision:integer({nullable:true,initial:null}),untrained:new BooleanField({initial:false})})),
    recordedSkillsConfigured:new BooleanField({initial:false}),
    details:new SchemaField(Object.fromEntries([...new Map(Object.values(ACTOR_PROFILES).flatMap(p=>p.sections.flatMap(s=>s[1])).map(f=>[f.key,f])).values()].map(f=>[f.key,f.kind==='number'?integer({nullable:true,initial:null}):text()]))),
+   lootSheetType: new StringField({ required: true, initial: 'loot', choices: ['loot', 'merchant'] }),
+   priceModifier: integer({ initial: 100, min: 0, max: 1000 }),
    members:new ArrayField(text()),activities:new ArrayField(new SchemaField({member:text(),name:text(),item:text()})),source:new SchemaField({id:text(),edition:text(),pages:text()})
   };
  }
- prepareDerivedData(){this.resources.chakra.max=applyResourceMaximum(this.resources.chakra.baseMax,characteristicEffects(this.parent));}
+ prepareDerivedData(){if(this.parent)this.parent.synthetics=buildActorSynthetics(this.parent);this.resources.chakra.max=applyResourceMaximum(this.resources.chakra.baseMax,characteristicEffects(this.parent));}
 }

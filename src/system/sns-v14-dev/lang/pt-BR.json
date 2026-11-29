@@ -41,6 +41,61 @@
   },
   "SNS": {
     "Sheet": "Ficha SNS",
-    "Content": "Conteúdo SNS"
+    "Content": "Conteúdo SNS",
+    "Actor": {
+      "Vitality": "Vitalidade",
+      "Chakra": "Chakra",
+      "Hardness": "Dureza",
+      "DodgeFixed": "Reação de esquiva",
+      "Initiative": "Iniciativa",
+      "ActiveStates": "Estados ativos",
+      "ResetMovement": "Restaurar deslocamento"
+    },
+    "Item": {
+      "RulesTab": "Regras",
+      "RulePresets": "Presets guiados de Rule Elements",
+      "ApplyPreset": "Aplicar preset",
+      "InlineExpand": "Expandir resumo"
+    },
+    "EffectsPanel": {
+      "Label": "Efeitos ativos no token",
+      "RightClickEnd": "Clique direito para encerrar"
+    },
+    "Compendium": {
+      "BrowserTitle": "Navegador SNS",
+      "ApplySelected": "Aplicar no token selecionado",
+      "ShareChat": "Enviar ao chat"
+    },
+    "Inventory": {
+      "Compartments": "Compartimentos",
+      "Overloaded": "Sobrecarga física (limite básico 3)",
+      "Containers": "Recipientes",
+      "EjectFromContainer": "Retirar do recipiente"
+    },
+    "Loot": {
+      "LootMode": "Tesouro / Depósito",
+      "MerchantMode": "Loja (Mercador)",
+      "Take": "Pegar",
+      "Buy": "Comprar",
+      "LootAll": "Pegar tudo",
+      "SplitRyo": "Dividir Ryo"
+    },
+    "Combat": {
+      "Healthy": "Saudável",
+      "Wounded": "Ferido",
+      "Critical": "Crítico",
+      "Down": "Caído",
+      "ReactionAvailable": "Reação",
+      "ReactionUsed": "Reação usada"
+    },
+    "Macros": {
+      "DefaultStrike": "Ataque SNS",
+      "DefaultJutsu": "Jutsu SNS",
+      "DefaultCheck": "Teste SNS"
+    },
+    "Migration": {
+      "Running": "Executando migração do mundo",
+      "ButtonLabel": "Executar migração do mundo"
+    }
   }
 }

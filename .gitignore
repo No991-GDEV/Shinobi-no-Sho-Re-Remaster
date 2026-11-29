@@ -1,6 +1,7 @@
 node_modules/
 build/
 dist/
+src/system/sns-v14-dev/packs/
 *.log
 .env
 .env.*

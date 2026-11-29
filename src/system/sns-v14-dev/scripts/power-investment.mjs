@@ -25,6 +25,7 @@
 
 const FLAGS_SCOPE = "sns-v14-dev";
 const MODES = new Set(["free", "paid", "granted", "manual"]);
+export const COSTABLE_FEATURE_TYPES = Object.freeze(new Set(["feature", "clan", "hijutsu", "background"]));
 const MAX_SPENT = Number.MAX_SAFE_INTEGER;
 
 // Custo/nível válido: number, inteiro SEGURO, >= 0. Sem coerção de string,
@@ -74,6 +75,7 @@ export function powerInvestment(items, options = {}) {
   const rows = [];
   let powerSpent = 0;
   let aptitudeSpent = 0;
+  let featureSpent = 0;
   let freeUsed = 0;
   let overflow = false;
 
@@ -146,9 +148,9 @@ export function powerInvestment(items, options = {}) {
     };
     const addNote = message => row.notes.push(message);
 
-    if (type !== "power" && type !== "aptitude") {
-      // Jutsus, efeitos, clãs/origens e equipamento não consomem PP por existirem.
-      // Técnicas concedidas já são excluídas pelo tipo; não contar de novo.
+    const isCostableFeature = COSTABLE_FEATURE_TYPES.has(type);
+    if (type !== "power" && type !== "aptitude" && !isCostableFeature) {
+      // Jutsus, efeitos e equipamentos não consomem PP por existirem.
       addNote("Não usa PP.");
       rows.push(row);
       continue;
@@ -167,6 +169,9 @@ export function powerInvestment(items, options = {}) {
 
     if (acquisition && mode === null) {
       addPending("modo de aquisição desconhecido: " + String(rawMode) + ".");
+    } else if (mode === "granted" && isCostableFeature && acquisition?.gmFree === true) {
+      row.cost = 0;
+      addNote("concedido gratuitamente pelo mestre.");
     } else if (mode === "granted") {
       const sourceId = String(acquisition.sourceId ?? "");
       row.grantedBy = sourceId || null;
@@ -190,7 +195,16 @@ export function powerInvestment(items, options = {}) {
       else if (!reason) addPending("informe o motivo do custo personalizado.");
       else {
         row.cost = cost; // custo manual declarado substitui o custo normal
-        addNote("custo manual " + cost + "PP; motivo: " + reason + ".");
+        addNote(cost === 0 ? "concedido gratuitamente (" + reason + ")." : "custo manual " + cost + "PP; motivo: " + reason + ".");
+      }
+    } else if (isCostableFeature) {
+      const featureCost = sys?.details?.powerCost;
+      if (isCostInteger(featureCost) && featureCost > 0) {
+        row.cost = featureCost;
+        addNote("custo configurado (" + featureCost + " PP).");
+      } else {
+        row.cost = 0;
+        addNote("Não usa PP.");
       }
     } else if (type === "power") {
       if (mode === "free") {
@@ -242,6 +256,7 @@ export function powerInvestment(items, options = {}) {
     if (!row.pending) {
       if (type === "power") powerSpent = safeAdd(powerSpent, row.cost);
       else if (type === "aptitude") aptitudeSpent = safeAdd(aptitudeSpent, row.cost);
+      else if (isCostableFeature) featureSpent = safeAdd(featureSpent, row.cost);
     }
     rows.push(row);
   }
@@ -249,7 +264,7 @@ export function powerInvestment(items, options = {}) {
   // Total final também protegido: nunca Infinity/NaN. Se houve overflow em
   // qualquer acumulador, o total é sinalizado como incompleto.
   let spent;
-  if (overflow || aptitudeSpent > MAX_SPENT - powerSpent) {
+  if (overflow || aptitudeSpent > MAX_SPENT - powerSpent || featureSpent > MAX_SPENT - (powerSpent + aptitudeSpent)) {
     overflow = true;
     spent = MAX_SPENT;
     issues.push(
@@ -258,8 +273,8 @@ export function powerInvestment(items, options = {}) {
     );
     pending.push("total de PP indisponível: a soma dos custos é excessiva.");
   } else {
-    spent = powerSpent + aptitudeSpent; // soma somente custos conhecidos
+    spent = powerSpent + aptitudeSpent + featureSpent; // soma somente custos conhecidos
   }
 
-  return { spent, powerSpent, aptitudeSpent, freeUsed, freeLimit, rows, pending, issues, legacySpent, overflow };
+  return { spent, powerSpent, aptitudeSpent, featureSpent, freeUsed, freeLimit, rows, pending, issues, legacySpent, overflow };
 }

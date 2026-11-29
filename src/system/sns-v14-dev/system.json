@@ -25,7 +25,9 @@
     "styles/supporting.css",
     "styles/refinements.css",
     "styles/advanced.css",
-    "styles/combat-ux.css"
+    "styles/combat-ux.css",
+    "styles/pf2e-sheet-polish.css",
+    "styles/pf2e-design-system.css"
   ],
   "languages": [
     {
@@ -38,8 +40,7 @@
     "Actor": {
       "shinobi": {
         "gmOnlyFields": [
-          "access",
-          "finances.ryo"
+          "access"
         ]
       },
       "npc": {
@@ -79,8 +80,7 @@
           "description"
         ],
         "gmOnlyFields": [
-          "details.reward",
-          "details.funds"
+          "details.reward"
         ]
       },
       "vehicle": {
@@ -266,5 +266,233 @@
   },
   "primaryTokenAttribute": "resources.vitality",
   "secondaryTokenAttribute": "resources.chakra",
-  "packs": []
+  "initiative": "1d8",
+  "packs": [
+    {
+      "name": "ryori",
+      "label": "SNS · Ryōri no Sho · Homebrew",
+      "path": "packs/ryori",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OBSERVER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "venenos-basico-historico",
+      "label": "SNS · Venenos do Básico · Histórico",
+      "path": "packs/venenos-basico-historico",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "NONE",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "parceiros",
+      "label": "SNS · Parceiros e invocações",
+      "path": "packs/parceiros",
+      "type": "Actor",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "NONE",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "parceiros-homebrew",
+      "label": "SNS · Parceiros · Homebrew",
+      "path": "packs/parceiros-homebrew",
+      "type": "Actor",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "NONE",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "bestiario-homebrew",
+      "label": "SNS · Bestiário · Homebrew",
+      "path": "packs/bestiario-homebrew",
+      "type": "Actor",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "NONE",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "marionetes",
+      "label": "SNS · Marionetes",
+      "path": "packs/marionetes",
+      "type": "Actor",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "NONE",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "hijutsus-1",
+      "label": "SNS · Livro de Hijutsus",
+      "path": "packs/hijutsus-1",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OBSERVER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "hijutsus-2",
+      "label": "SNS · Livro de Hijutsus · Volume 2",
+      "path": "packs/hijutsus-2",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OBSERVER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "guia-avancado",
+      "label": "SNS · Guia Avançado do Shinobi",
+      "path": "packs/guia-avancado",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OBSERVER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "enciclopedia",
+      "label": "SNS · Enciclopédia · Homebrew",
+      "path": "packs/enciclopedia",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OBSERVER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "manual",
+      "label": "SNS · Manual de Técnicas · Homebrew",
+      "path": "packs/manual",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OBSERVER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "basico",
+      "label": "SNS · Livro Básico",
+      "path": "packs/basico",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "TRUSTED": "OBSERVER",
+        "ASSISTANT": "OBSERVER",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "legado-do-odio",
+      "label": "SNS · Legado do Ódio · Opcional",
+      "path": "packs/legado-do-odio",
+      "type": "Item",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "NONE",
+        "GAMEMASTER": "OWNER"
+      }
+    },
+    {
+      "name": "bestiario-anime",
+      "label": "SNS · Bestiário · Personagens do anime",
+      "path": "packs/bestiario-anime",
+      "type": "Actor",
+      "system": "sns-v14-dev",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "NONE",
+        "GAMEMASTER": "OWNER"
+      }
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "SNS · Livro Básico",
+      "sorting": "m",
+      "color": "#8f2117",
+      "packs": [
+        "basico"
+      ]
+    },
+    {
+      "name": "SNS · Expansões Oficiais",
+      "sorting": "m",
+      "color": "#2d5986",
+      "packs": [
+        "hijutsus-1",
+        "hijutsus-2",
+        "guia-avancado"
+      ]
+    },
+    {
+      "name": "SNS · Bestiário e Parceiros",
+      "sorting": "m",
+      "color": "#4b6b2f",
+      "packs": [
+        "parceiros",
+        "parceiros-homebrew",
+        "marionetes",
+        "bestiario-homebrew",
+        "bestiario-anime"
+      ]
+    },
+    {
+      "name": "SNS · Homebrews e Opcionais",
+      "sorting": "m",
+      "color": "#7a5425",
+      "packs": [
+        "enciclopedia",
+        "manual",
+        "ryori",
+        "legado-do-odio",
+        "venenos-basico-historico"
+      ]
+    }
+  ]
 }

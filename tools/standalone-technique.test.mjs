@@ -72,6 +72,5 @@ test('sheet templates expose the PF2e-style chat share icon alongside useJutsu',
  const actions=fs.readFileSync(new URL('../src/system/sns-v14-dev/templates/tabs/actions.hbs',import.meta.url),'utf8');
  assert(jutsus.includes('data-action="shareJutsu"'));
  assert(jutsus.includes('data-action="useJutsu"'));
- assert(actions.includes('data-action="shareJutsu"'));
- assert(actions.includes('data-action="useJutsu"'));
+ assert(!actions.includes('techniqueEntries'));
 });

@@ -20,6 +20,7 @@ export async function appendResistanceButtons(request,actor,container){
  container.append(controls);if(!mine)container.append(node('small','Aguardando '+(controller?.name??'o dono do alvo'),'sns-save-state'));
 }
 export async function decorateJutsuTargets(message,element){
+ if(message.isContentVisible===false)return;
  const use=message.getFlag(ns,'jutsuUse');if(!use||use.version!==2||element.querySelector('[data-sns-jutsu-resolution]'))return;
  try{validateTargetEffects(use.bindings);if(!Array.isArray(use.targets)||!use.results||!use.caster?.uuid)return;}catch{return;}
  const box=node('section','','sns-target-resolution');box.dataset.snsJutsuResolution='';(element.querySelector('.message-content')??element).append(box);
@@ -43,12 +44,14 @@ export async function decorateJutsuTargets(message,element){
  if(activeGM()&&!effectRows(use).every(r=>use.results[r.key])){const details=node('details','','sns-resolution-adjust'),open=button('Ajustar resolução',async()=>{const {SnsJutsuResolution}=await import('./jutsu-resolution.mjs');await new SnsJutsuResolution(message).render({force:true});});details.append(node('summary','Opções do mestre'),open);box.append(details);}
 }
 export function decorateCombatInternals(message,element){
- const packet=message.getFlag(ns,'damageUse');if(packet?.defenseRequestUuid&&!element.querySelector('.sns-attack-defense')){const rows=attackDefenseRows(packet,message.getFlag(ns,'defenseResults')),box=node('section','','sns-attack-defense');for(const r of rows){const line=node('div','','sns-defense-line');line.append(node('strong',r.name),node('span',r.choice),node('small',r.test),node('b',r.verdict,r.pending?'pending':r.hit?'hit':'miss'));box.append(line);}const roll=element.querySelector('.dice-roll');if(roll)roll.insertAdjacentElement('afterend',box);else (element.querySelector('.message-content')??element).append(box);}
+ const visible=message.isContentVisible!==false;
+ const packet=message.getFlag(ns,'damageUse');if(visible&&packet?.defenseRequestUuid&&!element.querySelector('.sns-attack-defense')){const rows=attackDefenseRows(packet,message.getFlag(ns,'defenseResults')),box=node('section','','sns-attack-defense');for(const r of rows){const line=node('div','','sns-defense-line');line.append(node('strong',r.name),node('span',r.choice),node('small',r.test),node('b',r.verdict,r.pending?'pending':r.hit?'hit':'miss'));box.append(line);}const roll=element.querySelector('.dice-roll');if(roll)roll.insertAdjacentElement('afterend',box);else (element.querySelector('.message-content')??element).append(box);}
  element.querySelectorAll('.sns-jutsu-use').forEach(e=>e.remove());
  const r=message.getFlag(ns,'defenseRequest'),reply=message.getFlag(ns,'defenseReply'),result=message.getFlag(ns,'defenseResult');
  const resultParent=result&&game.messages.get(result.attackUuid?.split('.').at(-1)),ordinaryDefense=resultParent?.getFlag(ns,'damageUse')&&!resultParent.getFlag(ns,'damageUse').profile?.resistance;
  const technical=message.getFlag(ns,'defenseCancel')||message.getFlag(ns,'preDefenseBatch')||reply||message.getFlag(ns,'jutsuSecondary')||message.getFlag(ns,'illusionReply')||message.getFlag(ns,'damageUse')?.profile?.resistance&&!message.getFlag(ns,'jutsuUse')&&!message.getFlag(ns,'environmentPulse')||result&&(!message.rolls.length||ordinaryDefense)||r&&(r.profile?.environmentPulse||message.getFlag(ns,'jutsuResistanceRequest')||r.status==='pending'&&Array.isArray(r.targets)&&r.targets.every(t=>r.responses?.[t.uuid.replaceAll('.','~')]));
  if(technical){element.classList.add('sns-internal-message');return;}
+ if(!visible)return;
  const outcome=message.getFlag(ns,'defenseOutcome');if(outcome?.resistance&&!element.querySelector('.sns-save-verdict')){const verdict=node('p',outcome.hit==='miss'?'Sucesso · resistiu':outcome.hit==='hit'?'Falha na resistência':'Resultado pendente','sns-save-verdict '+(outcome.hit==='miss'?'is-resisted':'is-affected'));(element.querySelector('.message-content')??element).append(verdict);}
 }
 export function refreshEffectMessages(item){const key=item.system?.appliedCondition?.applicationKey,uuid=key?.startsWith('ChatMessage.')?key.split('#')[0]:null,message=uuid&&game.messages.find(m=>m.uuid===uuid);if(message)ui.chat?.updateMessage(message);}

@@ -34,9 +34,18 @@ export function catalogTraitOptions(tab,query='',selected=[]){
  const types=CATALOG_TABS.find(t=>t.id===tab)?.types??[],families=new Set(types.flatMap(type=>TRAIT_FAMILIES[type]??[])),q=fold(query);
  return TRAITS.filter(t=>families.has(t.family)&&!selected.includes(t.id)&&(!q||fold(t.label+' '+t.family+' '+t.id).includes(q))).map(t=>({...t,label:catalogTraitLabel(t)})).sort((a,b)=>a.label.localeCompare(b.label,'pt-BR')||a.family.localeCompare(b.family,'pt-BR'));
 }
-export function filterCatalog(rows,{query='',type='',category='',source='',sources=[],min='',max='',traits=[],excludedTraits=[],sizes=[],ranks=[],match='all',tab='',isGM=false,includeWorld=true,sort='name',direction='asc'}={}){
- const q=fold(query),book=fold(source);
- const result=rows.filter(r=>mayBrowseCatalogRow(r,isGM)&&(!tab||catalogTabFor(r)===tab)&&(includeWorld||r.origin!=='Mundo')&&(!q||searchIndex(r).text.includes(q))&&(!type||r.type===type)&&(!category||r.category===category)&&(!book||searchIndex(r).source.includes(book))&&(!sources.length||sources.includes(r.sourceId))&&(tab!=='jutsus'||!ranks.length||r.type==='jutsu'&&ranks.includes(catalogRank(r)??'unknown'))&&(min===''||Number.isFinite(r.level)&&r.level>=Number(min))&&(max===''||Number.isFinite(r.level)&&r.level<=Number(max))&&(!sizes.length||sizes.some(t=>(r.traits??[]).includes(t)))&&!excludedTraits.some(t=>(r.traits??[]).includes(t))&&(!traits.length||(match==='any'?traits.some(t=>(r.traits??[]).includes(t)):traits.every(t=>(r.traits??[]).includes(t)))));
+export function filterCatalog(rows,{query='',type='',category='',source='',sources=[],min='',max='',traits=[],excludedTraits=[],sizes=[],ranks=[],actionType='',chakraMax='',priceMax='',element='',match='all',tab='',isGM=false,includeWorld=true,sort='name',direction='asc'}={}){
+ const q=fold(query),book=fold(source),act=fold(actionType),elem=fold(element);
+ const maxChakra=chakraMax===''||chakraMax===null?null:Number(chakraMax);
+ const maxPrice=priceMax===''||priceMax===null?null:Number(priceMax);
+ const result=rows.filter(r=>{
+  if(!(mayBrowseCatalogRow(r,isGM)&&(!tab||catalogTabFor(r)===tab)&&(includeWorld||r.origin!=='Mundo')&&(!q||searchIndex(r).text.includes(q))&&(!type||r.type===type)&&(!category||r.category===category)&&(!book||searchIndex(r).source.includes(book))&&(!sources.length||sources.includes(r.sourceId))&&(tab!=='jutsus'||!ranks.length||r.type==='jutsu'&&ranks.includes(catalogRank(r)??'unknown'))&&(min===''||Number.isFinite(r.level)&&r.level>=Number(min))&&(max===''||Number.isFinite(r.level)&&r.level<=Number(max))&&(!sizes.length||sizes.some(t=>(r.traits??[]).includes(t)))&&!excludedTraits.some(t=>(r.traits??[]).includes(t))&&(!traits.length||(match==='any'?traits.some(t=>(r.traits??[]).includes(t)):traits.every(t=>(r.traits??[]).includes(t))))))return false;
+  if(act){const rowAct=fold(r.ruleSystem?.details?.action??'');if(!rowAct.includes(act))return false;}
+  if(elem){const elHay=fold([r.contentId,r.ruleSystem?.details?.nature,r.ruleSystem?.details?.powerId,...(r.traits??[]),...(r.tags??[])].join(' '));if(!elHay.includes(elem))return false;}
+  if(Number.isFinite(maxChakra)){const c=Number(String(r.ruleSystem?.details?.chakraCost??'').replace(/[^\d.-]/g,''));if(Number.isFinite(c)&&c>maxChakra)return false;}
+  if(Number.isFinite(maxPrice)){const p=Number(String(r.ruleSystem?.details?.price??r.price?.value??'').replace(/[^\d.-]/g,''));if(!Number.isFinite(p)||p>maxPrice)return false;}
+  return true;
+ });
  const sign=direction==='desc'?-1:1;
  return result.sort((a,b)=>{
   if(sort==='level'){

@@ -12,15 +12,16 @@ import {encounterAdvice,encounterTable} from './npc-encounter.mjs';
 import {captureGeneratorView,restoreGeneratorView,revealGeneratorSection} from './npc-generator-view-state.mjs';
 const choose=(rows,current)=>rows.map(r=>({...r,value:r.id,selected:current===r.id}));
 export class SnsNpcGenerator extends SnsHandlebarsApplicationMixin(foundry.applications.api.ApplicationV2){
- static DEFAULT_OPTIONS={tag:'form',classes:['sns-editor-dialog','sns-npc-generator'],position:{width:900,height:850},window:{title:'Gerador de NPCs e capangas',resizable:true},form:{closeOnSubmit:false,handler:()=>{}},actions:{retry:SnsNpcGenerator.retry,create:SnsNpcGenerator.create,reset:SnsNpcGenerator.reset,shuffle:SnsNpcGenerator.shuffle,cancel:SnsNpcGenerator.cancel}};
- static PARTS={body:{template:'systems/sns-v14-dev/templates/npc-generator.hbs',scrollable:['','.npc-generator-preview']}};
+ static DEFAULT_OPTIONS={tag:'form',classes:['sns-editor-dialog','sns-npc-generator'],position:{width:1080,height:780},window:{title:'Gerador de NPCs e capangas',resizable:true},form:{closeOnSubmit:false,handler:()=>{}},actions:{retry:SnsNpcGenerator.retry,create:SnsNpcGenerator.create,reset:SnsNpcGenerator.reset,shuffle:SnsNpcGenerator.shuffle,cancel:SnsNpcGenerator.cancel}};
+ static PARTS={body:{template:'systems/sns-v14-dev/templates/npc-generator.hbs',scrollable:['','.npc-gen-config','.npc-generator-preview']}};
  constructor(options={}){super();this.draft={...newNpcBuildDraft(),...options};this.library=null;this.pending=false;this.requestId=crypto.randomUUID();this.search='';}
  async _replaceHTML(result,content,options){const state=captureGeneratorView(content);await super._replaceHTML(result,content,options);restoreGeneratorView(content,state);}
  async _prepareContext(){
   if(!this.library)this.library=await loadCanonicalLibrary();let preview=null,error='',fallback=null;
   try{preview=buildNpcPreview(this.draft,this.library);if(preview.problems.length)error=preview.problems.join(' ');}catch(e){error=e.message;try{fallback=buildNpcPreview({...this.draft,pins:{}},this.library);}catch{}}
   const p=preview??fallback,catalog=this.library?npcBuildCatalog(this.library):new Map(),rows=p?.abilityRows??[],originIds=new Set(rows.map(r=>r.id)),actual=new Map(p?.plan.items.map(i=>[i.system.ruleId||i.system.contentId,i])??[]);
-  const buys=(this.additionalOpen?[...catalog.values()]:[]).filter(r=>!originIds.has(r.id)).map(r=>{const item=actual.get(r.id),pin=this.draft.pins[r.id],doc=canonicalCopy(r.entry,r.variant);return {id:r.id,name:r.name,isPower:r.type==='power',level:pin?.level??item?.system.level??1,maxLevel:Math.floor(this.draft.nc/2),selected:pin?.selected??!!item,description:r.entry.document.system.description,options:aptitudeChoiceOptions(doc).map(o=>({...o,selected:o.id===(pin?.choiceKey??item?.system.choice?.key)}))};});
+  const maxPowerLevel=Math.max(1,Math.floor(this.draft.nc/2));
+  const buys=(this.additionalOpen?[...catalog.values()]:[]).filter(r=>!originIds.has(r.id)).map(r=>{const item=actual.get(r.id),pin=this.draft.pins[r.id],doc=canonicalCopy(r.entry,r.variant);return {id:r.id,name:r.name,isPower:r.type==='power',level:pin?.level??item?.system.level??1,maxLevel:maxPowerLevel,selected:pin?.selected??!!item,description:r.entry.document.system.description,options:aptitudeChoiceOptions(doc).map(o=>({...o,selected:o.id===(pin?.choiceKey??item?.system.choice?.key)}))};});
   for(const r of rows){const pin=this.draft.pins[r.id];if(pin){r.selected=pin.selected;r.level=pin.level??r.level;for(const o of r.options)o.selected=o.id===(pin.choiceKey??r.choiceKey);}}
   const origins=(this.library?npcOriginOptions(this.library,this.draft.village,this.draft.foreignOrigin):[]).filter(o=>o.compatible),species=Object.values(PACKAGE_ORIGINS).filter(p=>p.species).map(p=>({id:p.species,name:p.name.replace('Kuchiyose: ','')}));
   const totals=p?.attributes?Object.entries(p.attributes).map(([key,value])=>({label:key.toUpperCase(),value})):[];
@@ -44,7 +45,7 @@ export class SnsNpcGenerator extends SnsHandlebarsApplicationMixin(foundry.appli
   await super._onRender(context,options);
   for(const e of this.element.querySelectorAll('[data-field],[data-trauma],[data-technique],[data-effect],[data-purchase-check],[data-purchase-level],[data-purchase-choice],[data-heart],[data-device-check],[data-device-slot]'))e.addEventListener('change',async()=>{
    this.capture();
-   if(e.dataset.field==='nc')for(const pin of Object.values(this.draft.pins))if(pin.level)pin.level=Math.min(pin.level,Math.floor(this.draft.nc/2));
+   if(e.dataset.field==='nc')for(const pin of Object.values(this.draft.pins))if(pin.level)pin.level=Math.max(1,Math.min(pin.level,Math.max(1,Math.floor(this.draft.nc/2))));
    if(e.dataset.field==='village'||e.dataset.field==='foreignOrigin')if(this.draft.origin&&!npcOriginOptions(this.library,this.draft.village,this.draft.foreignOrigin).some(o=>o.id===this.draft.origin&&o.compatible)){this.draft.origin='';this.draft.pins={};this.draft.effects={};}
    if(e.dataset.field==='origin'){this.draft.pins={};this.draft.effects={};this.draft.excludedTechniques=[];}
    if(e.dataset.field==='focus'&&this.draft.focus==='puppet'&&!this.draft.origin)this.draft.origin='kugutsu';

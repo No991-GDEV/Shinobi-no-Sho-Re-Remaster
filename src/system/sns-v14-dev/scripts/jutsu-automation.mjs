@@ -4,6 +4,7 @@ import {readJutsuUse,resolveJutsuEffects,isResolver} from './jutsu-application.m
 import {effectPending,jutsuDamageStates} from './jutsu-damage-trigger.mjs';
 import {effectRows,needsHit,needsResistance} from './jutsu-outcomes.mjs';
 import {beginDefenseDeclaration} from './defense-workflow.mjs';
+import {createChatCard,inheritMessageMode} from './message-mode.mjs';
 import {escapeHtml as esc} from './kernel.mjs';
 const ns='sns-v14-dev',working=new Set(),again=new Set();
 export function automaticEffectDecisions(use,defenses,damages={}){
@@ -69,7 +70,7 @@ async function resolveAutomatic(message){
   const request=declaration.getFlag(ns,'defenseRequest');
   if(!declaration.author?.isGM||request.actorUuid!==actor.uuid||request.itemUuid!==item.uuid||JSON.stringify(request.profile)!==JSON.stringify(profile)||request.status==='cancelled')continue;
   if(!request.targets.every(t=>request.responses[t.uuid.replaceAll('.','~')]))continue;
-  const child=await foundry.documents.ChatMessage.create({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:'<strong>Resistência · '+esc(use.name)+'</strong><p>'+esc(group.target.name)+' · Dif '+group.dc+'</p>',flags:{[ns]:{jutsuSecondary:{parentUuid:message.uuid,groupId:group.id},damageUse:{version:1,actorUuid:actor.uuid,itemUuid:item.uuid,name:source.name,profile,targets:request.targets,attack:null,defenseRequestUuid:declaration.uuid}}}});
+  const child=await createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:'<strong>Resistência · '+esc(use.name)+'</strong><p>'+esc(group.target.name)+' · Dif '+group.dc+'</p>',flags:{[ns]:{jutsuSecondary:{parentUuid:message.uuid,groupId:group.id},damageUse:{version:1,actorUuid:actor.uuid,itemUuid:item.uuid,name:source.name,profile,targets:request.targets,attack:null,defenseRequestUuid:declaration.uuid}}}},{messageMode:inheritMessageMode(message)});
   await message.update({['flags.'+ns+'.effectResistances.'+group.id]:{requestUuid:declaration.uuid,messageUuid:child.uuid}});
  }
 }

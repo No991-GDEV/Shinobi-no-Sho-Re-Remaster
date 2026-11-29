@@ -108,6 +108,7 @@ export async function undoCast(message){
 }
 export async function decorateCastUndo(message,element){
  if(get(message,'castJournal')||get(message,'jutsuPaymentRequest')){element.classList.add('sns-cast-internal');return;}
+ if(message.isContentVisible===false)return;
  const root=messageCastRoot(message),meta=get(root,'castUndo');if(!meta)return;
  if(['undoing','undone'].includes(meta.status)){element.classList.add('sns-cast-undone');if(!element.querySelector('.sns-cast-undone-label')){const p=document.createElement('p');p.className='sns-cast-undone-label';p.textContent=meta.status==='undone'?'Uso desfeito':'Reversão em andamento';(element.querySelector('.message-content')??element).prepend(p);}}
  if(root!==message||!game.user.isGM||element.querySelector('[data-cast-undo]')||meta.status==='undone')return;
@@ -116,8 +117,22 @@ export async function decorateCastUndo(message,element){
 export function mayWriteCastPresentation(message,expanded,userId){
  if(['undoing','undone'].includes(get(messageCastRoot(message),'castUndo')?.status))return false;
  if(mayWriteDamagePresentation(message,expanded,userId))return true;
+ const allowedTop=Object.keys(expanded).every(k=>['flags','_id'].includes(k))&&Object.keys(expanded.flags??{}).every(k=>k===ns);
+ if((expanded._id!==undefined&&expanded._id!==message.id)||message.author?.id!==userId||!allowedTop)return false;
+ const nsKeys=Object.keys(expanded.flags?.[ns]??{});
+ if(nsKeys.length===1&&nsKeys[0]==='jutsuCard'){
+  const card=get(message,'jutsuCard'),update=expanded.flags?.[ns]?.jutsuCard;
+  if(!card||!update||typeof update!=='object')return false;
+  const uKeys=Object.keys(update);
+  if(card.status==='ready'&&uKeys.every(k=>k==='targets')&&Array.isArray(update.targets))return true;
+  if(card.status==='ready'&&uKeys.every(k=>['status','attackUuid','targets'].includes(k))&&update.status==='attacked'){
+   const child=game.messages.get(update.attackUuid?.split('.').at(-1)),packet=get(child,'damageUse');
+   return !!child&&child.author?.id===userId&&get(child,'castRootUuid')===message.uuid&&(!packet||packet.actorUuid===card.actorUuid&&packet.itemUuid===card.itemUuid&&stateText(packet.targets)===stateText(update.targets));
+  }
+  return false;
+ }
  const cast=get(message,'npcJutsuCast'),update=expanded.flags?.[ns]?.npcJutsuCast;
- if(!cast||cast.status!=='paid'||message.author?.id!==userId||expanded._id!==undefined&&expanded._id!==message.id||Object.keys(expanded).some(k=>!['flags','_id'].includes(k))||Object.keys(expanded.flags??{}).some(k=>k!==ns)||Object.keys(expanded.flags?.[ns]??{}).some(k=>k!=='npcJutsuCast')||!update||Object.keys(update).some(k=>!['status','attackUuid','targets'].includes(k))||update.status!=='attacked')return false;
+ if(!cast||cast.status!=='paid'||nsKeys.some(k=>k!=='npcJutsuCast')||!update||Object.keys(update).some(k=>!['status','attackUuid','targets'].includes(k))||update.status!=='attacked')return false;
  const child=game.messages.get(update.attackUuid?.split('.').at(-1)),packet=get(child,'damageUse');
  return !!child&&child.author?.id===userId&&get(child,'npcCastParent')===message.uuid&&packet?.actorUuid===cast.actorUuid&&packet?.itemUuid===cast.itemUuid&&stateText(packet.targets)===stateText(update.targets);
 }

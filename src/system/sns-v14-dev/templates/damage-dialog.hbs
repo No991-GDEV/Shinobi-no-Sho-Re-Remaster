@@ -1,14 +1,91 @@
-<section class="sns-damage-content"><h2>{{name}}</h2>{{#if attack}}<p>Resultado do ataque: {{attack}}</p>{{/if}}
-<p>Ordem do dano: dureza → grau e dano fixo → armadura → Vitalidade temporária → Vitalidade.</p>
-{{#each rows}}<fieldset><legend>{{name}}</legend>
-{{#if packet}}<label>Acerto<select name="{{key}}_hit">{{#each hitChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><div class="form-group"><select name="{{key}}_defense" aria-label="Defesa de {{name}}"><option value="fixed">Esquiva fixa</option><option value="lm">Antecipar (LM)</option><option value="cc">Bloqueio (se permitido)</option></select><button type="button" data-action="defend" data-index="{{index}}">Resolver defesa</button></div>{{/if}}
-<div class="form-group"><label>Dano base<input type="number" min="0" step="1" name="{{key}}_base" value="{{draft.base}}"></label><label>Grau<select name="{{key}}_grade">{{#each grades}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label><label>Dano fixo<input type="number" min="0" step="1" name="{{key}}_fixed" value="{{draft.fixed}}"></label></div>
-<div class="form-group"><label>Natureza<select name="{{key}}_nature">{{#each natures}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label>Ignorar dureza<input type="number" min="0" step="1" name="{{key}}_ignoreHardness" value="{{draft.ignoreHardness}}"></label></div>
-<label>Origem / motivo de ajustes<input name="{{key}}_note" value="{{draft.note}}" placeholder="Técnica, exceção ou conversão de natureza"></label>
-<p>Dureza corporal: {{hardness}} · {{hardnessSource}}</p><p>{{armor.name}}{{#if armor.id}} · absorção {{armor.value}} / {{armor.max}}{{/if}} <button type="button" data-action="protection" data-index="{{index}}">Proteções</button></p>
-{{#if error}}<p class="validation-notes">{{error}}</p>{{else}}<p><strong>Após reduções: {{calculation.effectiveBase}} × {{calculation.grade}} + fixo {{calculation.effectiveFixed}} = {{calculation.total}}</strong></p><p>Absorvido: {{resources.absorbed}} · Temporário: −{{resources.temporaryLost}} · Vitalidade: {{resources.before.vitality}} → {{resources.after.vitality}}</p>{{#if resources.unappliedOverkill}}<small>O primeiro golpe a partir de Vitalidade positiva termina em zero, conforme o Básico p.259.</small>{{/if}}{{/if}}
-{{#if bleeding}}<p>Crítico letal: Sangrando {{bleeding}}. Aplique o dano periódico conforme a condição.</p>{{/if}}
-<div class="form-group"><button type="button" data-action="preview">Recalcular prévia</button><button type="button" data-action="apply" data-index="{{index}}" {{#unless canApply}}disabled{{/unless}}>{{#if applied}}Dano já aplicado{{else}}Aplicar dano{{/if}}</button></div>
-{{#if applied}}<p>Dano aplicado. Desfaça antes de alterar os valores.</p>{{/if}}{{#if history}}<details open><summary>Histórico de dano</summary>{{#each history}}<article class="sns-damage-record"><p><strong>{{source}}</strong> · {{natureLabel}} · {{calculation.total}} de dano · {{resources.before.vitality}} → {{resources.after.vitality}}{{#if undone}} · Desfeito{{/if}}</p>{{#if undoBlocked}}<small>Não é possível desfazer: a Vitalidade ou a absorção mudou.</small>{{/if}}{{#if canUndo}}<button type="button" data-action="undo" data-id="{{id}}" data-index="{{../index}}">Desfazer esta aplicação</button>{{/if}}</article>{{/each}}</details>{{/if}}
-</fieldset>{{/each}}
-<small>Dano letal e não letal são separados por golpe. Em dano misto, o mestre resolve cura e morte. Converter a natureza pode exigir −3 na precisão.</small></section>
+<section class="sns-damage-content">
+  <header class="sns-damage-dialog-header">
+    <div>
+      <h2>{{name}}</h2>
+      <p class="sns-damage-order">Ordem: dureza → grau e dano fixo → armadura → Vitalidade temporária → Vitalidade.</p>
+    </div>
+    {{#if attack}}<span class="sns-damage-attack-pill"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Ataque: {{attack}}</span>{{/if}}
+  </header>
+  {{#each rows}}
+  <fieldset class="sns-damage-target-card {{#if applied}}is-applied{{/if}}">
+    <legend>
+      <span>{{name}}</span>
+      {{#if applied}}<span class="sns-damage-status is-applied">Aplicado</span>{{else}}{{#if canApply}}<span class="sns-damage-status is-ready">Pronto</span>{{else}}<span class="sns-damage-status is-pending">Pendente</span>{{/if}}{{/if}}
+    </legend>
+    {{#if packet}}
+    <div class="sns-damage-defense-bar">
+      <label class="sns-damage-hit-field">Acerto
+        <select name="{{key}}_hit">{{#each hitChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      <div class="form-group sns-damage-defense-controls">
+        <select name="{{key}}_defense" aria-label="Defesa de {{name}}">
+          <option value="fixed">Esquiva fixa</option>
+          <option value="lm">Antecipar (LM)</option>
+          <option value="cc">Bloqueio (se permitido)</option>
+        </select>
+        <button type="button" data-action="defend" data-index="{{index}}"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Resolver defesa</button>
+      </div>
+    </div>
+    {{/if}}
+    <div class="form-group sns-damage-inputs-grid">
+      <label>Dano base<input type="number" min="0" step="1" name="{{key}}_base" value="{{draft.base}}"></label>
+      <label>Grau<select name="{{key}}_grade">{{#each grades}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label>
+      <label>Dano fixo<input type="number" min="0" step="1" name="{{key}}_fixed" value="{{draft.fixed}}"></label>
+    </div>
+    <div class="form-group sns-damage-inputs-grid is-two">
+      <label>Natureza<select name="{{key}}_nature">{{#each natures}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+      <label>Ignorar dureza<input type="number" min="0" step="1" name="{{key}}_ignoreHardness" value="{{draft.ignoreHardness}}"></label>
+    </div>
+    <label class="sns-damage-note-field">Origem / motivo de ajustes<input name="{{key}}_note" value="{{draft.note}}" placeholder="Técnica, exceção ou conversão de natureza"></label>
+    <div class="sns-damage-protection-strip">
+      <span><strong>Dureza corporal:</strong> {{hardness}}{{#if hardnessSource}} · {{hardnessSource}}{{/if}}</span>
+      <span><strong>{{armor.name}}</strong>{{#if armor.id}} · absorção {{armor.value}} / {{armor.max}}{{/if}}</span>
+      <button type="button" data-action="protection" data-index="{{index}}"><i class="fa-solid fa-vest" aria-hidden="true"></i> Proteções</button>
+    </div>
+    {{#if error}}
+      <p class="validation-notes">{{error}}</p>
+    {{else}}
+      <div class="sns-damage-breakdown">
+        <div class="sns-damage-steps">
+          <div class="sns-damage-step">
+            <small>Após reduções</small>
+            <strong>{{calculation.effectiveBase}} × {{calculation.grade}} + fixo {{calculation.effectiveFixed}} = {{calculation.total}}</strong>
+          </div>
+          <div class="sns-damage-step">
+            <small>Camadas de mitigação</small>
+            <span>Absorvido: <b>{{resources.absorbed}}</b> · Temporário: <b>−{{resources.temporaryLost}}</b></span>
+          </div>
+        </div>
+        <div class="sns-vitality-delta">
+          <span class="sns-vitality-label"><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i> Vitalidade</span>
+          <div class="sns-vitality-values">
+            <span class="sns-vitality-before">{{resources.before.vitality}}</span>
+            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            <span class="sns-vitality-after">{{resources.after.vitality}}</span>
+          </div>
+        </div>
+        {{#if resources.unappliedOverkill}}<small class="sns-damage-rule-note">O primeiro golpe a partir de Vitalidade positiva termina em zero, conforme o Básico p.259.</small>{{/if}}
+      </div>
+    {{/if}}
+    {{#if bleeding}}<p class="sns-damage-bleeding"><i class="fa-solid fa-droplet" aria-hidden="true"></i> Crítico letal: Sangrando {{bleeding}}. Aplique o dano periódico conforme a condição.</p>{{/if}}
+    <div class="form-group sns-damage-cta-row">
+      <button type="button" class="sns-damage-preview-btn" data-action="preview"><i class="fa-solid fa-calculator" aria-hidden="true"></i> Recalcular prévia</button>
+      <button type="button" class="sns-damage-apply-btn" data-action="apply" data-index="{{index}}" {{#unless canApply}}disabled{{/unless}}>{{#if applied}}Dano já aplicado{{else}}Aplicar dano{{/if}}</button>
+    </div>
+    {{#if applied}}<p class="sns-damage-applied-hint">Dano aplicado. Desfaça antes de alterar os valores.</p>{{/if}}
+    {{#if history}}
+    <details class="sns-damage-history" open>
+      <summary>Histórico de dano</summary>
+      {{#each history}}
+      <article class="sns-damage-record">
+        <p><strong>{{source}}</strong> · {{natureLabel}} · {{calculation.total}} de dano · {{resources.before.vitality}} → {{resources.after.vitality}}{{#if undone}} · Desfeito{{/if}}</p>
+        {{#if undoBlocked}}<small>Não é possível desfazer: a Vitalidade ou a absorção mudou.</small>{{/if}}
+        {{#if canUndo}}<button type="button" data-action="undo" data-id="{{id}}" data-index="{{../index}}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Desfazer esta aplicação</button>{{/if}}
+      </article>
+      {{/each}}
+    </details>
+    {{/if}}
+  </fieldset>
+  {{/each}}
+  <small class="sns-damage-footnote">Dano letal e não letal são separados por golpe. Em dano misto, o mestre resolve cura e morte. Converter a natureza pode exigir −3 na precisão.</small>
+</section>

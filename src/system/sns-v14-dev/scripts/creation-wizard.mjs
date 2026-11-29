@@ -55,7 +55,7 @@ export class SnsCreationWizard extends SnsHandlebarsApplicationMixin(Application
   static DEFAULT_OPTIONS = {
     tag: "form",
     classes: ["sns-editor-dialog", "sns-creation-wizard"],
-    position: { width: 760, height: 650 },
+    position: { width: 860, height: 690 },
     window: { title: "Criar personagem", resizable: true },
     actions: {
       chooseStep: SnsCreationWizard.chooseStep,
@@ -144,8 +144,16 @@ export class SnsCreationWizard extends SnsHandlebarsApplicationMixin(Application
           s.name.toLowerCase().includes(query) || String(s.key ?? "").toLowerCase().includes(query));
     }
     const basicTechniques = state.stepId === "jutsus" ? basicTechniquesForWizard(this.actor, await loadCanonicalLibrary()) : [];
+    const sidebarBudgets = (view.budgets ?? []).map(b => {
+      const granted = Number(b.granted ?? 0);
+      const spent = Number(b.spent ?? 0);
+      const percent = granted > 0 ? Math.min(100, Math.round((spent / granted) * 100)) : (spent > 0 ? 100 : 0);
+      return { key: b.key, label: b.shortLabel || b.label, spent, granted, balance: b.balance ?? 0, percent, over: (b.balance ?? 0) < 0 };
+    });
     return {
       actor: { name: this.actor.name, img: this.actor.img },
+      villageLabel: view.source.identity?.village || view.source.identity?.origin || "Shinobi sem vila",
+      sidebarBudgets,
       state,
       basicTechniques,
       isGM: game.user.isGM,

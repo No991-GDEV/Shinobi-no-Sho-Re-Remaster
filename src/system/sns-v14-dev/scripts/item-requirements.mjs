@@ -71,7 +71,7 @@ export function requirementsFor(item,actor=null,trail=[],allowPendingChoice=fals
  if(!definition)return {configured:false,valid:false,id,rows:[],problems:[id?'Regra mecânica desconhecida.':'Requisitos: ver descrição.']};
  const evaluate=req=>{
   if(req.kind?.startsWith('legado'))return legadoRequirement(actor,req);
-  if(req.kind==='selfOrigin')return {label:'Origem Jinchuuriki',current:originGrant(item)===req.key?'Registrada':'Ausente',met:originGrant(item)===req.key};
+  if(req.kind==='selfOrigin'){const met=originGrant(item)===req.key||accessSources(actor,req.key).length>0;return {label:'Origem Jinchuuriki',current:met?'Registrada':'Ausente',met};}
   if(req.kind==='access'){const sources=accessSources(actor,req.key);return {label:'Origem · '+(ACCESS_ORIGINS[req.key]??req.key),current:sources.length?sources.map(i=>i.name).join(', '):'Ausente',met:!!sources.length};}
   if(req.kind==='nc'){const n=actor?.system?.nc;return {label:(req.label||'Nível de campanha')+' ≥ '+req.min,current:Number.isInteger(n)?String(n):'Não informado',met:Number.isInteger(n)&&n>=req.min};}
   if(req.kind==='summonSpecies')return {label:req.label,...summonPact(actor,req.species)};
@@ -143,7 +143,7 @@ export function requirementsFor(item,actor=null,trail=[],allowPendingChoice=fals
  if(choice.required)rows.push({kind:'choice',label:choiceFieldLabel(choice.kind),current:choice.valid?choice.label:'Escolha ao adicionar à ficha',met:choice.valid||allowPendingChoice});
  return {configured:true,id,name:definition.name,referenceException:actor?.type==='npc'&&item.flags?.['sns-v14-dev']?.sourceRequirementReview?.status==='reference-exception',source:definition.source??'Básico 4.1b · p. '+definition.pages,rows,valid:!!actor&&rows.every(r=>r.met),problems:actor?rows.filter(r=>!r.met).map(r=>'Requer '+r.label+' ('+r.current+').'):[]};
 }
-const protectedPaths=['details.price','details.sourceDefinitionId','targetEffects','appliedCondition.casterUuid','appliedCondition.durationRule','appliedCondition.durationClock','appliedCondition.applicationKey','appliedCondition.managed','appliedCondition.scope','appliedCondition.origin','appliedCondition.sourceUuid','appliedCondition.appliedBy','appliedCondition.appliedAt','details.degree','contentId','ruleId','choice','power.definitionId','details.accessRule','details.grantRule','details.featureRule','details.resourceRule','details.eyeStage','details.stagePowerCost','details.powerCost','details.powerOrigin'];
+const protectedPaths=['rules','details.price','details.sourceDefinitionId','targetEffects','appliedCondition.casterUuid','appliedCondition.durationRule','appliedCondition.durationClock','appliedCondition.applicationKey','appliedCondition.managed','appliedCondition.scope','appliedCondition.origin','appliedCondition.sourceUuid','appliedCondition.appliedBy','appliedCondition.appliedAt','details.degree','contentId','ruleId','choice','power.definitionId','details.accessRule','details.grantRule','details.featureRule','details.resourceRule','details.eyeStage','details.stagePowerCost','details.powerCost','details.powerOrigin'];
 const get=(s,path)=>path.split('.').reduce((v,k)=>v?.[k],s);
 export function mayEditItemRules(before,after,isGM){
  if(isGM)return true;

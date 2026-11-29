@@ -2,12 +2,13 @@ import {actorMessages,touches} from './message-index.mjs';
 import {SnsHandlebarsApplicationMixin} from './view-state.mjs';
 import {craftProfile,craftJobs,validateCraftProfile,craftPlan,craftQuality,CRAFT_BENEFITS,matchingCraftItems} from './crafting-core.mjs';
 import {requestCraft,profileStamp} from './crafting-service.mjs';
+import {RECIPE_SOURCES} from '../data/crafting-sources.mjs';
 import {requirementsFor} from './item-requirements.mjs';
 import {canControlTransformation} from './transformation-core.mjs';
 import {poisonProducer,resolvePoisonMode} from './poison-crafting.mjs';
 const ns='sns-v14-dev',path='systems/sns-v14-dev';
 export class SnsCrafting extends SnsHandlebarsApplicationMixin(foundry.applications.api.ApplicationV2){
- static DEFAULT_OPTIONS={classes:['sns-editor-dialog','sns-crafting'],position:{width:640,height:650},window:{title:'Fabricar',resizable:true},actions:{configure:SnsCrafting.configure,start:SnsCrafting.start,roll:SnsCrafting.roll,finish:SnsCrafting.finish,cancel:SnsCrafting.cancel,undo:SnsCrafting.undo,selectJob:SnsCrafting.selectJob,newJob:SnsCrafting.newJob,description:SnsCrafting.description}};
+ static DEFAULT_OPTIONS={classes:['sns-editor-dialog','sns-crafting'],position:{width:680,height:680},window:{title:'Bancada de Fabricação',resizable:true},actions:{configure:SnsCrafting.configure,start:SnsCrafting.start,roll:SnsCrafting.roll,finish:SnsCrafting.finish,cancel:SnsCrafting.cancel,undo:SnsCrafting.undo,selectJob:SnsCrafting.selectJob,newJob:SnsCrafting.newJob,description:SnsCrafting.description}};
  static PARTS={body:{template:path+'/templates/crafting.hbs',scrollable:['']}};
  constructor(actor,formulaId,options={}){
   super(options);this.actor=actor;this.formulaId=formulaId;this.batches=1;this.poisonMode='field';this.jobId='';this.pendingId='';this.busy=false;
@@ -26,8 +27,13 @@ export class SnsCrafting extends SnsHandlebarsApplicationMixin(foundry.applicati
   const r=requirementsFor(formula,this.actor);if(!job&&r.configured&&!r.valid)error=r.problems.join(' ');
   const quality=job?craftQuality(job.profile,job.steps):null,working=job?.state==='working',committing=job?.state==='committing',undoing=job?.state==='undoing',done=job&&!working&&!committing&&!undoing;
   const p=job?.profile??profile,can=this.canUse();
-  const isPoison=p?.kind==='poison';
-  return {name:formula.name,isGM:game.user.isGM,editable:can,configured:!!profile,error,waiting,busy:this.busy,batches:this.batches,preview,profile:p,isPoison,ideal:isPoison&&p.poison.mode==='ideal',maxBatches:isPoison&&this.poisonMode!=='ideal'?15:100,poisonModes:[['field','Em campo · teste, 10 min'],['adverse','Condições adversas · Dif +4'],['ideal','Condições ideais · simular 2 dados']].map(([id,label])=>({id,label,selected:id===this.poisonMode,disabled:id==='ideal'&&!p?.poison?.idealMinutes})),job:job?{...job,working,committing,undoing,done,quality,undone:job.state==='undone',stateLabel:{done:'Concluído',failed:'Falha',cancelled:'Cancelado',interrupted:'Interrompido',undone:'Desfeito'}[job.state]}:null,
+  const isPoison=p?.kind==='poison',isCooking=p?.kind==='cooking';
+  const recipeMeta=isCooking?(RECIPE_SOURCES[formula.system?.contentId||'']||RECIPE_SOURCES[formula.flags?.[ns]?.craftAutoTarget?.recipeId||'']):null;
+  const utensilKeywords=/(panela|frigideira|faca|tigela|chaleira|colher|forno|kit de campo|utensílio|utensilio|tábua|tabua|caldeirão|caldeirao|pote|pilão|pilao)/i;
+  const ownedUtensils=isCooking?Array.from(this.actor.items??[]).filter(i=>['equipment','kit','weapon'].includes(i.type)&&utensilKeywords.test(i.name)).map(i=>({name:i.name,quantity:i.system?.quantity??1})):[];
+  const currentRyo=this.actor.system.finances?.ryo;
+  const ryoAfter=preview&&Number.isSafeInteger(currentRyo)?currentRyo-preview.cost:null;
+  return {name:formula.name,isGM:game.user.isGM,editable:can,configured:!!profile,autoDerived:!!p?.autoDerived,isCooking,recipeMeta,ownedUtensils,currentRyo,ryoAfter,error,waiting,busy:this.busy,batches:this.batches,preview,profile:p,isPoison,ideal:isPoison&&p.poison.mode==='ideal',maxBatches:isPoison&&this.poisonMode!=='ideal'?15:100,poisonModes:[['field','Em campo · teste, 10 min'],['adverse','Condições adversas · Dif +4'],['ideal','Condições ideais · simular 2 dados']].map(([id,label])=>({id,label,selected:id===this.poisonMode,disabled:id==='ideal'&&!p?.poison?.idealMinutes})),job:job?{...job,working,committing,undoing,done,quality,undone:job.state==='undone',stateLabel:{done:'Concluído',failed:'Falha',cancelled:'Cancelado',interrupted:'Interrompido',undone:'Desfeito'}[job.state]}:null,
    canStart:can&&!!profile&&!!preview&&!error&&!waiting&&!this.busy&&!job,
    canUndo:game.user.isGM&&!!job?.commit&&['done','failed','interrupted','committing','undoing'].includes(job.state),
    ingredients:p?.ingredients.map(row=>({...row,required:row.quantity*(job?.batches??this.batches),available:matchingCraftItems(this.actor,row.identity).reduce((n,i)=>n+i.system.quantity,0)})),tools:p?.tools,

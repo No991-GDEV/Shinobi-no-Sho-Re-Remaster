@@ -2,7 +2,7 @@ import {POISON_RECIPES,RECIPE_SOURCES} from '../data/crafting-sources.mjs';
 import {originalSkill} from './advanced-core.mjs';
 export {POISON_RECIPES,RECIPE_SOURCES};
 export const poisonRecipe=item=>POISON_RECIPES[item?.system?.contentId];
-export const isCraftFormula=item=>item?.type==='formula'||!!poisonRecipe(item);
+export const isCraftFormula=item=>item?.type==='formula'||!!poisonRecipe(item)||!!RECIPE_SOURCES[item?.system?.contentId];
 export const CULINARY_STAGES=[{label:'Preparação',key:'attribute:des'},{label:'Técnica',key:'attribute:int'},{label:'Tradição',key:'skill:cultura'},{label:'Finalização',key:'skill:arte'}];
 export function poisonProfileFields(p){
  const d=POISON_RECIPES[p.poison?.id],mode=p.poison?.mode??'field',idealMinutes=p.poison?.idealMinutes??null;

@@ -937,13 +937,13 @@ test('Bloco 3: memberView, partyView (tooltips e viagem), visibilidade restrita,
  await SupportingActorSheet.tab.call(sheetPlayer, null, { dataset: { tab: 'details' } });
  assert.equal(sheetPlayer.activeTab, 'exploration');
 
- // GM rola secreta (default) e pública (Shift+click) via rollMemberCheck
+ // GM segue core.messageMode (public por padrão) e usa Ctrl+click para privado GM via rollMemberCheck
  configureWorld({ isGM: true, actors: [party, naruto, ninjaNpc], showPartyStats: false });
- await SupportingActorSheet.rollMemberCheck.call(sheetPlayer, { shiftKey: false }, { dataset: { uuid: ninjaNpc.uuid, roll: 'lm' } });
- assert.equal(createdMessages.at(-1).messageMode, 'gm');
-
- await SupportingActorSheet.rollMemberCheck.call(sheetPlayer, { shiftKey: true }, { dataset: { uuid: ninjaNpc.uuid, roll: 'skill:prontidao' } });
+ await SupportingActorSheet.rollMemberCheck.call(sheetPlayer, { shiftKey: false, ctrlKey: false }, { dataset: { uuid: ninjaNpc.uuid, roll: 'lm' } });
  assert.equal(createdMessages.at(-1).messageMode, 'public');
+
+ await SupportingActorSheet.rollMemberCheck.call(sheetPlayer, { shiftKey: false, ctrlKey: true }, { dataset: { uuid: ninjaNpc.uuid, roll: 'skill:prontidao' } });
+ assert.equal(createdMessages.at(-1).messageMode, 'gm');
 
  // Compilação e renderização Handlebars dos templates modificados/novos
  if (Handlebars) {
@@ -953,7 +953,7 @@ test('Bloco 3: memberView, partyView (tooltips e viagem), visibilidade restrita,
   const ctxGM = await sheetGM._prepareContext({});
   const partyHtml = Handlebars.compile(readSystem('templates/partials/party.hbs'))(ctxGM);
   assert.match(partyHtml, /class="party-visibility-toggle/);
-  assert.match(partyHtml, /class="party-chakra"/);
+  assert.match(partyHtml, /class="party-chakra\b/);
   assert.match(partyHtml, /data-action="rollMemberCheck" data-uuid="Actor\.n100000000000001" data-roll="cc"/);
   assert.match(partyHtml, /title="Naruto, Kakashi NPC">Comum \(2\)/);
 

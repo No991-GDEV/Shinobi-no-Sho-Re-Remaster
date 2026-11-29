@@ -5,7 +5,7 @@ import {canonicalCopy} from './canonical-content.mjs';
 import {materializeBookPowerGrants} from './book-power-grants.mjs';
 import {investmentBudget,freeEligible} from './investment-budget.mjs';
 import {aptitudeChoiceOptions,aptitudeChoiceStatus,aptitudeChoiceType} from './aptitude-choices.mjs';
-import {SKILLS,EVOLUTION} from './rules.mjs';
+import {SKILLS,npcEvolutionRow} from './rules.mjs';
 import {generatorActorView} from './npc-generator-core.mjs';
 import {EQUIPMENT_DEFINITIONS} from '../data/equipment-definitions.mjs';
 import {npcElementalRequirements,BASIC_NPC_ELEMENTS} from './npc-elemental-policy.mjs';
@@ -16,7 +16,7 @@ export function validateNpcBuildDraft(input){
  if(!input||typeof input!=='object'||Array.isArray(input))fail('Configuração de NPC inválida.');
  const d={...newNpcBuildDraft(),...structuredClone(input)};
  d.puppetSize??='auto';d.puppetCount??=1;d.puppetPreset??='attack';d.puppetDevices??=[];d.drawingsCount??=1;
- if(!Number.isSafeInteger(d.nc)||d.nc<4||d.nc>20)fail('Escolha um NC de 4 a 20.');
+ if(!Number.isSafeInteger(d.nc)||d.nc<1||d.nc>30)fail('Escolha um NC de 1 a 30.');
  for(const [key,rows]of [['role',NPC_ROLES],['style',NPC_STYLES],['focus',NPC_FOCUSES],['village',NPC_VILLAGES],['element',NPC_ELEMENTS]])if(!rows.some(r=>r.id===d[key]))fail('Opção inválida: '+key+'.');
  if(!['none',...BASIC_NPC_ELEMENTS].includes(d.secondElement))fail('Segundo elemento inválido.');
  if(typeof d.foreignOrigin!=='boolean'||typeof d.reinforcedDefense!=='boolean'||!Number.isSafeInteger(d.seed)||d.seed<1||d.seed>4294967295)fail('Opção de geração inválida.');
@@ -30,9 +30,9 @@ export function validateNpcBuildDraft(input){
  if(!['Minúsculo','Diminuto','Miúdo','Pequeno','Médio','Grande','Enorme','Imenso','Colossal','Incrível'].includes(d.size))fail('Tamanho inválido.');
  if(typeof d.summonSpecies!=='string'||!Object.values(PACKAGE_ORIGINS).some(p=>p.species===d.summonSpecies))fail('Contrato de invocação inválido.');
  if(typeof d.weapon!=='string'||d.weapon.length>150||typeof d.effects!=='object'||!d.effects||Array.isArray(d.effects))fail('Escolhas de equipamento ou efeitos inválidas.');
- for(const [id,p]of Object.entries(d.pins))if(id==='__proto__'||!p||typeof p!=='object'||typeof p.selected!=='boolean'||p.level!==undefined&&(!Number.isSafeInteger(p.level)||p.level<1||p.level>10)||p.choiceKey!==undefined&&(typeof p.choiceKey!=='string'||p.choiceKey.length>150))fail('Escolha de compra inválida.');
+ for(const [id,p]of Object.entries(d.pins))if(id==='__proto__'||!p||typeof p!=='object'||typeof p.selected!=='boolean'||p.level!==undefined&&(!Number.isSafeInteger(p.level)||p.level<1||p.level>15)||p.choiceKey!==undefined&&(typeof p.choiceKey!=='string'||p.choiceKey.length>150))fail('Escolha de compra inválida.');
  if(!Array.isArray(d.excludedTechniques)||d.excludedTechniques.length>500||d.excludedTechniques.some(s=>typeof s!=='string'||s.length>250))fail('Seleção de técnicas inválida.');
- if(!Number.isSafeInteger(d.partyNC)||d.partyNC<4||d.partyNC>20||!Number.isSafeInteger(d.players)||d.players<1||d.players>20||typeof d.partyArea!=='boolean')fail('Dados do encontro inválidos.');
+ if(!Number.isSafeInteger(d.partyNC)||d.partyNC<1||d.partyNC>30||!Number.isSafeInteger(d.players)||d.players<1||d.players>20||typeof d.partyArea!=='boolean')fail('Dados do encontro inválidos.');
  return d;
 }
 export function npcOriginOptions(library,village='',allowForeign=false){
@@ -65,7 +65,7 @@ export function npcOriginPurchases(library,origin){
  return [...selected].map(id=>catalog.get(id));
 }
 export function npcBases(style){return style==='taijutsu'?{cc:5,cd:3,esq:3,lm:1}:style==='genjutsu'?{cc:3,cd:3,esq:5,lm:1}:{cc:3,cd:5,esq:3,lm:1};}
-function freshContext(d,entries,catalog){const row=EVOLUTION.find(r=>r.nc===d.nc);return {d,entries,catalog,row,items:[],min:Object.fromEntries(keys.map(k=>[k,row.minimo_atributo])),skills:{},effectNeeds:[],visiting:[],notices:[]};}
+function freshContext(d,entries,catalog){const row=npcEvolutionRow(d.nc);return {d,entries,catalog,row,items:[],min:Object.fromEntries(keys.map(k=>[k,row.minimo_atributo])),skills:{},effectNeeds:[],visiting:[],notices:[]};}
 function cloneContext(c){return {...c,items:structuredClone(c.items),min:{...c.min},skills:{...c.skills},effectNeeds:structuredClone(c.effectNeeds),visiting:[...c.visiting],notices:[...c.notices]};}
 function identity(i){return i.system.ruleId||i.system.contentId;}
 function makeActor(c){
@@ -77,15 +77,15 @@ export function allocate(c){
  const priority=c.d.focus==='puppet'?['int','des','agi','esp','vig','per','for']:c.d.origin==='nara'?['int','des','agi','esp','vig','per','for']:c.d.style==='taijutsu'?['for','agi','vig','des','esp','per','int']:c.d.style==='genjutsu'?['int','agi','esp','per','vig','des','for']:['des','agi','esp','vig','per','int','for'];
  let left=total-keys.reduce((n,k)=>n+a[k],0);for(const k of priority){const buy=Math.min(left,c.d.nc-a[k]);a[k]+=buy;left-=buy;}
  if(left)fail('Não foi possível distribuir os atributos.');
- const bought={},skillLevels={};let spent=0;
- for(const [key,min]of Object.entries(c.skills)){const s=SKILLS.find(s=>s.key===key);if(!s)fail('Perícia desconhecida: '+key);bought[key]=Math.max(s.training?1:0,min-Math.ceil(a[s.attribute]/2));if(bought[key]>Math.floor(c.d.nc/2))fail(s.name+' excede o limite de compra do NC.');spent+=bought[key];}
+ const bought={},skillLevels={},cap=c.row.limite_poder_pericia;let spent=0;
+ for(const [key,min]of Object.entries(c.skills)){const s=SKILLS.find(s=>s.key===key);if(!s)fail('Perícia desconhecida: '+key);bought[key]=Math.max(s.training?1:0,min-Math.ceil(a[s.attribute]/2));if(bought[key]>cap)fail(s.name+' excede o limite de compra do NC.');spent+=bought[key];}
  if(spent>c.row.pericias)fail('Os requisitos excedem os pontos de perícia.');
  const favorites=c.d.focus==='puppet'?['mecanismos','concentracao','prontidao','furtividade']:c.d.focus==='summon'?['lidar_com_animais','concentracao','prontidao','furtividade']:c.d.style==='taijutsu'?['acrobacia','atletismo','prontidao','furtividade']:c.d.style==='genjutsu'?['prestidigitacao','ocultismo','concentracao','prontidao']:['concentracao','prontidao','furtividade','acrobacia'];
- for(const key of [...favorites,...SKILLS.map(s=>s.key)]){const s=SKILLS.find(s=>s.key===key);if(!s||key==='voo'||key==='veneficio')continue;const n=Math.min(c.row.pericias-spent,Math.floor(c.d.nc/2)-(bought[key]??0));if(n>0){bought[key]=(bought[key]??0)+n;spent+=n;}}
+ for(const key of [...favorites,...SKILLS.map(s=>s.key)]){const s=SKILLS.find(s=>s.key===key);if(!s||key==='voo'||key==='veneficio')continue;const n=Math.min(c.row.pericias-spent,cap-(bought[key]??0));if(n>0){bought[key]=(bought[key]??0)+n;spent+=n;}}
  for(const s of SKILLS)skillLevels[s.key]=Math.ceil(a[s.attribute]/2)+(bought[s.key]??0);
  return {attributes:{...a,car:Math.ceil(c.row.sociais_genin_e_superiores/2),man:Math.floor(c.row.sociais_genin_e_superiores/2)},bought,skillLevels,skillSpent:spent};
 }
-function setAcquisitions(c){materializeBookPowerGrants(c.items,id=>canonicalCopy(c.entries.find(e=>e.id===id)),Math.floor(c.d.nc/2));let used=0;for(const i of c.items){if(!['power','aptitude'].includes(i.type))continue;const free=i.type==='aptitude'&&freeEligible(i)&&used<3;if(free)used++;i.flags??={};i.flags[ns]??={};i.flags[ns].acquisition={mode:free?'free':'paid'};}return investmentBudget({},c.items);}
+function setAcquisitions(c){materializeBookPowerGrants(c.items,id=>canonicalCopy(c.entries.find(e=>e.id===id)),c.row.limite_poder_pericia);let used=0;for(const i of c.items){if(!['power','aptitude'].includes(i.type))continue;const free=i.type==='aptitude'&&freeEligible(i)&&used<3;if(free)used++;i.flags??={};i.flags[ns]??={};i.flags[ns].acquisition={mode:free?'free':'paid'};}return investmentBudget({},c.items);}
 function addOrigin(c,key){const p=PACKAGE_ORIGINS[key];if(!p)fail('Origem desconhecida: '+key);if(c.items.some(i=>i.system.details?.accessRule===key))return;
  const e=c.entries.find(e=>e.id===p.contentId);if(!e)fail('Origem ausente no compêndio: '+p.name);
  const doc=canonicalCopy(e),problems=packageAcquisitionProblems(doc,makeActor(c));if(problems.length)fail(problems.join(' '));doc._id='nb'+String(c.items.length+1).padStart(14,'0');c.items.push(doc);
@@ -129,7 +129,7 @@ function addPurchase(c,id,level=1,dependency=false,forcedChoice=''){
  if(!row)fail('Regra ausente no compêndio: '+id);
  if(c.d.pins[id]?.selected===false)fail(row.name+' foi desmarcada e é um requisito.');
  if(c.visiting.includes(id))fail('Dependência circular de '+row.name+'.');
- const target=row.type==='power'?Math.min(Math.floor(c.d.nc/2),Math.max(1,level)):1;if(row.type==='power'&&level>Math.floor(c.d.nc/2)&&dependency)fail(row.name+' '+level+' excede o limite do NC.');
+ const target=row.type==='power'?Math.min(c.row.limite_poder_pericia,Math.max(1,level)):1;if(row.type==='power'&&level>c.row.limite_poder_pericia&&dependency)fail(row.name+' '+level+' excede o limite do NC.');
  if(existing){if(existing.type==='power')existing.system.level=Math.max(existing.system.level,target);if(setAcquisitions(c).spent>c.row.poderes_basico)fail('Pontos de poder insuficientes para '+row.name+'.');return;}
  c.visiting.push(id);const rule=ITEM_RULES[id]??ITEM_RULES[row.entry.id];if(!rule)fail('Requisitos ainda não disponíveis para '+row.name+'.');
  for(const r of rule.requirements)requirement(c,r,forcedChoice||c.d.pins[id]?.choiceKey||'');
@@ -154,19 +154,19 @@ export function planNpcPurchases(input,library){
  const rootRows=npcOriginPurchases(entries,d.origin),selected=new Set(),mandatory=Object.entries(d.pins).filter(([,p])=>p.selected===true);
  const attempt=(id,level=1,required=false)=>{const copy=cloneContext(c);try{addPurchase(copy,id,level);allocate(copy);c=copy;selected.add(id);return true;}catch(e){if(required)throw e;c.notices.push({id,name:catalog.get(id)?.name??id,reason:e.message});return false;}};
  mandatory.sort(([a],[b])=>Number(b==='sns:apt:elemento-natural-katon')-Number(a==='sns:apt:elemento-natural-katon'));
- for(const [id,pin]of mandatory){if(!catalog.has(id))fail('Compra desconhecida.');if(catalog.get(id).type==='power'&&(pin.level??1)>Math.floor(d.nc/2))fail('Nível da compra excede NC/2.');attempt(id,pin.level??1,true);}
+ for(const [id,pin]of mandatory){if(!catalog.has(id))fail('Compra desconhecida.');if(catalog.get(id).type==='power'&&(pin.level??1)>c.row.limite_poder_pericia)fail('Nível da compra excede o limite do NC.');attempt(id,pin.level??1,true);}
  const order=r=>d.origin==='uchiha'?({'sns:apt:mangekyou-sharingan':-5,'sns:apt:sandan-sharingan':-4,'sns:apt:nidan-sharingan':-3,'sns:apt:sharingan':-2,'sns:power:katon':-1}[r.id]??1):r.type==='power'?0:1;
  const defaultIds=rootRows.filter(r=>d.pins[r.id]?.selected!==false).sort((a,b)=>order(a)-order(b));
- for(const row of defaultIds){if(selected.has(row.id))continue;for(let level=row.type==='power'?Math.floor(d.nc/2):1;level>=1;level--)if(attempt(row.id,level))break;}
- if(d.focus==='summon')attempt('sns:power:kuchiyose',Math.floor(d.nc/2),true);
+ for(const row of defaultIds){if(selected.has(row.id))continue;for(let level=row.type==='power'?c.row.limite_poder_pericia:1;level>=1;level--)if(attempt(row.id,level))break;}
+ if(d.focus==='summon')attempt('sns:power:kuchiyose',c.row.limite_poder_pericia,true);
  if(d.focus==='puppet')attempt('sns:apt:kugutsu',1,true);
  if((d.focus==='puppet'||c.items.some(i=>i.system.contentId==='sns:apt:kugutsu'))&&(d.puppetSize!=='auto'&&d.puppetSize!=='Pequeno'||d.puppetCount>1)){attempt('sns:apt:kurohigi',1,true);const copy=cloneContext(c),minimum=d.puppetSize==='Grande'||d.puppetCount>=3?12:d.puppetCount>=2?10:6;copy.skills.prestidigitacao=Math.max(copy.skills.prestidigitacao??0,minimum+(d.puppetCount===4?2:0));copy.skills.mecanismos=Math.max(copy.skills.mecanismos??0,d.puppetSize==='Grande'||d.puppetCount>=3?12:6);allocate(copy);c=copy;}
- if(d.style==='genjutsu'&&!d.origin&&d.nc>=6){try{const copy=cloneContext(c);addOrigin(copy,'magen');addPurchase(copy,'sns:power:magen',Math.floor(d.nc/2));allocate(copy);c=copy;}catch{}}
+ if(d.style==='genjutsu'&&!d.origin&&d.nc>=6){try{const copy=cloneContext(c);addOrigin(copy,'magen');addPurchase(copy,'sns:power:magen',c.row.limite_poder_pericia);allocate(copy);c=copy;}catch{}}
  const element=d.element==='auto'?(NPC_VILLAGES.find(v=>v.id===d.village)?.element??'ninpou'):d.element;
  if(d.focus!=='clan'&&d.focus!=='puppet'&&element!=='none'&&(d.style==='ninjutsu'||d.element!=='auto'||d.village)){
-  let bought=false;for(let level=Math.floor(d.nc/2);level>=1;level--)if(attempt('sns:power:'+element,level)){bought=true;break;}if(!bought&&d.element!=='auto')fail(c.notices.at(-1)?.reason??'Não foi possível comprar este elemento.');
+  let bought=false;for(let level=c.row.limite_poder_pericia;level>=1;level--)if(attempt('sns:power:'+element,level)){bought=true;break;}if(!bought&&d.element!=='auto')fail(c.notices.at(-1)?.reason??'Não foi possível comprar este elemento.');
  }
- if(d.secondElement!=='none'){if(d.secondElement===element)fail('Escolha elementos diferentes.');let bought=false;for(let level=Math.floor(d.nc/2);level>=1;level--)if(attempt('sns:power:'+d.secondElement,level)){bought=true;break;}if(!bought)fail(c.notices.at(-1)?.reason??'Não foi possível comprar o segundo elemento.');}
+ if(d.secondElement!=='none'){if(d.secondElement===element)fail('Escolha elementos diferentes.');let bought=false;for(let level=c.row.limite_poder_pericia;level>=1;level--)if(attempt('sns:power:'+d.secondElement,level)){bought=true;break;}if(!bought)fail(c.notices.at(-1)?.reason??'Não foi possível comprar o segundo elemento.');}
  for(const slug of NPC_COMMON_PRIORITIES[d.style]){const id='sns:apt:'+slug;if(d.pins[id]?.selected===false||d.focus==='clan'&&['fascinar','miragem','ataque-giratorio','chute-giratorio'].includes(slug))continue;attempt(id);}
  const allocation=allocate(c),budget=setAcquisitions(c),actor=makeActor(c),problems=[];
  for(const item of actor.items)if(['power','aptitude','jutsu'].includes(item.type)){const check=requirementsFor(item,actor);if(!check.valid&&!(ITEM_RULES[item.system.ruleId||item.system.contentId]?.requirements??[]).some(r=>r.kind==='effectKnown'))problems.push(item.name+': '+check.problems.join(' '));}

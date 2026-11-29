@@ -42,6 +42,7 @@ export function appendAdvancedActive(box,root,actor){
  }
 }
 export async function decorateAdvancedEvent(message,element){
+ if(message.isContentVisible===false)return;
  const e=message.getFlag(ns,'advancedEvent');if(!e||element.querySelector('[data-advanced-event]'))return;const root=await fromUuid(e.rootUuid),actor=await fromUuid(e.targetUuid),m=environmentData(root);if(!root||!actor)return;
  const box=node('section','','sns-target-resolution');box.dataset.advancedEvent='';
  if(!['pending','breathPending'].includes(e.status)){box.append(node('p',e.status==='protected'?'Protegido · sem ataque neste turno':e.status==='cancelled'?'Solicitação encerrada':'Resolvido','sns-save-state'));}

@@ -12,7 +12,7 @@ const ns='sns-v14-dev',pending=new Set();
 const copy=value=>structuredClone(value);
 export const profileStamp=profile=>JSON.stringify(validateCraftProfile(profile));
 const jobKey=id=>{if(typeof id!=='string'||!/^[A-Za-z0-9]{16}$/.test(id))throw Error('Preparo inválido.');return id;};
-const putJob=(actor,job)=>{if(!isTimekeeper())throw Error('O mestre ativo mudou. Retome este mesmo preparo.');return actor.update({['flags.'+ns+'.craftJobs.'+job.id]:job});};
+const putJob=(actor,job,localOwner=false)=>{if(!localOwner&&!isTimekeeper())throw Error('O mestre ativo mudou. Retome este mesmo preparo.');return actor.update({['flags.'+ns+'.craftJobs.'+job.id]:job},localOwner?{snsDirectCraft:true}:{});};
 const fingerprint=item=>contentSha256(JSON.stringify(item.toObject()));
 
 function formulaFor(actor,id){const f=actor.items.get(id);if(!isCraftFormula(f))throw Error('A fórmula não está mais nesta ficha.');return f;}
@@ -25,13 +25,16 @@ export async function requestCraft(actor,action,selection={}){
  const key=actor.uuid+':'+action+':'+(selection.jobId??selection.formulaId??'');if(pending.has(key))return null;
  pending.add(key);
  try{
+  if(!isTimekeeper()&&!game.users.activeGM&&actor.isOwner){
+   return await executeDirectCraft(actor,action,selection);
+  }
   const message=await foundry.documents.ChatMessage.create({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),whisper:[...new Set([game.user.id,...game.users.filter(u=>u.isGM).map(u=>u.id)])],content:'<section class="sns-craft-card"><h3>Produção</h3><p>'+esc(game.users.activeGM?'Processando preparo…':'O preparo será processado quando o mestre estiver conectado.')+'</p></section>',flags:{[ns]:{craftRequest:{...selection,version:1,actorUuid:actor.uuid,action}}}});
   if(isTimekeeper())await processCraftRequest(message);
   return message;
  }finally{pending.delete(key);}
 }
 
-async function start(actor,r,message){
+async function start(actor,r,message,{localOwner=false}={}){
  const prior=craftJobs(actor)[message.id];if(prior)return prior;
  const formula=formulaFor(actor,r.formulaId),original=latestProfile(formula),profile=validateCraftProfile(resolvePoisonMode(original,r.poisonMode));checkRequirements(actor,formula);
  if(r.stamp!==profileStamp(original))throw Error('A fórmula mudou. Abra o preparo novamente.');
@@ -44,14 +47,14 @@ async function start(actor,r,message){
   else reference=await fromUuid(profile.output.uuid);
  }
  const producer=profile.kind==='poison'?poisonProducer(actor,profile):null;
- const snapshot={id:formula.id,name:formula.name,img:formula.img,system:{description:formula.system.description,source:copy(formula.system.source)}};
+ const snapshot={id:formula.id,name:formula.name,img:formula.img,system:{contentId:formula.system?.contentId||'',description:formula.system.description,source:copy(formula.system.source)}};
  // Validate the output now. The source snapshot remains stable for this job.
  craftProductData(snapshot,{id:message.id,profile,producer,processedBy:game.user.id},{quantity:1,quality:{key:'success',label:'Sucesso'},benefit:''},reference);
  const job={id:message.id,formulaId:formula.id,name:formula.name,profile,sourceStamp:profileStamp(original),producer,processedBy:game.user.id,batches:r.batches,state:'working',steps:[],createdBy:message.author.id,startedAt:new Date().toISOString(),worldTime:game.time.worldTime,formulaSnapshot:snapshot,referenceSnapshot:reference?(typeof reference.toObject==='function'?reference.toObject():copy(reference)):null};
- await putJob(actor,job);return job;
+ await putJob(actor,job,localOwner);return job;
 }
 
-async function rollStep(actor,job,r,message){
+async function rollStep(actor,job,r,message,{localOwner=false}={}){
  if(!Number.isInteger(r.step)||r.step<0||r.step>=job.profile.steps.length)throw Error('Etapa inválida.');
  if(job.steps[r.step])return job;
  if(job.state!=='working'||r.step!==job.steps.length)throw Error('Role a próxima etapa do preparo em andamento.');
@@ -63,50 +66,73 @@ async function rollStep(actor,job,r,message){
  const result=simulated?(roll.total>=stage.dc?'passed':'failed'):versusDifficulty({natural,total:roll.total,precision:spec.precision+spec.adjustment},stage.dc);
  if(result==='pending')throw Error('O resultado da rolagem está incompleto.');
  job.steps.push({requestId:message.id,label:stage.label,key:stage.key,dc:stage.dc,formula:simulated?roll.formula:spec.formula,precision:spec.precision+spec.adjustment,natural,total:roll.total,result,real:!simulated,roll:roll.toJSON(),at:new Date().toISOString(),requestedBy:message.author.id,rolledBy:game.user.id});
- await putJob(actor,job);return job;
+ await putJob(actor,job,localOwner);return job;
 }
 
-async function prepareCommit(actor,job,r,message,{interrupted=false}={}){
+async function prepareCommit(actor,job,r,message,{interrupted=false,localOwner=false}={}){
  if(job.commit)return job;
  if(job.state!=='working')return job;
- if(interrupted&&!job.steps.length){job.state='cancelled';job.endedAt=new Date().toISOString();await putJob(actor,job);return job;}
+ if(interrupted&&!job.steps.length){job.state='cancelled';job.endedAt=new Date().toISOString();await putJob(actor,job,localOwner);return job;}
  if(!interrupted){const formula=formulaFor(actor,job.formulaId);sameProfile(formula,job);checkRequirements(actor,formula,job);const minutes=job.profile.minutes*(job.profile.kind==='poison'?1:job.batches);if(r.timeConfirmed!==true&&game.time.worldTime<job.worldTime+minutes*60)throw Error('Marque o tempo de preparo como concluído.');}
  const commit=craftCompletion(actor,job,{interrupted,benefit:r.benefit??''});
  const product=commit.quantity?craftProductData(job.formulaSnapshot,job,commit,job.referenceSnapshot):null;
  if(product){product._id=foundry.utils.randomID();product.system.description=foundry.utils.cleanHTML(product.system.description);}
  job.commit={...commit,product,productId:product?product._id:'',moneyPaid:false,moneyRefunded:false,requestedBy:message.author.id,at:new Date().toISOString(),timeConfirmed:r.timeConfirmed===true};job.state='committing';
- await putJob(actor,job);return job;
+ await putJob(actor,job,localOwner);return job;
 }
 
 // Each debit carries its receipt in the same Item update. Currency and its
 // receipt share one Actor update. Recovery resumes these receipts, never guessing
 // from a quantity that another player might coincidentally have changed.
-export async function resumeCraftCommit(actor,job){
- if(!isTimekeeper())throw Error('O mestre ativo processa a fabricação.');
+export async function resumeCraftCommit(actor,job,{localOwner=false}={}){
+ if(!localOwner&&!isTimekeeper())throw Error('O mestre ativo processa a fabricação.');
  if(job.state!=='committing')return job;
+ const updateOpt=localOwner?{snsDirectCraft:true}:{};
  for(const row of job.commit.inputs){
-  if(!isTimekeeper())throw Error('O mestre ativo mudou. Retome este mesmo preparo.');
+  if(!localOwner&&!isTimekeeper())throw Error('O mestre ativo mudou. Retome este mesmo preparo.');
   const item=actor.items.get(row.id);if(!item)throw Error('Material removido durante o preparo: '+row.name+'.');
   const paid=item.getFlag(ns,'craftDebits')?.[job.id];
   if(paid){if(paid.refunded||paid.before!==row.before||paid.after!==row.after)throw Error('O registro de materiais mudou; confira o histórico.');continue;}
   if(item.system.quantity!==row.before)throw Error('A quantidade de '+row.name+' mudou. Peça ao mestre para revisar o preparo.');
-  await item.update({'system.quantity':row.after,['flags.'+ns+'.craftDebits.'+job.id]:{before:row.before,after:row.after,refunded:false}});
+  await item.update({'system.quantity':row.after,['flags.'+ns+'.craftDebits.'+job.id]:{before:row.before,after:row.after,refunded:false}},updateOpt);
  }
  if(!job.commit.moneyPaid){
   if(actor.system.finances.ryo!==job.commit.money.before)throw Error('O saldo mudou durante a conclusão; confira antes de retomar.');
   job.commit.moneyPaid=true;
-  await actor.update({...((job.commit.cost>0)?{'system.finances.ryo':job.commit.money.after}:{}),['flags.'+ns+'.craftJobs.'+job.id]:job});
+  await actor.update({...((job.commit.cost>0)?{'system.finances.ryo':job.commit.money.after}:{}),['flags.'+ns+'.craftJobs.'+job.id]:job},updateOpt);
  }
  if(job.commit.productId){
   let item=actor.items.get(job.commit.productId);
-  if(!item){[item]=await actor.createEmbeddedDocuments('Item',[job.commit.product],{keepId:true});if(!item)throw Error('O produto não foi criado. Retome este mesmo preparo pelo histórico.');}
+  if(!item){[item]=await actor.createEmbeddedDocuments('Item',[job.commit.product],{keepId:true,...updateOpt});if(!item)throw Error('O produto não foi criado. Retome este mesmo preparo pelo histórico.');}
   if(item.getFlag(ns,'craftProduct')?.jobId!==job.id)throw Error('A identidade do produto está ocupada por outro registro.');
   if(!job.commit.productHash){
    if(item.system.quantity!==job.commit.quantity||item.system.equipped)throw Error('O produto já foi usado. Peça ao mestre para revisar o preparo.');
-   job.commit.productHash=await fingerprint(item);await putJob(actor,job);
+   job.commit.productHash=await fingerprint(item);await putJob(actor,job,localOwner);
   }
  }
- job.state=job.commit.quality.produces?'done':job.commit.quality.key==='interrupted'?'interrupted':'failed';job.endedAt=new Date().toISOString();await putJob(actor,job);return job;
+ job.state=job.commit.quality.produces?'done':job.commit.quality.key==='interrupted'?'interrupted':'failed';job.endedAt=new Date().toISOString();await putJob(actor,job,localOwner);return job;
+}
+
+async function executeDirectCraft(actor,action,selection){
+ return withEffectLock(actor,async()=>{
+  const requestId=foundry.utils.randomID();
+  const pseudoMessage={id:requestId,author:game.user};
+  const r={...selection,version:1,actorUuid:actor.uuid,action};
+  let job=r.action==='start'?await start(actor,r,pseudoMessage,{localOwner:true}):copy(craftJobs(actor)[jobKey(r.jobId)]);
+  if(!job)throw Error('Preparo não encontrado.');
+  if(r.action==='roll')job=await rollStep(actor,job,r,pseudoMessage,{localOwner:true});
+  else if(['finish','cancel'].includes(r.action)){job=await prepareCommit(actor,job,r,pseudoMessage,{interrupted:r.action==='cancel',localOwner:true});job=await resumeCraftCommit(actor,job,{localOwner:true});}
+  else if(r.action!=='start')throw Error('Ação de preparo inválida.');
+  const step=job.steps.find(s=>s.requestId===requestId);
+  const roll=step?foundry.dice.Roll.fromData(step.roll):null;
+  const msg=await foundry.documents.ChatMessage.create({
+   speaker:foundry.documents.ChatMessage.getSpeaker({actor}),
+   content:craftCard(actor,job)+(roll?await roll.render():''),
+   ...(roll?{rolls:[roll]}:{}),
+   flags:{[ns]:{...(step?{testOutcome:{dc:step.dc,result:step.result,critical:step.real!==false}}:{}),craftDirect:{jobId:job.id,state:job.state}}}
+  });
+  return {id:requestId,chatMessage:msg,getFlag:(_n,k)=>k==='craftResult'?{jobId:job.id,state:job.state}:undefined};
+ });
 }
 
 async function undo(actor,job){

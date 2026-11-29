@@ -1,4 +1,5 @@
 import {isProcessor} from './processor-authority.mjs';
+import {createChatCard} from './message-mode.mjs';
 import {transitionPlan,transformationState,transformationSources,transformationProjection,profileFor,canControlTransformation,hasVaporArmor} from './transformation-core.mjs';
 import {escapeHtml as esc} from './kernel.mjs';
 const ns='sns-v14-dev',queues=new WeakMap();
@@ -12,7 +13,7 @@ export async function changeTransformation(actor,request,eventKey=''){
   await syncTransformationTokens(actor);
   const p=plan.profile,mode=p.def.modes.find(m=>m.id===plan.row.mode),buff=request.buff&&p.def.buffs.find(b=>b.id===request.buff);
   const title=buff?.name??mode.name,active=buff?plan.row.buffs.includes(buff.id):mode.rank>0;
-  await foundry.documents.ChatMessage.create({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:'<article class="sns-activation-card"><header><img src="icons/svg/fire.svg" alt=""><div><strong>'+esc(title)+'</strong><span>'+esc(active?'Ativado':'Encerrado')+'</span></div></header><div class="sns-activation-facts"><span>'+esc(plan.action)+'</span><span>'+esc(plan.payment==='vitality'?'Vitalidade':'Chakra')+' '+plan.cost+'</span><span>Nível '+p.level+'</span></div><p>'+esc(p.def.name+(mode.tails?' · '+plan.row.tails+' cauda(s)':''))+'</p><details><summary>Benefícios e regras</summary><p>'+esc(p.def.source)+'</p></details></article>'});
+  await createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:'<article class="sns-activation-card"><header><img src="icons/svg/fire.svg" alt=""><div><strong>'+esc(title)+'</strong><span>'+esc(active?'Ativado':'Encerrado')+'</span></div></header><div class="sns-activation-facts"><span>'+esc(plan.action)+'</span><span>'+esc(plan.payment==='vitality'?'Vitalidade':'Chakra')+' '+plan.cost+'</span><span>Nível '+p.level+'</span></div><p>'+esc(p.def.name+(mode.tails?' · '+plan.row.tails+' cauda(s)':''))+'</p><details><summary>Benefícios e regras</summary><p>'+esc(p.def.source)+'</p></details></article>'});
   return plan;
  });
 }
@@ -65,7 +66,8 @@ export function transformationView(actor){
  const state=transformationState(actor),projection=transformationProjection(actor);
  return transformationSources(actor).map(p=>{
   const row=state.entries.find(e=>e.sourceId===p.source.id)??{mode:'normal',tails:1,usedLevel:Math.max(2,p.level),buffs:[],turns:0},mode=p.def.modes.find(m=>m.id===row.mode),live=projection.active.find(e=>e.row.sourceId===row.sourceId&&e.mode);
-  return {sourceId:p.source.id,name:p.def.name,level:p.level,modeName:mode?.name??'Normal',active:!!live,problem:row.problem??(p.control&&row.mode!=='normal'&&!row.controlPaid?'Controle Total: regularize a ativação.':''),safe:p.control?'Uma cena':Math.max(0,1+p.level-row.turns)+' turnos seguros',control:p.control,
+  const resolvedImg=(p.source.img&&!p.source.img.startsWith('icons/svg/'))?p.source.img:'systems/sns-v14-dev/assets/library/pf2e/icons/spells/fireball.webp';
+  return {sourceId:p.source.id,itemId:p.source.id,img:resolvedImg,name:p.def.name,level:p.level,modeName:mode?.name??'Normal',active:!!live,problem:row.problem??(p.control&&row.mode!=='normal'&&!row.controlPaid?'Controle Total: regularize a ativação.':''),safe:p.control?'Uma cena':Math.max(0,1+p.level-row.turns)+' turnos seguros',control:p.control,
    modes:p.def.modes.map(m=>({id:m.id,name:m.name,selected:m.id===row.mode,disabled:p.level<m.minLevel||m.control&&!p.control||m.rank>(mode?.rank??0)+1,action:m.rank>(mode?.rank??0)?m.action:'Livre'})),
    tails:p.def.tails.filter(t=>t.level<=p.level&&(!p.def.falseBijuu||t.count<=(p.source.flags?.[ns]?.falseBijuuTails??1))).map(t=>({...t,selected:t.count===row.tails})),levels:Array.from({length:Math.max(0,p.level-1)},(_,i)=>({value:i+2,selected:i+2===row.usedLevel})),
    buffs:p.def.buffs.map(b=>({id:b.id,name:b.name,active:row.buffs.includes(b.id),disabled:!row.buffs.includes(b.id)&&(p.level<b.minLevel||!hasVaporArmor(actor,p.def)||b.incompatibleModes.includes(row.mode)),cost:b.steps?.filter(s=>s.level<=p.level).at(-1)?.cost??b.cost})),

@@ -60,5 +60,5 @@ export async function rollSupportAttack(root,item,key){
  if(!choice)return;const profile=weaponDamageProfile(actor,item,key);if(!profile?.blade||profile.blade.rootUuid!==root.uuid)throw Error('A técnica não está mais disponível.');
  const uuid=await declareDefenses(actor,item,profile,targets);if(uuid===null)return;
  const roll=await new foundry.dice.Roll(choice.spec.formula).evaluate(),packet=damageSnapshot(actor,item,profile,targets,roll,choice.spec);if(uuid)packet.defenseRequestUuid=uuid;
- return roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor(choice.spec,{traits:attackTraitLabels(item)}),flags:{[ns]:{damageUse:packet,check:{actorImg:actor.img,key}}}},{messageMode:choice.messageMode});
+ return roll.toMessage({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),flavor:checkFlavor(choice.spec,{traits:attackTraitLabels(item)}),flags:{[ns]:{messageMode:choice.messageMode,damageUse:packet,check:{actorImg:actor.img,key}}}},{messageMode:choice.messageMode});
 }

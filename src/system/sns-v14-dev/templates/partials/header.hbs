@@ -4,6 +4,6 @@
     <small>FICHA NINJA · SNS</small>
   </div>
   <div class="level">
-    <label>NC<button type="button" class="sns-level-button" data-action="showEvolution" aria-label="Nível de campanha {{source.nc}} · abrir evolução" data-tooltip="Abrir evolução e conferir os novos pontos">{{source.nc}}</button></label>
+    <label>NC<button type="button" class="sns-level-button" data-action="showEvolution" aria-label="{{ncActionTooltip}}" data-tooltip="{{ncActionTooltip}}">{{source.nc}}</button>{{#if ncAlertCount}}<span class="sns-nc-alert" title="{{ncActionTooltip}}" aria-hidden="true">{{ncAlertCount}}</span>{{/if}}</label>
   </div>
 </header>

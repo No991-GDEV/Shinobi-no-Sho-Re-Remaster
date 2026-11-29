@@ -1,6 +1,7 @@
 import {ITEM_AUTOMATION_PROFILES} from '../data/item-automation-profiles.mjs';
 import {EFFECT_TARGETS,validateEffectRules} from './effect-item-rules.mjs';
 import {recordedSkillLevel} from './recorded-skill-level.mjs';
+import {displayItemArt} from './item-art.mjs';
 
 // Keep top-level imports restricted to leaf modules to prevent ESM init cycles
 // when characteristic-effects.mjs and kernel.mjs are loaded.
@@ -86,6 +87,7 @@ function rulesToModifiers(rules,sourceId,sourceName){
 export function itemPassiveModifiers(actor){
  const out=[];
  for(const item of actor?.items??[]){
+  if(Array.isArray(item.system?.rules)&&item.system.rules.length)continue;
   const auto=itemAutomationFor(item);if(!auto)continue;
   if(auto.passiveRules?.length&&isItemPassiveActive(item)){
    out.push(...rulesToModifiers(auto.passiveRules,itemIdOf(item),item.name));
@@ -101,8 +103,9 @@ export function itemPassiveModifiers(actor){
 }
 
 export function itemPassiveHardness(actor){
- let max=0;
+ let max=Number(actor?.synthetics?.hardness??0)||0;
  for(const item of actor?.items??[]){
+  if(Array.isArray(item.system?.rules)&&item.system.rules.length)continue;
   const auto=itemAutomationFor(item);if(!auto)continue;
   const check=rules=>{try{for(const r of validateEffectRules(rules))if(r.target==='hardness')max=Math.max(max,r.value);}catch{}};
   if(auto.passiveRules?.length&&isItemPassiveActive(item))check(auto.passiveRules);
@@ -128,7 +131,8 @@ export function actorItemActivations(actor){
    const rules=currentStage?currentStage.rules:(t.rules??[]);
    rows.push({
     id:t.key,kind:'toggle',itemId,sourceId:itemId,sourceName:item.name,
-    sourceImg:item.img&&item.img!=='icons/svg/item-bag.svg'?item.img:'icons/svg/aura.svg',
+    img:displayItemArt(item),
+    sourceImg:displayItemArt(item),
     label:t.label||item.name,active,action:t.action||'Livre',duration:t.duration||'Sustentada',
     cost,costLabel:String(cost),summary:formatAutomationRules(rules),note:t.note||'',
     stages:stages?stages.map(s=>({id:s.id,label:s.label,cost:s.cost,summary:formatAutomationRules(s.rules),selected:s.id===(currentStage?.id)})):null,
@@ -140,7 +144,8 @@ export function actorItemActivations(actor){
    const q=auto.quickAction;
    rows.push({
     id:q.key,kind:'action',itemId,sourceId:itemId,sourceName:item.name,
-    sourceImg:item.img&&item.img!=='icons/svg/item-bag.svg'?item.img:'icons/svg/dice-target.svg',
+    img:displayItemArt(item),
+    sourceImg:displayItemArt(item),
     label:q.label||item.name,active:false,action:q.action||'Padrão',duration:'Instantânea',
     cost:q.cost??0,costLabel:String(q.cost??0),summary:q.note||'',note:''
    });
@@ -150,7 +155,8 @@ export function actorItemActivations(actor){
    const c=resolveItemChargePool(actor,item,auto.chargePool);
    rows.push({
     id:c.key,kind:'charge',itemId,sourceId:itemId,sourceName:item.name,
-    sourceImg:item.img&&item.img!=='icons/svg/item-bag.svg'?item.img:'icons/svg/chest.svg',
+    img:displayItemArt(item),
+    sourceImg:displayItemArt(item),
     label:c.label,active:c.value>0,action:`${c.value} / ${c.max} ${c.unit}`,duration:c.rechargeLabel,
     cost:0,costLabel:'0',summary:c.note,note:'',charge:c
    });
@@ -237,7 +243,8 @@ export async function toggleItemActivation(actor,itemId,stageId=''){
  await actor.update(patch);
  const summary=formatAutomationRules(stage.rules??[]);
  const title=stages&&nextActive?`${t.label} · ${stage.label}`:t.label;
- await foundry.documents.ChatMessage.create({
+ const {createChatCard}=await import('./message-mode.mjs');
+ await createChatCard({
   speaker:foundry.documents.ChatMessage.getSpeaker({actor}),
   content:`<div class="sns-activation-card"><header><img src="${escapeHtml(item.img||'icons/svg/aura.svg')}" alt=""><div><strong>${escapeHtml(title)}</strong><span>${nextActive?'Ativado':'Encerrado'}</span></div></header><div class="sns-activation-facts"><span>${escapeHtml(t.action||'Livre')}</span><span>Chakra ${nextActive?cost:0}</span><span>${escapeHtml(t.duration||'Sustentada')}</span></div>${summary?`<p>${escapeHtml(summary)}</p>`:''}${t.note?`<p><small>${escapeHtml(t.note)}</small></p>`:''}</div>`,
   flags:{[ns]:{itemActivation:{key:t.key,itemId:item.id,active:nextActive,stageId:nextStageId,cost:nextActive?cost:0}}}
@@ -255,6 +262,7 @@ export async function runItemQuickAction(actor,itemId){
   if(!Number.isInteger(chakra)||chakra<cost)return ui.notifications.warn(`Chakra insuficiente (${chakra??'—'}/${cost}) para usar ${q.label}.`);
   nextChakra=chakra-cost;
  }
+ const {createChatCard,rollMessageMode}=await import('./message-mode.mjs');
  const mode=q.mode||'none';
  if(mode.startsWith('attack:')||mode==='check'){
   const key=mode==='check'?(q.checkKey||'attribute:esp'):mode.slice(7);
@@ -270,20 +278,21 @@ export async function runItemQuickAction(actor,itemId){
    dialog=await SnsCheckDialog.promptRecorded(actor,{key,name:q.label,precision,die:'2d8'});
   }
   if(!dialog)return;
+  const messageMode=rollMessageMode(dialog.messageMode);
   if(nextChakra!==null)await actor.update({'system.resources.chakra.value':nextChakra});
-  const roll=await rollWithLegado(actor,dialog.spec,{kind:mode.startsWith('attack:')?'attack':'test'});
+  const roll=await rollWithLegado(actor,dialog.spec,{kind:mode.startsWith('attack:')?'attack':'test',messageMode});
   const baseDamage=q.baseFormula==='halfFor'?Math.ceil((actor.system.attributes?.for??0)/2)+(q.bonus??0):(Number.isInteger(q.base)?q.base:null);
   const extra=baseDamage!==null?`<p>Dano base de referência: <strong>${baseDamage}</strong></p>`:'';
   return roll.toMessage({
    speaker:foundry.documents.ChatMessage.getSpeaker({actor}),
    flavor:`<div class="sns-activation-card"><header><img src="${escapeHtml(item.img||'icons/svg/dice-target.svg')}" alt=""><div><strong>${escapeHtml(q.label)}</strong><span>${escapeHtml(item.name)}</span></div></header><div class="sns-activation-facts"><span>${escapeHtml(q.action||'Padrão')}</span><span>Chakra ${cost}</span></div>${extra}${q.note?`<p>${escapeHtml(q.note)}</p>`:''}</div>`+checkFlavor(dialog.spec,{compact:true}),
-   flags:{[ns]:{check:{actorImg:actor.img,key},itemQuickAction:{itemId:item.id,key:q.key}}}
-  },{messageMode:dialog.messageMode});
+   flags:{[ns]:{messageMode,check:{actorImg:actor.img,key},itemQuickAction:{itemId:item.id,key:q.key}}}
+  },{messageMode});
  }
  if(nextChakra!==null)await actor.update({'system.resources.chakra.value':nextChakra});
  const dc=q.dcFormula==='6+int'?6+(actor.system.attributes?.int??0):(Number.isInteger(q.dc)?q.dc:null);
  const dcText=dc!==null?` · Resistência Dif ${dc}`:'';
- return foundry.documents.ChatMessage.create({
+ return createChatCard({
   speaker:foundry.documents.ChatMessage.getSpeaker({actor}),
   content:`<div class="sns-activation-card"><header><img src="${escapeHtml(item.img||'icons/svg/dice-target.svg')}" alt=""><div><strong>${escapeHtml(q.label)}</strong><span>${escapeHtml(item.name)}</span></div></header><div class="sns-activation-facts"><span>${escapeHtml(q.action||'Padrão')}</span><span>Chakra ${cost}</span>${dcText?`<span>${escapeHtml(dcText.slice(3))}</span>`:''}</div>${q.note?`<p>${escapeHtml(q.note)}</p>`:''}</div>`,
   flags:{[ns]:{itemQuickAction:{itemId:item.id,key:q.key}}}

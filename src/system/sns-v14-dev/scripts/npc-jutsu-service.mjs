@@ -1,5 +1,6 @@
 import {runCastStep} from './cast-undo-service.mjs';
 import {assertCastActive} from './cast-undo-core.mjs';
+import {createChatCard,inheritMessageMode,rollMessageMode} from './message-mode.mjs';
 import {weaponCheckComponents} from './weapon-checks.mjs';
 import {rollWithLegado} from './legado-fortune.mjs';
 import {checkComponents} from './roll-components.mjs';
@@ -21,6 +22,8 @@ import {techniqueCard} from './technique-card.mjs';
 import {chooseNpcCast} from './npc-cast-dialog.mjs';
 import {damageSnapshot,damageTargets,jutsuDamageProfile} from './damage-source.mjs';
 import {prepareProjectilePacket} from './projectile-allocation.mjs';
+import {prepareAttackDefense} from './module/system/action/defense-flow.mjs';
+import {applySyntheticsToDamageProfile} from './module/system/action/strike.mjs';
 import {resolveSpecialResource,specialResourceChange} from './special-resources.mjs';
 import {transplantSources} from './characteristic-effects.mjs';
 import {effectiveRuleItem} from './jutsu-rule-text.mjs';
@@ -90,7 +93,7 @@ export async function useNpcJutsu(actor,item){
   const cast={version:1,undoVersion:1,params:structuredClone(choice.custom),actorUuid:actor.uuid,itemUuid:item.uuid,plan,status:'pending',targets:selectedTargets,saves:{},pendingUse:!plan.mode.startsWith('attack:')?use:null};
   const packet=packetFor(actor,item,plan,projection,targets);
   const escape=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-  const message=await msgClass().create({speaker:msgClass().getSpeaker({actor}),content:techniqueCard(item,projection,use)+(plan.useNote?'<p>'+escape(plan.useNote)+'</p>':'')+(plan.visionCost?'<p>Visão '+plan.visionCost+'</p>':'')+(plan.legado?.mimicCost?'<p>Mímica '+plan.legado.mimicCost+' PM</p>':'')+(plan.clay?'<p class="sns-npc-material">Argila: '+plan.clay+' bomba(s).</p>':''),flags:{[ns]:{npcJutsuCast:cast,areaUse:plan.areas,...(packet&&plan.mode==='save'?{damageUse:packet}:{}),check:{actorImg:actor.img,key:'jutsu'}}}});
+  const message=await createChatCard({speaker:msgClass().getSpeaker({actor}),content:techniqueCard(item,projection,use)+(plan.useNote?'<p>'+escape(plan.useNote)+'</p>':'')+(plan.visionCost?'<p>Visão '+plan.visionCost+'</p>':'')+(plan.legado?.mimicCost?'<p>Mímica '+plan.legado.mimicCost+' PM</p>':'')+(plan.clay?'<p class="sns-npc-material">Argila: '+plan.clay+' bomba(s).</p>':''),flags:{[ns]:{npcJutsuCast:cast,areaUse:plan.areas,...(packet&&plan.mode==='save'?{damageUse:packet}:{}),check:{actorImg:actor.img,key:'jutsu'}}}},{cls:msgClass()});
   await completeNpcCast(message);return message;
  }catch(error){ui.notifications.warn(error.message);}finally{busy.delete(lockKey);}
 }
@@ -140,18 +143,19 @@ export function npcVisionPayment(actor,plan,options={}){
  const changed=specialResourceChange(actor,row,row.value-plan.visionCost,'Uso de '+plan.name,options);
  return {patch:{'system.specialResources':rows.map(r=>r===row?changed:r)},spent:plan.visionCost};
 }
-async function promptRoll(actor,key,title,adjustment=0){
- if(actor.type==='shinobi'){const rows=adjustment?[...checkComponents(actor.system.toObject(),key,characteristicEffects(actor)),{id:'technique-rule',label:'Regra da técnica',value:adjustment,type:'technique',enabled:true}]:null;return SnsCheckDialog.prompt(actor,key,title,rows);}
+async function promptRoll(actor,key,title,adjustment=0,{messageMode}={}){
+ if(actor.type==='shinobi'){const rows=adjustment?[...checkComponents(actor.system.toObject(),key,characteristicEffects(actor)),{id:'technique-rule',label:'Regra da técnica',value:adjustment,type:'technique',enabled:true}]:null;return SnsCheckDialog.prompt(actor,key,title,rows,{messageMode});}
  const precision=key.startsWith('attribute:')?actor.system.attributes[key.slice(10)]:key.startsWith('skill:')?actor.system.recordedSkills?.find(s=>s.key===key.slice(6))?.precision:actor.system.stats[key];
  if(!Number.isInteger(precision))throw Error('Precisão não informada para '+key+'.');
- return SnsCheckDialog.promptRecorded(actor,{key,name:title,precision,die:'2d8',techniqueAdjustment:adjustment,techniqueLabel:'Regra de '+title});
+ return SnsCheckDialog.promptRecorded(actor,{key,name:title,precision,die:'2d8',techniqueAdjustment:adjustment,techniqueLabel:'Regra de '+title},null,{messageMode});
 }
 export async function rollNpcTechniqueCheck(message,index){
  assertCastActive(message);
  const cast=flag(message),actor=await fromUuid(cast?.actorUuid),check=cast?.plan.checks?.[index];
  if(!owns(actor)||!['paid','attacked'].includes(cast.status)||!check||!RESISTANCE_KEYS.some(r=>r.key===check.key)&&!['cc','cd','lm'].includes(check.key))return;
- const dialog=await promptRoll(actor,check.key,check.label,check.adjustment??0);if(!dialog)return;
- const roll=await rollWithLegado(actor,dialog.spec),outcome=Number.isFinite(check.dc)?versusDifficulty(rolledCheck(roll,dialog.spec),check.dc):null;return roll.toMessage({speaker:msgClass().getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{[ns]:{check:{actorImg:actor.img,key:check.key},...(outcome?{testOutcome:{dc:check.dc,result:outcome}}:{}),npcTechniqueCheck:{parentUuid:message.uuid,key:check.key}}}},{messageMode:dialog.messageMode});
+ const dialog=await promptRoll(actor,check.key,check.label,check.adjustment??0,{messageMode:inheritMessageMode(message)});if(!dialog)return;
+ const messageMode=rollMessageMode(dialog.messageMode);
+ const roll=await rollWithLegado(actor,dialog.spec,{messageMode}),outcome=Number.isFinite(check.dc)?versusDifficulty(rolledCheck(roll,dialog.spec),check.dc):null;return roll.toMessage({speaker:msgClass().getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{[ns]:{messageMode,check:{actorImg:actor.img,key:check.key},...(outcome?{testOutcome:{dc:check.dc,result:outcome}}:{}),npcTechniqueCheck:{parentUuid:message.uuid,key:check.key}}}},{messageMode});
 }
 export async function attackNpcCast(message){
  assertCastActive(message);
@@ -160,18 +164,20 @@ export async function attackNpcCast(message){
  busy.add(message.uuid);
  try{
   const blocked=illusionActionBlock(actor,{attack:true})||techniqueRestriction(actor,item);if(blocked)throw Error(blocked);
-  const key=cast.plan.mode.slice(7),precision=cast.plan.legado?.attackPrecision==='perception'?Number.isInteger(actor.system.bases?.lm)?actor.system.bases.lm+actor.system.attributes.per:actor.system.statsOriginal?.lm??actor.system.stats?.lm:null,weapon=actor.items.get(cast.plan.weaponId??cast.plan.legado?.weaponId),dialog=weapon?(actor.type==='shinobi'?await SnsCheckDialog.prompt(actor,key,item.name,weaponCheckComponents(actor.system.toObject(),key,weapon,actor.items)):await SnsCheckDialog.promptRecorded(actor,{key,name:item.name,precision:actor.system.stats[key],die:'2d8'},weaponCheckComponents(actor.system.toObject(),key,weapon,actor.items))):Number.isInteger(precision)?await SnsCheckDialog.promptRecorded(actor,{key,name:item.name,precision,die:'2d8'}):await promptRoll(actor,key,item.name,cast.plan.testAdjustment??0);if(!dialog)return;
+  const defaultMode=inheritMessageMode(message);
+  const key=cast.plan.mode.slice(7),precision=cast.plan.legado?.attackPrecision==='perception'?Number.isInteger(actor.system.bases?.lm)?actor.system.bases.lm+actor.system.attributes.per:actor.system.statsOriginal?.lm??actor.system.stats?.lm:null,weapon=actor.items.get(cast.plan.weaponId??cast.plan.legado?.weaponId),dialog=weapon?(actor.type==='shinobi'?await SnsCheckDialog.prompt(actor,key,item.name,weaponCheckComponents(actor.system.toObject(),key,weapon,actor.items),{messageMode:defaultMode}):await SnsCheckDialog.promptRecorded(actor,{key,name:item.name,precision:actor.system.stats[key],die:'2d8'},weaponCheckComponents(actor.system.toObject(),key,weapon,actor.items),{messageMode:defaultMode})):Number.isInteger(precision)?await SnsCheckDialog.promptRecorded(actor,{key,name:item.name,precision,die:'2d8'},null,{messageMode:defaultMode}):await promptRoll(actor,key,item.name,cast.plan.testAdjustment??0,{messageMode:defaultMode});if(!dialog)return;
+  const messageMode=rollMessageMode(dialog.messageMode);
   const userTargets=Array.from(game.user.targets??[]);
   const targets=userTargets.length?userTargets:(await Promise.all((cast.targets??[]).map(async t=>({actor:await fromUuid(t.uuid),name:t.name})))).filter(t=>t.actor);
   const projection=asProjection(cast.plan,item),packet=packetFor(actor,item,cast.plan,projection,targets);
+  if(packet?.profile)packet.profile=applySyntheticsToDamageProfile(actor,packet.profile);
   if(!await prepareProjectilePacket(packet))return;
-  const {declareJutsuDefenses}=await import('./pre-defense.mjs');
-  const defense=await declareJutsuDefenses(actor,item,packet?.profile,targets);if(defense===null)return;
+  const defensePrep=await prepareAttackDefense(actor,item,packet?.profile,targets,{messageMode,useJutsuPreDefense:true});if(defensePrep===null)return;
   if(!['paid','attacked'].includes(flag(message).status))return;assertCastActive(message);
-  const roll=await rollWithLegado(actor,dialog.spec,{kind:'attack'}),attack=rolledCheck(roll,dialog.spec);
-  if(packet){packet.attack=attack;if(defense)packet.defenseRequestUuid=defense;}
+  const roll=await rollWithLegado(actor,dialog.spec,{kind:'attack',messageMode}),attack=rolledCheck(roll,dialog.spec);
+  if(packet){packet.attack=attack;if(defensePrep.defenseRequestUuid)packet.defenseRequestUuid=defensePrep.defenseRequestUuid;if(defensePrep.postRollDefense)packet.postRollDefense=true;}
   const original=jutsuProjection(item,{usedLevel:cast.plan.level}),use=npcUseSnapshot(actor,item,original,targets);if(use)use.attack=attack;
-  const child=await roll.toMessage({speaker:msgClass().getSpeaker({actor}),flavor:techniqueCard(item,projection,use)+checkFlavor(dialog.spec,{compact:true}),flags:{[ns]:{...(packet?{damageUse:packet}:{}),...(use?{jutsuUse:use}:{}),npcCastParent:message.uuid,check:{actorImg:actor.img,key}}}},{messageMode:dialog.messageMode});
+  const child=await roll.toMessage({speaker:msgClass().getSpeaker({actor}),flavor:techniqueCard(item,projection,use)+checkFlavor(dialog.spec,{compact:true}),flags:{[ns]:{...(packet?{damageUse:packet}:{}),...(use?{jutsuUse:use}:{}),messageMode,npcCastParent:message.uuid,check:{actorImg:actor.img,key}}}},{messageMode});
   await message.update({['flags.'+ns+'.npcJutsuCast.status']:'attacked',['flags.'+ns+'.npcJutsuCast.attackUuid']:child.uuid,['flags.'+ns+'.npcJutsuCast.targets']:damageTargets(targets)});
   if(use)await (await import('./jutsu-application.mjs')).afterJutsuMessage(child);
   return child;
@@ -182,7 +188,7 @@ export async function rollNpcSave(message,target,key){
  const cast=flag(message),busyKey=message.uuid+'|'+target.uuid;
  if(!cast||cast.status!=='paid'||!owns(target)||!cast.targets.some(t=>t.uuid===target.uuid)||!cast.plan.saveKeys.includes(key)||cast.saves[target.uuid.replaceAll('.','~')]&&!legadoMayReroll(cast,target)||saveBusy.has(busyKey))return;
  saveBusy.add(busyKey);
- try{const dialog=await promptRoll(target,key,'Resistência · '+cast.plan.name);if(!dialog)return;const roll=await rollWithLegado(target,dialog.spec),result=rolledCheck(roll,dialog.spec),dc=npcSaveDifficulty(cast,target),outcome=versusDifficulty(result,dc);return roll.toMessage({speaker:msgClass().getSpeaker({actor:target}),flavor:checkFlavor(dialog.spec),flags:{[ns]:{npcJutsuSave:{parentUuid:message.uuid,targetUuid:target.uuid,key,roll:result,...(legadoMayReroll(cast,target)?{reroll:true}:{})},testOutcome:{dc,result:outcome},check:{actorImg:target.img,key}}}},{messageMode:dialog.messageMode});}finally{saveBusy.delete(busyKey);}
+ try{const dialog=await promptRoll(target,key,'Resistência · '+cast.plan.name,0,{messageMode:inheritMessageMode(message)});if(!dialog)return;const messageMode=rollMessageMode(dialog.messageMode),roll=await rollWithLegado(target,dialog.spec,{messageMode}),result=rolledCheck(roll,dialog.spec),dc=npcSaveDifficulty(cast,target),outcome=versusDifficulty(result,dc);return roll.toMessage({speaker:msgClass().getSpeaker({actor:target}),flavor:checkFlavor(dialog.spec),flags:{[ns]:{messageMode,npcJutsuSave:{parentUuid:message.uuid,targetUuid:target.uuid,key,roll:result,...(legadoMayReroll(cast,target)?{reroll:true}:{})},testOutcome:{dc,result:outcome},check:{actorImg:target.img,key}}}},{messageMode});}finally{saveBusy.delete(busyKey);}
 }
 export async function rollFreeNpcSave(message,key){
  assertCastActive(message);
@@ -197,9 +203,9 @@ export async function rollFreeNpcSave(message,key){
   actor=actors.find(a=>a.id===id);if(!actor)return;
  }
  if(!actor.isOwner)return;
- const dialog=await promptRoll(actor,key,'Resistência · '+cast.plan.name);if(!dialog)return;
- const roll=await rollWithLegado(actor,dialog.spec),result=rolledCheck(roll,dialog.spec),dc=npcSaveDifficulty(cast,actor),outcome=versusDifficulty(result,dc);
- return roll.toMessage({speaker:msgClass().getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{[ns]:{npcFreeSave:{parentUuid:message.uuid,key},testOutcome:{dc,result:outcome},check:{actorImg:actor.img,key}}}},{messageMode:dialog.messageMode});
+ const dialog=await promptRoll(actor,key,'Resistência · '+cast.plan.name,0,{messageMode:inheritMessageMode(message)});if(!dialog)return;
+ const messageMode=rollMessageMode(dialog.messageMode),roll=await rollWithLegado(actor,dialog.spec,{messageMode}),result=rolledCheck(roll,dialog.spec),dc=npcSaveDifficulty(cast,actor),outcome=versusDifficulty(result,dc);
+ return roll.toMessage({speaker:msgClass().getSpeaker({actor}),flavor:checkFlavor(dialog.spec),flags:{[ns]:{messageMode,npcFreeSave:{parentUuid:message.uuid,key},testOutcome:{dc,result:outcome},check:{actorImg:actor.img,key}}}},{messageMode});
 }
 export async function updateNpcTargets(message){
  assertCastActive(message);

@@ -108,7 +108,7 @@ const EQUIPMENT_CATEGORIES = ["weapons", "armor", "equipment", "consumables", "a
 
 function itemsOf(view) {
   return asArray(view.items).map(i => ({
-    id: i.id ?? null, name: String(i.name ?? ""), img: i.img ?? "",
+    id: i.id ?? null, name: String(i.displayName || i.name || ""), img: i.img ?? "",
     category: i.category ?? null, level: i.level ?? null
   }));
 }
