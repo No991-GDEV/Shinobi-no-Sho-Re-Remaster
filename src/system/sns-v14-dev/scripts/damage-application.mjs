@@ -1,6 +1,6 @@
 import {legadoSusanoo,legadoState} from './legado-core.mjs';
 import {supportHardnessRecords} from './support-core.mjs';
-import {damageCalculation,damageResources,damageInputsSignature,latestDamage} from './damage-core.mjs';
+import {damageCalculation,damageResources,damageInputsSignature,latestDamage,criticalSpecializationEffects,dismembermentOptions} from './damage-core.mjs';
 import {effectiveHardness} from './transformation-core.mjs';
 import {ARMOR_DAMAGE_PROFILES} from '../data/damage-profiles.mjs';
 const pending=new WeakSet();
@@ -39,11 +39,13 @@ export async function applyDamage(actor,{requestKey,source='',sourceUuid='',spec
   const armor=armorProtection(actor),signature=damageInputsSignature(actor,armor.id);
   if(expectedSignature!==null&&expectedSignature!==signature)throw Error('Vitalidade ou proteção mudou. Recalcule o dano antes de aplicar.');
   if(armor.id&&(!Number.isInteger(armor.value)||!Number.isInteger(armor.max)||armor.value<0||armor.value>armor.max))throw Error('Registre a absorção atual da armadura antes de aplicar dano.');
-  const calculation=damageCalculation({...spec,hardness:effectiveHardness(actor)});
+  const calculation=damageCalculation({...spec,hardness:effectiveHardness(actor),attackKind:spec.attackKind||decision?.attackKind||''});
+  const criticalSpec=criticalSpecializationEffects({weaponDamageType:spec.weaponDamageType||decision?.weaponDamageType||'',effectiveBase:calculation.effectiveBase,grade:calculation.grade,nature:calculation.nature});
+  const dismemberment=dismembermentOptions({natural:decision?.natural??0,grade:calculation.grade,nature:calculation.nature});
   const resources=damageResources(calculation,{vitality:actor.system.resources.vitality.value,temp:actor.system.resources.vitality.temp??0,absorption:spec.ignoreArmor?0:armor.value});
   const id=foundry.utils.randomID(),state=actor.system.damageState??{},pools=Array.from(state.armorPools??[]).map(p=>({...p}));
   if(armor.id&&!armor.virtual&&!spec.ignoreArmor)pools.find(p=>p.itemId===armor.id).value=resources.after.absorption;
-  const record={version:1,id,requestKey,status:'applied',source,sourceUuid,actorUuid:actor.uuid,sequence:Math.max(0,...latestDamage(actor).map(e=>e.sequence))+1,previousHead:state.head??'',externalRevision:state.externalRevision??0,armorId:spec.ignoreArmor?'':armor.id,virtualArmor:!spec.ignoreArmor&&!!armor.virtual,...(!spec.ignoreArmor&&armor.virtual?{susanooBefore:structuredClone(legadoState(actor).susanoo)}:{}),armorName:armor.name,armorMax:armor.max,armorSource:armor.source??'',hardnessSource:[...(state.hardness===calculation.hardness&&state.hardnessSource?[state.hardnessSource]:[]),...supportHardnessRecords(actor).filter(r=>r.hardness===calculation.hardness).map(r=>r.name)].join(' · '),supportHardness:supportHardnessRecords(actor),calculation,resources,decision:structuredClone(decision),user:game.user.id,at:new Date().toISOString()};
+  const record={version:1,id,requestKey,status:'applied',source,sourceUuid,actorUuid:actor.uuid,sequence:Math.max(0,...latestDamage(actor).map(e=>e.sequence))+1,previousHead:state.head??'',externalRevision:state.externalRevision??0,armorId:spec.ignoreArmor?'':armor.id,virtualArmor:!spec.ignoreArmor&&!!armor.virtual,...(!spec.ignoreArmor&&armor.virtual?{susanooBefore:structuredClone(legadoState(actor).susanoo)}:{}),armorName:armor.name,armorMax:armor.max,armorSource:armor.source??'',hardnessSource:[...(state.hardness===calculation.hardness&&state.hardnessSource?[state.hardnessSource]:[]),...supportHardnessRecords(actor).filter(r=>r.hardness===calculation.hardness).map(r=>r.name)].join(' · '),supportHardness:supportHardnessRecords(actor),calculation,resources,criticalSpec,dismemberment,decision:structuredClone(decision),user:game.user.id,at:new Date().toISOString()};
   if(!mayResolveDamage())throw Error('O mestre ativo mudou. Reabra a aplicação.');
   // One actor document write holds resource values, pool balance and the durable ledger together.
   await actor.update({'system.resources.vitality.value':resources.after.vitality,...(actor.type==='shinobi'?{'system.resources.vitality.temp':resources.after.temp}:{}),'system.damageState.head':id,'system.damageState.armorPools':pools,...(armor.virtual&&!spec.ignoreArmor?{'flags.sns-v14-dev.legado.susanoo.value':resources.after.absorption,...(resources.after.absorption===0?{'flags.sns-v14-dev.legado.susanoo.active':false,'flags.sns-v14-dev.legado.susanoo.destroyed':true}:{})}:{}),['flags.sns-v14-dev.damageLedger.'+id]:record},{snsDamageOperation:true});

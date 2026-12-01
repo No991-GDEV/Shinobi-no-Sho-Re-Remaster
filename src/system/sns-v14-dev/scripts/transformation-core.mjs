@@ -4,13 +4,25 @@ import {legadoSusanoo,legadoState,hasLegado} from './legado-core.mjs';
 import {supportHardness} from './support-core.mjs';
 import {SKILLS} from './rules.mjs';
 import {conditionHaste,conditionMovement} from './condition-effects.mjs';
-import {TRANSFORMATION_PROFILES} from '../data/transformation-profiles.mjs';
+import {TRANSFORMATION_PROFILES,ADVANCED_TRANSFORMATION_PROFILES} from '../data/transformation-profiles.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
 export const transformationState=actor=>actor?.flags?.['sns-v14-dev']?.transformations??{version:1,entries:[],events:{}};
 export const canControlTransformation=(actor,user=globalThis.game?.user)=>!!user?.isGM||!transformationState(actor).entries.some(r=>r.playerLocked);
 const list=actor=>Array.from(actor?.items??[]);
 const highest=(steps,level)=>steps?.filter(s=>s.level<=level).at(-1);
 export function transformationSources(actor){
- return Object.values(TRANSFORMATION_PROFILES).flatMap(def=>list(actor).filter(i=>i.type==='power'&&i.system.contentId===def.sourceId&&(def.falseBijuu?list(actor).some(o=>o.system.contentId===def.originId):i.system.details?.accessRule==='jinchuuriki'&&i.system.choice?.key==='gobi'&&list(actor).some(o=>o.system.contentId===def.originId&&o.system.details?.accessRule==='gobi-gobi-futton'))).map(source=>({def,source,level:source.system.level,control:source.system.level>=def.controlLevel&&source.flags?.['sns-v14-dev']?.delayControl!==true})));
+ const allBijuus=ruleEnabled('featureAllBijuuTransformations');
+ return Object.values(TRANSFORMATION_PROFILES).flatMap(def=>{
+  if(!allBijuus&&def.bijuuKey&&def.bijuuKey!=='gobi')return [];
+  return list(actor).filter(i=>{
+   if(i.type!=='power'||i.system.contentId!==def.sourceId)return false;
+   if(def.falseBijuu)return list(actor).some(o=>o.system.contentId===def.originId);
+   if(i.system.details?.accessRule!=='jinchuuriki')return false;
+   const choiceKey=i.system.choice?.key;
+   if(def.bijuuKey&&choiceKey!==def.bijuuKey)return false;
+   return list(actor).some(o=>o.system.contentId===def.originId&&(!def.accessRule||o.system.details?.accessRule===def.accessRule));
+  }).map(source=>({def,source,level:source.system.level,control:source.system.level>=def.controlLevel&&source.flags?.['sns-v14-dev']?.delayControl!==true}));
+ });
 }
 export function profileFor(actor,id){return transformationSources(actor).find(p=>p.source.id===id);}
 export function transformationRecord(actor,id){return transformationState(actor).entries.find(e=>e.sourceId===id);}
@@ -42,7 +54,8 @@ export function transformationProjection(actor){
    result.active.push({row,profile,buff});
   }
   // The inherited elemental technique is available outside the main modes too.
-  if(!def.falseBijuu&&level>=2)for(const id of ['boil',...(live&&mode.id==='presence'&&control?['partial']:[])]){const t=def.techniques.find(t=>t.id===id&&t.minLevel<=level);if(t)result.grants.push({...t,sourceId:source.id,sourceName:source.name,level,row,profile,grantId:source.id+'~'+t.id});}
+  const inherentId=def.inherentTechniqueId||(def.id==='gobi'?'boil':'');
+  if(!def.falseBijuu&&level>=2&&inherentId)for(const id of [inherentId,...(live&&mode.id==='presence'&&control?['partial']:[])]){const t=def.techniques.find(t=>t.id===id&&t.minLevel<=level);if(t)result.grants.push({...t,sourceId:source.id,sourceName:source.name,level,row,profile,grantId:source.id+'~'+t.id});}
  }
  if(hasVaporArmor(actor,TRANSFORMATION_PROFILES.gobi)&&!result.armorPenaltyExempt)for(const target of ['esq','attribute:agi','skill:acrobacia','skill:atletismo','skill:escapar','skill:furtividade'])result.effects.push({kind:'flatModifier',target,value:-4,sourceId:'vapor-armor',sourceName:'Armadura a Vapor',rule:'armorPenalty'});
  if(result.accelerated)result.effects.push({kind:'condition',key:'acelerado',sourceId:'transformation',sourceName:'Transformação',scope:'none',degree:0,slow:false,automated:true});
@@ -56,7 +69,24 @@ export const flatEffect=(effects,key)=>effects.filter(e=>e.kind==='flatModifier'
 export function effectiveAttribute(actor,key,scope='all'){
  const base=key==='for'&&legadoState(actor).active?.hachiman&&hasLegado(actor,'hachiman-hidari')?actor.system.attributes?.esp:actor.system.attributes?.[key];return Number.isInteger(base)?base+attributeEffect([...transformationProjection(actor).effects,...effectItemModifiers(actor)],key,scope):base;
 }
-export const effectiveHardness=actor=>Math.max(effectItemHardness(actor),itemPassiveHardness(actor),legadoSusanoo(actor)?.hardness??0,actor.system.damageState?.hardness??0,transformationProjection(actor).hardness,hasVaporArmor(actor,TRANSFORMATION_PROFILES.gobi)?2:0,supportHardness(actor));
+export function advancedFormHardness(actor){
+ const adv=actor?.flags?.['sns-v14-dev']?.advancedTransformations;
+ if(!adv)return 0;
+ let h=0;
+ if(ruleEnabled('featureSenjutsuSenninkaEngine')){
+  if(adv.senjutsu?.active)h=Math.max(h,ADVANCED_TRANSFORMATION_PROFILES.senjutsu.hardnessBonus||0);
+  if(adv.senninka?.active&&adv.senninka.stage){
+   const st=ADVANCED_TRANSFORMATION_PROFILES.senninka.stages.find(s=>s.id===adv.senninka.stage);
+   if(st)h=Math.max(h,st.hardness||0);
+  }
+ }
+ if(ruleEnabled('featureJuuinkaEngine')&&adv.juuinka?.active&&adv.juuinka.stage){
+  const st=ADVANCED_TRANSFORMATION_PROFILES.juuinka.stages.find(s=>s.id===adv.juuinka.stage);
+  if(st)h=Math.max(h,st.hardness||0);
+ }
+ return h;
+}
+export const effectiveHardness=actor=>Math.max(effectItemHardness(actor),itemPassiveHardness(actor),legadoSusanoo(actor)?.hardness??0,actor.system.damageState?.hardness??0,transformationProjection(actor).hardness,advancedFormHardness(actor),hasVaporArmor(actor,TRANSFORMATION_PROFILES.gobi)?2:0,supportHardness(actor));
 export function recordedAttributeView(value,effects,key){const effectiveValue=Number.isFinite(value)?value+attributeEffect(effects,key,'size'):value;return {value,effectiveValue,adjusted:effectiveValue!==value};}
 export function recordedTransformationRows(rows,effects,key,system={},attributeOverride=''){
  let value=0;const attr=attributeOverride||(key.startsWith('skill:')?SKILLS.find(s=>s.key===key.slice(6))?.attribute:'')||({cc:'for',cd:'des',lm:'per',esq:'agi',initiative:'agi'}[key]);

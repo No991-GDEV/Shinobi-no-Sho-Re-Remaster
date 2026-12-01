@@ -1,8 +1,19 @@
 import {transplantSources,transplantProfile,EYE_STAGES} from './characteristic-effects.mjs';
 import {PACKAGE_ORIGINS} from '../data/package-content.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
+
 // These are explicit mechanical grants on an origin item, never names or traits.
 export const ACCESS_ORIGINS=Object.freeze({...Object.fromEntries(Object.entries(PACKAGE_ORIGINS).map(([id,p])=>[id,p.name])),uchiha:'Clã Uchiha',hatake:'Clã Hatake',tensai:'Tensai (Hijutsu)',jinchuuriki:'Jinchuuriki','monges-templo-fogo':'Aprendizado com monges do Templo do Fogo'});
 export const ORIGIN_TYPES=Object.freeze(['clan','hijutsu','feature']);
+
+export const NON_JINCHUURIKI_BIJUU_MAP=Object.freeze({
+ 'aoi-katon-independente':{power:'Aoi Katon',tensaiSpecialLimit:2},
+ 'sanbi-suiton-independente':{power:'Sanbi Suiton',tensaiSpecialLimit:1},
+ 'yonbi-youton-independente':{power:'Yonbi Youton',tensaiSpecialLimit:1},
+ 'gobi-futton-independente':{power:'Gobi Futton',tensaiSpecialLimit:1},
+ 'rokubi-suiton-independente':{power:'Rokubi Suiton',tensaiSpecialLimit:1}
+});
+
 export function isOriginItem(item){return ORIGIN_TYPES.includes(item?.type)||item?.type==='power'&&item?.system?.contentId==='sns:power:jinchuuriki';}
 export function originGrant(item){
  const key=item?.system?.details?.accessRule;
@@ -10,20 +21,53 @@ export function originGrant(item){
  if(isOriginItem(item)&&item.type==='feature'&&item.system?.contentId){const found=Object.entries(PACKAGE_ORIGINS).find(([,p])=>p.species&&p.contentId===item.system.contentId);if(found)return found[0];}
  return '';
 }
-export function accessSources(actor,key){return Array.from(actor?.items??[]).filter(i=>{const grant=originGrant(i);return grant===key||PACKAGE_ORIGINS[grant]?.aliases?.includes(key);});}
+export function accessSources(actor,key){
+ const direct=Array.from(actor?.items??[]).filter(i=>{const grant=originGrant(i);return grant===key||PACKAGE_ORIGINS[grant]?.aliases?.includes(key);});
+ if(direct.length||!ruleEnabled('ruleNonJinchuurikiBijuuPowers'))return direct;
+ if(key==='tensai'){
+  return Array.from(actor?.items??[]).filter(i=>Boolean(NON_JINCHUURIKI_BIJUU_MAP[originGrant(i)]));
+ }
+ return direct;
+}
 export function packageAcquisitionProblems(item,actor,{isGM=false}={}){
  const key=originGrant(item),spec=PACKAGE_ORIGINS[key];if(!key||!actor)return [];
+ if(!isGM&&NON_JINCHUURIKI_BIJUU_MAP[key]&&!ruleEnabled('ruleNonJinchuurikiBijuuPowers')){
+  return ['Regra opcional desativada: poderes das Bijuus para não-Jinchuuriki exigem ativação do mestre.'];
+ }
  const existingItems=Array.from(actor.items??[]).filter(i=>i!==item&&originGrant(i));
  if(key==='jinchuuriki'?existingItems.some(i=>originGrant(i)==='jinchuuriki'&&i.type===item.type):existingItems.some(i=>originGrant(i)===key))return ['A ficha já possui esta origem.'];
  const existing=existingItems.map(originGrant);
  if(!spec?.primary&&key!=='jinchuuriki')return [];
  const primary=[...new Set([...existing.filter(k=>PACKAGE_ORIGINS[k]?.primary||k==='jinchuuriki'),key])];
+ if(ruleEnabled('ruleMultipleHijutsus'))return [];
+ if(ruleEnabled('ruleTwoLimitedHijutsus')){
+  return !isGM&&primary.length>2?['Regra opcional Dois Hijutsus Limitados permite no máximo dois clãs ou hijutsus.']:[];
+ }
  // Explicit Basic/Vol.2 choices and complementary Hibon/Tensai form one package.
  const pairs=[['tensai','hatake'],['tensai','sarutobi'],['tensai','senju'],['tensai','shimura'],['tensai','hibon-ninpou']];
  const connected=new Set([primary[0]]);let changed=true;
  while(changed){changed=false;for(const [a,b] of pairs)if(primary.includes(a)&&primary.includes(b)&&(connected.has(a)||connected.has(b))){const n=connected.size;connected.add(a);connected.add(b);changed||=connected.size>n;}}
  return !isGM&&primary.some(k=>!connected.has(k))?['A ficha já possui outro clã ou hijutsu. Esta combinação não é permitida pelas regras.']:[];
 }
+
+export function twoLimitedHijutsuLimit(actor){
+ if(!ruleEnabled('ruleTwoLimitedHijutsus'))return null;
+ const primaryItems=Array.from(actor?.items??[]).filter(i=>{
+  const k=originGrant(i);
+  return k&&(PACKAGE_ORIGINS[k]?.primary||k==='jinchuuriki');
+ });
+ if(primaryItems.length<2)return null;
+ const totalAptitudes=primaryItems.reduce((sum,it)=>{
+  const spec=PACKAGE_ORIGINS[originGrant(it)];
+  const count=Array.isArray(spec?.related)?spec.related.length:2;
+  return sum+count;
+ },0);
+ const maxPurchases=Math.max(1,Math.floor(totalAptitudes/2));
+ const originNames=new Set(primaryItems.map(i=>originGrant(i)));
+ const currentPurchases=Array.from(actor?.items??[]).filter(i=>['aptitude','power'].includes(i.type)&&originNames.has(i.system?.details?.accessRule)).length;
+ return {active:true,totalAptitudes,maxPurchases,currentPurchases,exceeded:currentPurchases>=maxPurchases};
+}
+
 export function summonPact(actor,species){
  const pacts=Array.from(actor?.items??[]).filter(i=>PACKAGE_ORIGINS[originGrant(i)]?.species);
  const matching=pacts.filter(i=>PACKAGE_ORIGINS[originGrant(i)].species===species);

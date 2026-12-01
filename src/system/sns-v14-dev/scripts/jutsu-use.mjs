@@ -12,10 +12,22 @@ import {afterJutsuMessage} from './jutsu-application.mjs';
 import {illusionActionBlock} from './magen-core.mjs';
 import {techniqueCard} from './technique-card.mjs';
 import {isDirectCastTechnique} from './standalone-technique.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
 const pending=new WeakSet();
+export function expandedChakraBlock(actor,item){
+ if(!ruleEnabled('ruleExpandedChakraRestriction'))return '';
+ const hasExpanded=Array.from(actor?.items??[]).some(i=>['sns:apt:chakra-expandido','sns:feature:jinchuuriki','sns:hijutsu:hb-f05-jinchuuriki-falso'].includes(i.system?.contentId));
+ if(!hasExpanded)return '';
+ const cid=item?.system?.contentId||item?.system?.jutsu?.effectId||'';
+ if(['sns:jutsu:bunshin-no-jutsu','sns:effect:bunshin'].includes(cid)){
+  return 'Restrição de Chakra Expandido: seu chakra denso impede o uso do Bunshin Básico (use um Bunshin elemental ou Kage Bunshin).';
+ }
+ return '';
+}
 export async function useJutsu(actor,item){
  if(isLegado(item)||actor.type==='npc'||item.flags?.['sns-v14-dev']?.sharedRecipe||isDirectCastTechnique(item))return (await import('./npc-jutsu-service.mjs')).useNpcJutsu(actor,item);
  if(!actor.isOwner||item?.actor!==actor||pending.has(actor))return;
+ const expandedBlock=expandedChakraBlock(actor,item);if(expandedBlock)return ui.notifications.warn(expandedBlock);
  const actionBlock=illusionActionBlock(actor);if(actionBlock)return ui.notifications.warn(actionBlock);
  const restricted=techniqueRestriction(actor,item);if(restricted)return ui.notifications.warn(restricted);
  pending.add(actor);

@@ -5,7 +5,7 @@ import {LEGADO_REQUIREMENTS} from '../data/legado-requirements.mjs';
 import {OPTIONAL_SOURCES,optionalSourceId,sourceAvailable} from '../data/optional-sources.mjs';
 import {aptitudeChoiceStatus,choiceFieldLabel,aptitudeChoiceOptions} from './aptitude-choices.mjs';
 import {SKILLS} from './rules.mjs';
-import {accessSources,eyeAccess,powerLevel,powerSources,ACCESS_ORIGINS,originGrant,summonPact} from './restricted-access.mjs';
+import {accessSources,eyeAccess,powerLevel,powerSources,ACCESS_ORIGINS,originGrant,summonPact,twoLimitedHijutsuLimit,NON_JINCHUURIKI_BIJUU_MAP} from './restricted-access.mjs';
 import {COMMON_APTITUDE_RULES,COMMON_APTITUDE_CHOICES} from '../data/common-aptitudes.mjs';
 import {CATALOG_ACQUISITION_RULES} from '../data/package-content.mjs';
 import {RELATED_ACQUISITION_RULES} from '../data/related-content.mjs';
@@ -13,6 +13,9 @@ import {completeRequirements} from '../data/requirement-completion.mjs';
 import {requirementProfile,validateRequirementProfile} from './requirement-policy.mjs';
 import {recordedSkillLevel} from './recorded-skill-level.mjs';
 import {sourceReviewedItem} from './source-review-compat.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
+const BANNED_COMBAT_APTITUDES=new Set(['sns:apt:especialista','sns:apt:maestria','sns:apt:reflexos','sns:apt:intuicao']);
+const NON_JINCHUURIKI_TENSAI_APTS=new Set(['sns:apt:talento-natural','sns:apt:tecnica-avancada','sns:apt:capacidade','sns:apt:controle-perfeito','sns:apt:instinto-de-batalha']);
 const attr=(key,min,label)=>({kind:'attribute',key,min,label});
 const owns=(id,label)=>({kind:'owned',id,label});
 const either=(...options)=>({kind:'any',options});
@@ -61,6 +64,10 @@ export function itemRuleId(item){return item?.system?.ruleId||(item?.system?.det
 export function requirementsFor(item,actor=null,trail=[],allowPendingChoice=false,{scope='acquisition'}={}){
  if(scope==='acquisition'&&!sourceAvailable(item)){const label=OPTIONAL_SOURCES.find(s=>s.id===optionalSourceId(item))?.label??'Legado do Ódio';return {configured:true,valid:false,id:item?.system?.ruleId??'',name:item.name,rows:[{label:label+' ativado pelo mestre',current:'Fonte desativada',met:false}],problems:['O mestre não ativou '+(label==='Legado do Ódio'?'o ':'')+label+' nesta mesa.']};}
  item=sourceReviewedItem(item);
+ const rawId=itemRuleId(item);
+ if(scope==='acquisition'&&ruleEnabled('ruleBanCombatSkillAptitudes')&&BANNED_COMBAT_APTITUDES.has(rawId)){
+  return {configured:true,valid:false,id:rawId,name:item.name,rows:[{label:'Aptidão disponível na mesa',current:'Banida (regra opcional)',met:false}],problems:['Esta aptidão passiva de Habilidade de Combate está banida pelas regras da mesa.']};
+ }
  if(Array.from(actor?.items??[]).some(i=>i.flags?.['sns-v14-dev']?.legadoCopy||i.flags?.['sns-v14-dev']?.legadoMemory))actor={type:actor.type,flags:actor.flags,id:actor.id,uuid:actor.uuid,isOwner:actor.isOwner,system:actor.system,items:Array.from(actor.items).filter(i=>!i.flags?.['sns-v14-dev']?.legadoCopy&&!i.flags?.['sns-v14-dev']?.legadoMemory)};
  if(actor?.type==='npc'&&actor.flags?.['sns-v14-dev']?.animeProfile)actor={type:actor.type,flags:actor.flags,id:actor.id,uuid:actor.uuid,isOwner:actor.isOwner,system:actor.system,items:Array.from(actor.items??[]).map(i=>sourceReviewedItem(i))};
  const id=itemRuleId(item),recursionKey=id||item?.uuid||item?.id||item;let definition=['acquisition','owned'].includes(scope)?ITEM_RULES[id]:undefined;
@@ -132,6 +139,9 @@ export function requirementsFor(item,actor=null,trail=[],allowPendingChoice=fals
    const met=!trail.includes(req.id)&&matching.some(i=>requirementsFor(i,actor,[...trail,recursionKey],false,{scope}).valid);
    return {label:req.label,current:met?'Possuída e válida':'Não atendido',met};
   }
+  if(req.kind==='owned'&&BANNED_COMBAT_APTITUDES.has(req.id)&&ruleEnabled('ruleBanCombatSkillAptitudes')){
+   return {label:req.label,current:'Dispensado (HC banida)',met:true};
+  }
   const candidates=Array.from(actor?.items??[]).filter(i=>!i.flags?.['sns-v14-dev']?.legadoCopy&&itemRuleId(i)===req.id);
   const met=!trail.includes(req.id)&&candidates.some(i=>requirementsFor(i,actor,[...trail,recursionKey],false,{scope}).valid);
   return {label:req.label,current:candidates.length?(met?'Possuída':'Requisitos pendentes'):'Não possuída',met};
@@ -139,6 +149,22 @@ export function requirementsFor(item,actor=null,trail=[],allowPendingChoice=fals
  const rules=[...definition.requirements];
  const stage=EYE_STAGES[item?.system?.details?.eyeStage];if(id==='sns:feature:transplante'&&stage)rules.push(attr('per',stage.per,'Percepção do estágio'));
  const rows=rules.map(evaluate);
+ if(scope==='acquisition'&&actor&&['aptitude','power'].includes(item?.type)){
+  const limited=twoLimitedHijutsuLimit(actor);
+  const itemOrigin=item?.system?.details?.accessRule;
+  if(limited&&itemOrigin&&limited.exceeded&&!Array.from(actor.items??[]).includes(item)){
+   rows.push({label:'Cota Dois Hijutsus Limitados ('+limited.currentPurchases+'/'+limited.maxPurchases+')',current:'Limite atingido',met:false});
+  }
+ }
+ if(scope==='acquisition'&&actor&&ruleEnabled('ruleNonJinchuurikiBijuuPowers')&&!accessSources(actor,'tensai').some(i=>originGrant(i)==='tensai')){
+  const hasBijuu=Array.from(actor.items??[]).some(i=>Boolean(NON_JINCHUURIKI_BIJUU_MAP[originGrant(i)]));
+  if(hasBijuu&&id==='sns:apt:talento-natural'&&item?.system?.choice?.key&&item.system.choice.key!=='ninpou'){
+   rows.push({label:'Talento Natural (regra Bijuu: apenas Ninpou)',current:item.system.choice.key,met:false});
+  }
+  if(hasBijuu&&id==='sns:power:versatilidade'){
+   rows.push({label:'Acesso completo a Tensai',current:'Apenas aptidões permitidas pela Bijuu',met:false});
+  }
+ }
  const choice=aptitudeChoiceStatus(item);
  if(choice.required)rows.push({kind:'choice',label:choiceFieldLabel(choice.kind),current:choice.valid?choice.label:'Escolha ao adicionar à ficha',met:choice.valid||allowPendingChoice});
  return {configured:true,id,name:definition.name,referenceException:actor?.type==='npc'&&item.flags?.['sns-v14-dev']?.sourceRequirementReview?.status==='reference-exception',source:definition.source??'Básico 4.1b · p. '+definition.pages,rows,valid:!!actor&&rows.every(r=>r.met),problems:actor?rows.filter(r=>!r.met).map(r=>'Requer '+r.label+' ('+r.current+').'):[]};

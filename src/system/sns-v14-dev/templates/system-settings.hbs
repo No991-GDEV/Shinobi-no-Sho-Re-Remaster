@@ -1,7 +1,48 @@
 <div class="sns-settings-panel">
-{{#if isGM}}<section><h2>Fontes opcionais</h2>{{#each sources}}<label class="sns-setting-row"><input type="checkbox" name="{{key}}" {{checked enabled}}><span><strong>{{label}}</strong><small>{{hint}}</small></span></label>{{/each}}<p>Alterar fontes recarrega o mundo para atualizar o catálogo dos participantes.</p></section>
-<section><h2>Regras da mesa</h2><label class="sns-setting-row"><span><strong>Fluxo de defesa em ataques</strong><small>Pré-rolagem: declaração via pop-up antes de rolar. Pós-rolagem (PF2e): rola direto contra Esquiva fixa com botões de reação no card.</small></span><select name="defenseFlowMode">{{#each defenseFlowModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label><label class="sns-setting-row"><input type="checkbox" name="legadoCustomEyes" {{checked customEyes}}><span><strong>Legado: par de olhos customizado</strong><small>Permite escolher separadamente a técnica de cada olho. Desmarcada: use os pares publicados.</small></span></label><label class="sns-setting-row"><input type="checkbox" name="gobiVaporRevision" {{checked gobi}}><span><strong>Gobi: Aceleração-Vapor revisada</strong><small>AGI +1/+2/+3 nos níveis 6/7/8. Desmarcada: progressão original do livro.</small></span></label><label class="sns-setting-row"><input type="checkbox" name="showPartyStats" {{checked showPartyStats}}><span><strong>Visão geral da equipe visível para jogadores</strong><small>Desmarcada: apenas o mestre vê a aba Visão geral e as estatísticas detalhadas dos colegas na ficha da equipe.</small></span></label></section>
-<section><h2>Manutenção do mundo</h2><div class="sns-setting-row"><span><strong>Esquema de dados v{{worldSchemaVersion}} / v{{currentSchemaVersion}}</strong><small>{{#if migrationPending}}Há atualizações de esquema pendentes para este mundo.{{else}}O mundo está atualizado para a versão mais recente do sistema.{{/if}}</small></span><button type="button" data-action="runWorldMigration"><i class="fa-solid fa-rotate"></i> Executar migração do mundo</button></div></section>{{else}}<p>As fontes e as regras da mesa são escolhidas pelo mestre.</p>{{/if}}
-<section><h2>Minha interface</h2><label class="sns-setting-row"><input type="checkbox" name="vitalityAnimation" {{checked animation}}><span><strong>Números de dano e cura</strong><small>Exibe a variação da Vitalidade sobre os tokens visíveis neste navegador.</small></span></label><label class="sns-setting-row"><input type="checkbox" name="showCheckDialogs" {{checked dialogs}}><span><strong>Sempre abrir os modificadores de teste</strong><small>Desmarcada: use Shift ao clicar para abrir o diálogo.</small></span></label></section>
-<footer><button type="submit"><i class="fa-solid fa-check"></i> Salvar configurações</button></footer>
+{{#if isGM}}
+ {{#if conflicts.length}}
+ <section class="sns-settings-conflicts" role="alert">
+  <h2><i class="fa-solid fa-triangle-exclamation"></i> Atenção a regras concorrentes</h2>
+  <ul>{{#each conflicts}}<li>{{message}}</li>{{/each}}</ul>
+ </section>
+ {{/if}}
+ <details class="sns-settings-group" open>
+  <summary><h2>Fontes opcionais e compêndios</h2></summary>
+  <div class="sns-settings-group-body">
+   {{#each sources}}<label class="sns-setting-row"><input type="checkbox" name="{{key}}" {{checked enabled}}><span><strong>{{label}}</strong><small>{{hint}}</small></span></label>{{/each}}
+   <p>Alterar fontes recarrega o mundo para atualizar o catálogo dos participantes sem apagar cópias já adquiridas.</p>
+  </div>
+ </details>
+ <details class="sns-settings-group" open>
+  <summary><h2>Regras principais da mesa</h2></summary>
+  <div class="sns-settings-group-body">
+   <label class="sns-setting-row"><span><strong>Fluxo de defesa em ataques</strong><small>Pré-rolagem: declaração via pop-up antes de rolar. Pós-rolagem (PF2e): rola direto contra Esquiva fixa com botões de reação no card.</small></span><select name="defenseFlowMode">{{#each defenseFlowModes}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+   <label class="sns-setting-row"><input type="checkbox" name="legadoCustomEyes" {{checked customEyes}}><span><strong>Legado: par de olhos customizado</strong><small>Permite escolher separadamente a técnica de cada olho. Desmarcada: use os pares publicados.</small></span></label>
+   <label class="sns-setting-row"><input type="checkbox" name="gobiVaporRevision" {{checked gobi}}><span><strong>Gobi: Aceleração-Vapor revisada</strong><small>AGI +1/+2/+3 nos níveis 6/7/8. Desmarcada: progressão original do livro.</small></span></label>
+   <label class="sns-setting-row"><input type="checkbox" name="showPartyStats" {{checked showPartyStats}}><span><strong>Visão geral da equipe visível para jogadores</strong><small>Desmarcada: apenas o mestre vê a aba Visão geral e as estatísticas detalhadas dos colegas na ficha da equipe.</small></span></label>
+  </div>
+ </details>
+ {{#each ruleGroups}}
+ <details class="sns-settings-group" {{#if open}}open{{/if}}>
+  <summary><h2>{{title}}</h2><small>{{subtitle}}</small></summary>
+  <div class="sns-settings-group-body">
+   {{#each rules}}
+   <label class="sns-setting-row"><input type="checkbox" name="{{key}}" {{checked enabled}}><span><strong>{{label}}{{#if requiresReload}} <em>(recarrega)</em>{{/if}}</strong><small>{{hint}}</small></span></label>
+   {{#if hasAcceleratedSelect}}
+   <label class="sns-setting-row sns-setting-subrow"><span><strong>Perfil da Recuperação Acelerada por Cena</strong><small>Fórmula aplicada ao clicar em Recuperação de Cena.</small></span><select name="acceleratedRecoveryProfile">{{#each ../../acceleratedProfiles}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+   {{/if}}
+   {{/each}}
+  </div>
+ </details>
+ {{/each}}
+ <details class="sns-settings-group">
+  <summary><h2>Manutenção do mundo</h2></summary>
+  <div class="sns-settings-group-body">
+   <div class="sns-setting-row"><span><strong>Esquema de dados v{{worldSchemaVersion}} / v{{currentSchemaVersion}}</strong><small>{{#if migrationPending}}Há atualizações de esquema pendentes para este mundo.{{else}}O mundo está atualizado para a versão mais recente do sistema.{{/if}}</small></span><button type="button" data-action="runWorldMigration"><i class="fa-solid fa-rotate"></i> Executar migração do mundo</button></div>
+   <div class="sns-setting-row"><span><strong>Restaurar padrões do Livro Básico 4.1b</strong><small>Desativa regras opcionais/homebrews e mantém motores oficiais ativos sem apagar itens de fichas existentes.</small></span><button type="button" data-action="resetBasicDefaults"><i class="fa-solid fa-arrow-rotate-left"></i> Restaurar padrões</button></div>
+  </div>
+ </details>
+{{else}}<p>As fontes e as regras da mesa são escolhidas pelo mestre.</p>{{/if}}
+ <section><h2>Minha interface</h2><label class="sns-setting-row"><input type="checkbox" name="vitalityAnimation" {{checked animation}}><span><strong>Números de dano e cura</strong><small>Exibe a variação da Vitalidade sobre os tokens visíveis neste navegador.</small></span></label><label class="sns-setting-row"><input type="checkbox" name="showCheckDialogs" {{checked dialogs}}><span><strong>Sempre abrir os modificadores de teste</strong><small>Desmarcada: use Shift ao clicar para abrir o diálogo.</small></span></label></section>
+ <footer><button type="submit"><i class="fa-solid fa-check"></i> Salvar configurações</button></footer>
 </div>

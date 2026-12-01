@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {filterCatalog,catalogTabFor,mayBrowseCatalogRow} from '../src/system/sns-v14-dev/scripts/catalog-core.mjs';
 import {isAcquisitionPack,resetCanonicalLibrary} from '../src/system/sns-v14-dev/scripts/canonical-content.mjs';
-const content=new URL('../src/content/sns-conteudo-dev/content/',import.meta.url),files=['basico-canonico-v1.json','bestiario-canonico-v1.json','bestiario-anime-v1.json','legado-do-odio-v1.json'],libraries=files.map(f=>JSON.parse(fs.readFileSync(new URL(f,content),'utf8'))),entries=libraries.flatMap(l=>l.entries),manifest=JSON.parse(fs.readFileSync(new URL('../src/content/sns-conteudo-dev/module.json',import.meta.url),'utf8'));
+const content=new URL('../src/content/sns-conteudo-dev/content/',import.meta.url),files=['basico-canonico-v1.json','bestiario-canonico-v1.json','bestiario-anime-v1.json','legado-do-odio-v1.json','kibaku-revisado-v1.json','pergaminho-canonico-v1.json','bestiario-inimigos-v1.json'],libraries=files.map(f=>JSON.parse(fs.readFileSync(new URL(f,content),'utf8'))),entries=libraries.flatMap(l=>l.entries),manifest=JSON.parse(fs.readFileSync(new URL('../src/content/sns-conteudo-dev/module.json',import.meta.url),'utf8'));
 globalThis.foundry={applications:{api:{ApplicationV2:class{},HandlebarsApplicationMixin:Base=>Base,DialogV2:class{}}}};
 globalThis.fetch=async url=>({ok:true,json:async()=>libraries[files.indexOf(String(url).split('/').at(-1))]});
 const {SnsCatalog}=await import('../src/system/sns-v14-dev/scripts/catalog-browser.mjs');

@@ -5,6 +5,7 @@ import {characteristicEffects} from './characteristic-effects.mjs';
 import {conditionCheckRows} from './condition-effects.mjs';
 import {recordedTransformationRows} from './transformation-core.mjs';
 import {checkComponents,resolveCheck,resolveRecordedCheck} from './roll-components.mjs';
+import {rollBossRecharges} from './boss-recharge.mjs';
 
 export function actorInitiativeSpec(actor){
  const fallback={key:'initiative',name:'Iniciativa',precision:0,adjustment:0,die:'1d8',formula:'1d8'};
@@ -68,7 +69,11 @@ export class SnsCombat extends BaseCombat {
   const prior={...this.current};
   super._onUpdate(changed,options,userId);
   if(!isTimekeeper()||options.turnEvents===false||!['round','turn'].some(k=>Object.hasOwn(changed,k)))return;
-  if(this.current?.combatantId)void resetCombatantReactionOnTurn(this,this.current.combatantId).catch(console.warn);
+  if(this.current?.combatantId){
+   void resetCombatantReactionOnTurn(this,this.current.combatantId).catch(console.warn);
+   const currentCombatant=this.combatants?.get?.(this.current.combatantId);
+   if(currentCombatant?.actor?.type==='npc')void rollBossRecharges(currentCombatant.actor).catch(console.warn);
+  }
   try{const events=combatEvents(prior,this.current,Array.from(this.turns),this.id);if(events.length)queueCombatEvents(this,events);}
   catch(error){ui.notifications.error(error.message);}
  }

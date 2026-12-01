@@ -7,6 +7,8 @@ import {advancedEffects} from './advanced-core.mjs';
 import {environmentMovementEffects} from './environment-core.mjs';
 import {conditionEffects} from './condition-effects.mjs';
 import {transformationProjection} from './transformation-core.mjs';
+import {advancedTransformationEffects} from './advanced-transformations.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
 // Reusable mechanical profiles. A descriptive trait or an item name never grants a rule.
 export const TRANSPLANT_RULE='Transplante de doujutsu · regra da mesa';
 export const EYE_STAGES={'Sharingan':{pp:2,per:3},'Nidan Sharingan':{pp:4,per:6},'Sandan Sharingan':{pp:6,per:9},'Mangekyou Sharingan':{pp:8,per:16}};
@@ -24,9 +26,9 @@ export function transplantProfile(actor,source){
 export function characteristicEffects(actor){
  const sources=transplantSources(actor);
  const chemical=Array.from(actor?.items??[]).find(i=>(i.system.ruleId||i.system.contentId)==='sns:apt:quimico');
- const reflexes=actor?.type==='shinobi'&&Array.from(actor.items??[]).find(i=>i.type==='aptitude'&&(i.system.ruleId||i.system.contentId)==='sns:apt:reflexos');
+ const reflexes=actor?.type==='shinobi'&&!ruleEnabled('ruleBanCombatSkillAptitudes')&&Array.from(actor.items??[]).find(i=>i.type==='aptitude'&&(i.system.ruleId||i.system.contentId)==='sns:apt:reflexos');
  // Duplicate copies do not multiply the same permanent penalty.
- const effects=[...syntheticsToLegacyEffects(actor),...effectItemModifiers(actor),...itemPassiveModifiers(actor),...legadoModifiers(actor),...(reflexes?[{kind:'flatModifier',target:'esq',value:1,sourceId:reflexes.id,sourceName:'Reflexos'}]:[]),...(chemical?[{kind:'skillAccess',target:'veneficio',sourceId:chemical.id,sourceName:chemical.name}]:[]),...advancedEffects(actor),...environmentMovementEffects(actor),...conditionEffects(actor),...transformationProjection(actor).effects,...(sources.length?[{kind:'resourceMaximumRatio',target:'chakra',numerator:9,denominator:10,sourceId:sources[0].id,sourceName:sources[0].name,rule:TRANSPLANT_RULE,permanent:true}]:[])];
+ const effects=[...syntheticsToLegacyEffects(actor),...effectItemModifiers(actor),...itemPassiveModifiers(actor),...legadoModifiers(actor),...(reflexes?[{kind:'flatModifier',target:'esq',value:1,sourceId:reflexes.id,sourceName:'Reflexos'}]:[]),...(chemical?[{kind:'skillAccess',target:'veneficio',sourceId:chemical.id,sourceName:chemical.name}]:[]),...advancedEffects(actor),...environmentMovementEffects(actor),...conditionEffects(actor),...transformationProjection(actor).effects,...advancedTransformationEffects(actor),...(sources.length?[{kind:'resourceMaximumRatio',target:'chakra',numerator:9,denominator:10,sourceId:sources[0].id,sourceName:sources[0].name,rule:TRANSPLANT_RULE,permanent:true}]:[])];
  return [...effects,...(legadoEyeSource(actor)?[]:perceptiveDodgeEffects(actor,effects))];
 }
 export function applyResourceMaximum(base,effects,target='chakra'){

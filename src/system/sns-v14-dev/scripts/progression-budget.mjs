@@ -25,6 +25,8 @@ export function progressionBudget(system,targetNc=system.nc){
   else if(s){if(s[2]!==g.category)throw Error('Categoria inválida na evolução.');steps.push({...g,nc:Number(s[1])});}
   else manual.push({...g});
  }
+ const heroicFlaw=manual.filter(g=>g.id==='heroic-flaw');
+ const cleanManual=manual.filter(g=>g.id!=='heroic-flaw');
  let anchor,amounts,extra=zero(),extras=manual;
  if(bases.length){
   anchor=bases[0].nc;if(bases.some(g=>g.nc!==anchor)||initial.length||steps.length)throw Error('Bases de progressão incompatíveis. Confira as concessões.');
@@ -36,12 +38,12 @@ export function progressionBudget(system,targetNc=system.nc){
   anchor=EVOLUTION.find(r=>same(initialPointProposal(r.nc),amounts))?.nc??(steps.length?Math.min(...steps.map(g=>g.nc))-1:system.nc);
  }else{
   anchor=steps.length?Math.min(...steps.map(g=>g.nc))-1:system.nc;
-  const reference=initialPointProposal(anchor),all=totals(manual);
+  const reference=initialPointProposal(anchor),all=totals(cleanManual);
   amounts=Object.fromEntries(categories.map(k=>[k,Math.min(all[k],reference[k])]));
   // Old arbitrary IDs may contain both the original budget and GM extras.
   // Split the table portion without discarding an extra or inventing points.
-  const needed={...amounts};extras=[];
-  for(const g of manual){const used=Math.min(needed[g.category],g.amount);needed[g.category]-=used;if(g.amount>used)extras.push({...g,amount:g.amount-used});}
+  const needed={...amounts};extras=[...heroicFlaw];
+  for(const g of cleanManual){const used=Math.min(needed[g.category],g.amount);needed[g.category]-=used;if(g.amount>used)extras.push({...g,amount:g.amount-used});}
  }
  const reference=initialPointProposal(anchor);
  for(const k of categories)extra[k]=amounts[k]-reference[k];

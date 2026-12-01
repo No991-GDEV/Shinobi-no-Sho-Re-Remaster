@@ -35,8 +35,24 @@ export async function loadCanonicalLibrary(){
  const active=OPTIONAL_SOURCES.filter(s=>sourceEnabled(s.id));if(!active.length)return base;
  const libraries=[],errors=[];
  for(const source of active){
-  if(source.inMemory&&D115_OPTIONAL_LIBRARIES[source.id]){libraries.push(D115_OPTIONAL_LIBRARIES[source.id]);continue;}
-  if(!optionalPromises.has(source.id)){const task=fetch(source.file).then(r=>{if(!r.ok)throw Error(source.label);return r.json();}).then(l=>{if(!Array.isArray(l?.entries)||l.entries.some(e=>!e.id?.startsWith('sns:legado:')))throw Error(source.label);return l;}).catch(()=>{optionalPromises.delete(source.id);return null;});optionalPromises.set(source.id,task);}
+  if(source.id==='bestiario-inimigos')continue;
+  if(!optionalPromises.has(source.id)){
+   const task=(async()=>{
+    try{
+     if(source.file){
+      const r=await fetch(source.file);
+      if(r.ok){
+       const l=await r.json();
+       if(Array.isArray(l?.entries)&&l.entries.some(e=>!source.prefix||e.id?.startsWith(source.prefix)))return l;
+      }
+     }
+    }catch{}
+    if(source.inMemory&&D115_OPTIONAL_LIBRARIES[source.id])return D115_OPTIONAL_LIBRARIES[source.id];
+    optionalPromises.delete(source.id);
+    return null;
+   })();
+   optionalPromises.set(source.id,task);
+  }
   const library=await optionalPromises.get(source.id);if(library)libraries.push(library);else errors.push(source.label);
  }
  if(errors.length)return {...base,optionalErrors:errors};

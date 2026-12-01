@@ -45,7 +45,7 @@ sysManifest.packFolders = modManifest.packFolders;
 await fs.writeFile(sysManifestPath, JSON.stringify(sysManifest, null, 2) + '\n', 'utf8');
 
 // 4. Build all 14 ClassicLevel compendium packs inside system/sns-v14-dev/packs
-const packFiles = ['basico-canonico-v1.json', 'bestiario-canonico-v1.json', 'bestiario-anime-v1.json', 'legado-do-odio-v1.json'];
+const packFiles = ['basico-canonico-v1.json', 'bestiario-canonico-v1.json', 'bestiario-anime-v1.json', 'legado-do-odio-v1.json', 'kibaku-revisado-v1.json', 'pergaminho-canonico-v1.json', 'bestiario-inimigos-v1.json'];
 const libraries = await Promise.all(packFiles.map(async f => JSON.parse(await fs.readFile(path.join(dstContent, f), 'utf8'))));
 const entries = libraries.flatMap(l => l.entries);
 const packFor = e => e.publicationPack ?? 'basico';

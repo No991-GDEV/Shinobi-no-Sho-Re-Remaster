@@ -1,6 +1,25 @@
-// Básico 4.1b pp.259–260; D078/D080. No inferred recovery from names or prose.
+// Básico 4.1b pp.259–260; D078/D080; GAS p.98 Recuperação Acelerada.
+import {ruleEnabled,ruleValue} from '../data/optional-rules.mjs';
 const ns='sns-v14-dev';
 export const REST_LABEL='Descanso completo · 8 horas';
+export function sceneRecovery(actor,profile=ruleValue('acceleratedRecoveryProfile','2nc')){
+ if(!ruleEnabled('ruleAcceleratedRecovery'))throw Error('A regra opcional Recuperação Acelerada por Cena não está ativada.');
+ if(!['shinobi','npc','companion'].includes(actor?.type))throw Error('Esta ficha não utiliza recuperação de cena.');
+ const nc=Number(actor.system?.nc??4);
+ const {vig=0,esp=0}=actor.system.attributes??{},v=actor.system.resources?.vitality,c=actor.system.resources?.chakra;
+ if(!v||!c||!Number.isSafeInteger(v.value)||!Number.isSafeInteger(c.value)||!Number.isSafeInteger(v.max)||!Number.isSafeInteger(c.max)){
+  throw Error('Informe os valores atuais e máximos de Vitalidade e Chakra antes da recuperação.');
+ }
+ let vitAmount=2*nc,chAmount=2*nc;
+ if(profile==='2attr'){vitAmount=2*vig;chAmount=2*esp;}
+ else if(profile==='full'){vitAmount=10+2*vig;chAmount=5+2*esp;}
+ const gain=(cur,max,amt)=>Math.max(0,Math.min(amt,max-cur));
+ return {
+  profile,
+  vitality:{before:v.value,after:v.value+gain(v.value,v.max,vitAmount),gain:gain(v.value,v.max,vitAmount),recovery:vitAmount},
+  chakra:{before:c.value,after:c.value+gain(c.value,c.max,chAmount),gain:gain(c.value,c.max,chAmount),recovery:chAmount}
+ };
+}
 export function restRecovery(actor,{prolongedCare=false}={}){
  if(!['shinobi','npc','companion'].includes(actor?.type))throw Error('Esta ficha não utiliza descanso de personagem.');
  const {vig,esp}=actor.system.attributes??{},v=actor.system.resources?.vitality,c=actor.system.resources?.chakra;

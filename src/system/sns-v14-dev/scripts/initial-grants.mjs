@@ -1,10 +1,28 @@
 import {EVOLUTION} from './rules.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
+
 export const INITIAL_POINT_LABELS={attributes:'Atributos',skills:'Perícias',powers:'Poderes',social:'Sociais'};
-export function initialPointProposal(nc){
+
+export function initialPointProposal(nc,{threePpPerNc=ruleEnabled('ruleThreePpPerNc'),socialYinYang=ruleEnabled('ruleSocialYinYang')}={}){
  const row=EVOLUTION.find(r=>r.nc===nc);
  if(!row)throw Error('NC inválido para a distribuição inicial.');
- return {attributes:row.atributos,skills:row.pericias,powers:row.poderes_basico,social:row.sociais_genin_e_superiores};
+ const powers=threePpPerNc?(nc===20?60:Math.round(row.poderes_basico*1.5)):row.poderes_basico;
+ const social=socialYinYang&&nc>=4?Math.max(2,2*row.minimo_atributo):row.sociais_genin_e_superiores;
+ return {attributes:row.atributos,skills:row.pericias,powers,social};
 }
+
+export function heroicFlawGrant(name,description=''){
+ if(!ruleEnabled('ruleHeroicFlaw'))throw Error('A regra opcional Desvantagem Heróica não está ativada nesta mesa.');
+ const cleanName=String(name??'').trim();
+ if(!cleanName)throw Error('Informe o nome da Desvantagem Heróica.');
+ return {
+  id:'heroic-flaw',
+  category:'powers',
+  amount:2,
+  note:'Desvantagem Heróica · '+cleanName+(description?.trim()?` (${description.trim()})`:'')
+ };
+}
+
 export function initialGrants(values,note,current=[]){
  if(current.length)throw Error('Já existem concessões nesta ficha. Use as concessões por categoria para ajustes posteriores.');
  if(typeof note!=='string'||!note.trim())throw Error('Informe o motivo da concessão.');

@@ -1,4 +1,6 @@
 import {RECIPE_SOURCES} from '../data/crafting-sources.mjs';
+import {ryoriEffectRulesFor} from '../data/ryori-effects.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
 import {CRAFT_BENEFITS} from './crafting-core.mjs';
 import {durationRule} from './effect-duration.mjs';
 import {escapeHtml} from './kernel.mjs';
@@ -29,6 +31,7 @@ function buildDishEffectData(item,ryoriMeta){
  const qualityLabel=ryoriMeta.qualityLabel||'Bom';
  const benefitText=ryoriMeta.benefit&&CRAFT_BENEFITS[ryoriMeta.benefit]?` Benefício: ${CRAFT_BENEFITS[ryoriMeta.benefit]}.`:'';
  const effectText=ryoriMeta.effect||item.system?.details?.effect||'Consulte os efeitos da receita do Ryōri no Sho.';
+ const ryoriBuff=ruleEnabled('featureRyoriMechanicalBuffs')?ryoriEffectRulesFor(ryoriMeta.category,ryoriMeta.quality||'good'):{rules:[],aromaPenalty:0,spoilHours:24};
  const note=`${ryoriMeta.category||'Refeição'} · Preparo ${qualityLabel}.${benefitText} ${effectText}`.trim();
  return {
   name:`Refeição: ${ryoriMeta.name||item.name}`,
@@ -40,7 +43,7 @@ function buildDishEffectData(item,ryoriMeta){
    source:structuredClone(item.system?.source??{}),
    details:{duration:'Conforme receita'},
    effectRules:[],
-   rules:[],
+   rules:ryoriBuff.rules,
    appliedCondition:{
     managed:true,
     active:true,

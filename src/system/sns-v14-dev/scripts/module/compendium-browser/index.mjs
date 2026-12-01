@@ -21,13 +21,13 @@ export const PACK_FOLDER_DEFINITIONS = Object.freeze([
     name: 'SNS · Bestiário e Parceiros',
     sorting: 'm',
     color: '#4b6b2f',
-    packs: ['parceiros', 'parceiros-homebrew', 'marionetes', 'bestiario-homebrew', 'bestiario-anime']
+    packs: ['parceiros', 'parceiros-homebrew', 'marionetes', 'bestiario-homebrew', 'bestiario-anime', 'bestiario-inimigos']
   },
   {
     name: 'SNS · Homebrews e Opcionais',
     sorting: 'm',
     color: '#7a5425',
-    packs: ['enciclopedia', 'manual', 'ryori', 'legado-do-odio', 'venenos-basico-historico']
+    packs: ['enciclopedia', 'manual', 'ryori', 'legado-do-odio', 'kibaku-revisado', 'pergaminho-canonico', 'venenos-basico-historico']
   }
 ]);
 

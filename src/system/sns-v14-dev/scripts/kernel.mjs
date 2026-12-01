@@ -2,6 +2,7 @@ import {conditionPenalty,conditionMovement,conditionHaste} from './condition-eff
 import {attributeEffect,flatEffect} from './transformation-core.mjs';
 // SNS MF1. Pure calculations; references: F01 pp19–36,21,24,258,260; D025/D031/D032/D092.
 import { SKILLS, EVOLUTION } from "./rules.mjs";
+import { ruleEnabled } from '../data/optional-rules.mjs';
 import {applyResourceMaximum} from './characteristic-effects.mjs';
 import {investmentBudget} from './investment-budget.mjs';
 import {progressionBudget} from './progression-budget.mjs';
@@ -62,10 +63,14 @@ export function calculate(system,effects=[],items=null) {
   }
   const investment=items===null?null:investmentBudget(system,items);
   if(investment)issues.push(...investment.pending,...investment.issues);
+  const socialYinYang = ruleEnabled('ruleSocialYinYang');
+  const yinVal = number(system.social?.yin ?? original.car);
+  const yangVal = number(system.social?.yang ?? original.man);
   const used = {
     attributes: sum(ATTRIBUTES.slice(0, 7).map(([k]) => original[k])),
     skills: sum(Object.values(skills).map(s => s.bought)),
-    powers: investment?.spent??number(system.budgets?.powersSpent), social: original.car + original.man
+    powers: investment?.spent??number(system.budgets?.powersSpent),
+    social: socialYinYang ? (yinVal + yangVal) : (original.car + original.man)
   };
   const budgets = Object.fromEntries(Object.keys(grants).map(k => [k, { granted: grants[k], spent: used[k], balance: grants[k] - used[k] }]));
   for (const [k, b] of Object.entries(budgets)) {
@@ -77,7 +82,18 @@ export function calculate(system,effects=[],items=null) {
     if (original[k] > nc) issues.push(abbr + ": acima do NC.");
     if (row && original[k] < row.minimo_atributo) issues.push(abbr + ": abaixo do mínimo do NC; revisar antes de evoluir.");
   }
-  if (a.car > Math.floor(nc / 2) || a.man > Math.floor(nc / 2)) issues.push("Atributo social acima de floor(NC/2).");
+  if (socialYinYang) {
+    const cap = row?.limite_poder_pericia ?? Math.floor(nc / 2);
+    if (yinVal > cap || yangVal > cap) issues.push("Yin ou Yang acima do Limite de Nível de Poder.");
+  } else if (a.car > Math.floor(nc / 2) || a.man > Math.floor(nc / 2)) {
+    issues.push("Atributo social acima de floor(NC/2).");
+  }
+  const autoExtraDamage = ruleEnabled('ruleAutoExtraDamage') ? {
+    cc: combat.cc.precision >= 18,
+    cd: combat.cd.precision >= 18,
+    any: combat.cc.precision >= 18 || combat.cd.precision >= 18
+  } : { cc: false, cd: false, any: false };
+  const gridBoard = ruleEnabled('ruleGridBoardMode');
   const bases = COMBAT.map(([k]) => combat[k].base);
   if (!system.access?.basesOverride && (sum(bases) !== 12 || sum(bases.map(b => Math.max(0, b - 3))) > 2))
     issues.push("Bases de combate: conservar 12 e transferir no máximo 2 pontos.");
@@ -94,6 +110,9 @@ export function calculate(system,effects=[],items=null) {
     attributes: a, originalAttributes:original, combat, skills, budgets, investment, issues, evolution: row,
     vitalityMax, chakraMax, chakraBaseMax,resourceEffects:effects.filter(e=>e.kind==='resourceMaximumRatio'), movement, jumpMax, jump,
     fixedDodge: 9 + combat.esq.precision,
+    autoExtraDamage,
+    socialSystem: socialYinYang ? { mode: 'yinyang', yin: yinVal, yang: yangVal } : { mode: 'classic', car: a.car, man: a.man },
+    boardScale: { cellMeters: gridBoard ? 2 : 1, meleeReachMeters: gridBoard ? 2 : 1, safeStepMeters: gridBoard ? 2 : 1 },
     initiative: a.agi + skills.prontidao.level + modifier("initiative").value + conditionPenalty(effects,"initiative")+conditionHaste(effects),
     initiativeOrigin: modifier("initiative").origin
   };

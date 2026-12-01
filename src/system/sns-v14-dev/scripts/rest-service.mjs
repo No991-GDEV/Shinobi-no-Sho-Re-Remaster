@@ -1,4 +1,4 @@
-import {REST_LABEL,restRecovery,endsAtRest,restBlock} from './rest-core.mjs';
+import {REST_LABEL,restRecovery,sceneRecovery,endsAtRest,restBlock} from './rest-core.mjs';
 import {actorCombat} from './effect-duration.mjs';
 import {endActorScene,isTimekeeper,withEffectLock} from './effect-lifecycle.mjs';
 import {transformationState} from './transformation-core.mjs';
@@ -60,4 +60,20 @@ export async function requestSceneEnd(actor){
 async function processSceneEnd(message){
  if(!isTimekeeper()||!message.getFlag(ns,'sceneEndRequest')||message.getFlag(ns,'sceneEndResult'))return;
  return withEffectLock(message,async()=>{if(message.getFlag(ns,'sceneEndResult'))return;try{const actor=await fromUuid(message.getFlag(ns,'sceneEndRequest').actorUuid);if(!message.author?.isGM||!actor?.isOwner)throw Error('Somente o mestre encerra a cena desta ficha.');const result=await endActorScene(actor);await message.update({content:'Cena encerrada · '+result.conditions+' condição(ões), '+result.aptitudes+' aptidão(ões).',['flags.'+ns+'.sceneEndResult']:result});}catch(e){await message.update({content:e.message,['flags.'+ns+'.sceneEndResult']:{status:'blocked'}});}});
+}
+export async function applySceneRecovery(actor,{profile=undefined}={}){
+ if(!actor?.isOwner&&!game.user?.isGM)throw Error('Sem permissão para aplicar recuperação de cena.');
+ const rec=sceneRecovery(actor,profile);
+ await actor.update({
+  'system.resources.vitality.value':rec.vitality.after,
+  'system.resources.chakra.value':rec.chakra.after
+ });
+ if(globalThis.ChatMessage?.create){
+  await ChatMessage.create({
+   speaker:ChatMessage.getSpeaker({actor}),
+   content:`<section class="sns-technique-card sns-rest-card"><header class="sns-technique-title"><i class="fa-solid fa-sparkles" aria-hidden="true"></i><strong>Recuperação Acelerada · Troca de Cena</strong></header><p>Vitalidade +${rec.vitality.gain} (${rec.vitality.before} → ${rec.vitality.after}) · Chakra +${rec.chakra.gain} (${rec.chakra.before} → ${rec.chakra.after})</p></section>`,
+   flags:{[ns]:{sceneRecovery:rec}}
+  });
+ }
+ return rec;
 }

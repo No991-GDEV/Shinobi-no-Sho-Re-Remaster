@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 1,
+  "revision": "D115-kibaku-rev-2-full",
+  "source": "Kibaku Nendo Revisado 1.0 (D115)",
+  "entries": [
+    {
+      "id": "sns:kibaku-rev:hijutsu:kibaku-nendo",
+      "publicationPack": "kibaku-revisado",
+      "documentName": "Item",
+      "revision": "D115-v2-full",
+      "ruleIds": [
+        "sns:kibaku-rev:hijutsu:kibaku-nendo"
+      ],
+      "variants": [],
+      "verifiedSource": {
+        "fullSection": true,
+        "bodySha256": "84bf9618b7a35a9bd6db887e632ddeab39e518774e7d9bf2e6f8d648222e8d1e"
+      },
+      "document": {
+        "name": "Kibaku Nendo (Revisado)",
+        "type": "hijutsu",
+        "img": "icons/svg/explosion.svg",
+        "flags": {
+          "sns-v14-dev": {
+            "optionalSource": "kibaku-revisado"
+          }
+        },
+        "system": {
+          "contentId": "sns:kibaku-rev:hijutsu:kibaku-nendo",
+          "ruleId": "sns:kibaku-rev:hijutsu:kibaku-nendo",
+          "description": "<h3>KIBAKU NENDO (ARGILA EXPLOSIVA — REVISADO)</h3><p>KIBAKU NENDO (REVISADO)</p><p>KIBAKU NENDO (Argila Explosiva) Poder e Aptidões Restritas Você possui uma variação da Kekkei Genkai da explosão, a argila explosiva, um ninjutsu proibido com alto grau de destruição e força, especialista no uso de bombas de argila em forma de criaturas com quase vida propria Aptidões Restritas: Boca de Moldagem. Poder Restrito: Kibaku Nendo</p><p>APTIDÕES RESTRITAS BOCA DE MOLDAGEM O personagem desenvolveu uma boca, nas palmas das mãos ou no tórax, capaz de moldar argila para desenvolver “Bombas de Argila” além das preparações diárias. Pré-requisito: Arte 12; Kibaku Nendo 6 Benefícios: Desde que possua matéria-prima para tal, usando uma Ação Completa é possível criar Bombas de Argila igual 2x o nível de Arte do usuário (+4 Bombas Adicionais se possuir Perito: Arte ou Perícia Inata: Arte, cumulável entre si). Considere qualquer fonte de argila ou barro como material o bastante para usar essa aptidão indiscriminadamente e 1 compartimento de matéria-prima é o bastante para usar essa aptidão 10 vezes. Arte Rápida: É possivel com uma ação parcial lançar jutsus com a argila apenas para c ausar efeitos secundários e os combinando, seguindo as regras de Combo Elemental, porém o custo de energia e cortado pela metade, usando dessa forma quaqu er bônus de dano será cortado pela metade e a dificuldade será reduzida em -2.</p>",
+          "category": "features",
+          "level": 0,
+          "tags": [
+            "OPCIONAL",
+            "D115"
+          ],
+          "traits": [
+            "arte:ninjutsu"
+          ],
+          "details": {},
+          "source": {
+            "id": "Kibaku Nendo Revisado 1.0 (D115)",
+            "edition": "D115",
+            "pages": "PDF 2"
+          }
+        }
+      }
+    },
+    {
+      "id": "sns:kibaku-rev:apt:boca-de-moldagem",
+      "publicationPack": "kibaku-revisado",
+      "documentName": "Item",
+      "revision": "D115-v2-full",
+      "ruleIds": [
+        "sns:kibaku-rev:apt:boca-de-moldagem"
+      ],
+      "variants": [],
+      "verifiedSource": {
+        "fullSection": true,
+        "bodySha256": "d873bc97e88077d0bea9e37c0851004fcbe91a8b28469ba35db42407b032a8a3"
+      },
+      "document": {
+        "name": "Boca de Moldagem",
+        "type": "aptitude",
+        "img": "icons/svg/mouth.svg",
+        "flags": {
+          "sns-v14-dev": {
+            "optionalSource": "kibaku-revisado"
+          }
+        },
+        "system": {
+          "contentId": "sns:kibaku-rev:apt:boca-de-moldagem",
+          "ruleId": "sns:kibaku-rev:apt:boca-de-moldagem",
+          "description": "<h3>BOCA DE MOLDAGEM</h3><p><strong>Pré-requisito:</strong> Arte 12; Kibaku Nendo 6.</p><p><strong>Benefícios:</strong> Desde que possua matéria-prima, usando uma Ação Completa é possível criar Bombas de Argila igual a 2× o nível de Arte (+4 bombas adicionais por Perito: Arte ou Perícia Inata: Arte, cumuláveis). Um compartimento de matéria-prima rende 10 usos.</p><p><strong>Arte Rápida:</strong> Com uma ação parcial, pode lançar jutsus com a argila apenas para causar efeitos secundários combinados (regras de Combo Elemental), com metade do custo de chakra, metade dos bônus de dano e Dif −2.</p>",
+          "category": "features",
+          "level": 6,
+          "tags": [
+            "OPCIONAL",
+            "D115"
+          ],
+          "traits": [
+            "arte:ninjutsu"
+          ],
+          "details": {},
+          "source": {
+            "id": "Kibaku Nendo Revisado 1.0 (D115)",
+            "edition": "D115",
+            "pages": "PDF 2"
+          }
+        }
+      }
+    },
+    {
+      "id": "sns:kibaku-rev:power:kibaku-nendo",
+      "publicationPack": "kibaku-revisado",
+      "documentName": "Item",
+      "revision": "D115-v2-full",
+      "ruleIds": [
+        "sns:kibaku-rev:power:kibaku-nendo"
+      ],
+      "variants": [],
+      "verifiedSource": {
+        "fullSection": true,
+        "bodySha256": "98ffc80af69e500f065b8a2aaf6d64dea30eef0d09296e84e9413464a8371ecf"
+      },
+      "document": {
+        "name": "Kibaku Nendo (Revisado)",
+        "type": "power",
+        "img": "icons/svg/explosion.svg",
+        "flags": {
+          "sns-v14-dev": {
+            "optionalSource": "kibaku-revisado"
+          }
+        },
+        "system": {
+          "contentId": "sns:kibaku-rev:power:kibaku-nendo",
+          "ruleId": "sns:kibaku-rev:power:kibaku-nendo",
+          "description": "<h3>KIBAKU NENDO (REVISADO)</h3><p>KIBAKU NENDO (REVISADO)</p><p>KIBAKU NENDO Poder Restrito Você dominou uma forma específica de utilizar a liberação de explosão de Iwagakure na forma de uma argila explosiva extremamente poderosa e combina suas habilidades artísticas para aumentar sua efetividade e possibilidades estratégicas. Pré-requisito: Arte 4 Perícia Chave : Arte. Os parâmetros do poder Kibaku Nendo, como alcance, dano e dificuldade dos testes de resistência são todos calculados com base na perícia Arte, no lugar do Espírito. Alcance: Longo (15m + 3m por nível de Arte). O personagem só pode usar seu poder até este alcance máximo. Tamanho: As criações, manipulações e áreas de efeito podem possuir até 2m de diâmetro, comprimento, largura ou altura por nível de Arte (arredondado para cima). Dano Adicional: Todo Efeito de Kibaku Nendo causa 2 ponto a mais de dano. Fraqueza Elemental: As criações e efeitos de Kibaku Nendo são fracas</p>",
+          "category": "powers",
+          "level": 1,
+          "tags": [
+            "OPCIONAL",
+            "D115"
+          ],
+          "traits": [
+            "arte:ninjutsu",
+            "custo:chakra"
+          ],
+          "details": {
+            "organization": "effects",
+            "powerOrigin": "hijutsu",
+            "keyAttribute": "skill:arte"
+          },
+          "source": {
+            "id": "Kibaku Nendo Revisado 1.0 (D115)",
+            "edition": "D115",
+            "pages": "PDF 3–6"
+          }
+        }
+      }
+    },
+    {
+      "id": "sns:kibaku-rev:jutsu:montaria",
+      "publicationPack": "kibaku-revisado",
+      "documentName": "Item",
+      "revision": "D115-v2-full",
+      "ruleIds": [
+        "sns:kibaku-rev:jutsu:montaria"
+      ],
+      "variants": [],
+      "verifiedSource": {
+        "fullSection": true,
+        "bodySha256": "554a8980efd320d76e3411eb9c082a1bb7fc8edb02099dbbd3e07dc85a773c0e"
+      },
+      "document": {
+        "name": "Kibaku Nendo: Montaria",
+        "type": "jutsu",
+        "img": "icons/svg/wing.svg",
+        "flags": {
+          "sns-v14-dev": {
+            "optionalSource": "kibaku-revisado",
+            "directJutsuConfig": {
+              "mode": "none",
+              "cost": 5,
+              "action": "Padrão",
+              "range": "Toque",
+              "duration": "Contínua",
+              "noDamage": true
+            }
+          }
+        },
+        "system": {
+          "contentId": "sns:kibaku-rev:jutsu:montaria",
+          "ruleId": "sns:kibaku-rev:jutsu:montaria",
+          "description": "<h3>MONTARIA (NÍVEL 2)</h3><p>KIBAKU NENDO (REVISADO)</p><p>KIBAKU NENDO Poder Restrito Você dominou uma forma específica de utilizar a liberação de explosão de Iwagakure na forma de uma argila explosiva extremamente poderosa e combina suas habilidades artísticas para aumentar sua efetividade e possibilidades estratégicas. Pré-requisito: Arte 4 Perícia Chave : Arte. Os parâmetros do poder Kibaku Nendo, como alcance, dano e dificuldade dos testes de resistência são todos calculados com base na perícia Arte, no lugar do Espírito. Alcance: Longo (15m + 3m por nível de Arte). O personagem só pode usar seu poder até este alcance máximo. Tamanho: As criações, manipulações e áreas de efeito podem possuir até 2m de diâmetro, comprimento, largura ou altura por nível de Arte (arredondado para cima). Dano Adicional: Todo Efeito de Kibaku Nendo causa 2 ponto a mais de dano. Fraqueza Elemental: As criações e efeitos de Kibaku Nendo são fracas contra Raiton, devido sua derivação do Doton, sofrendo todas as penalidades do Confronto Elemental. Bombas de Argila : Diferente de outros Ninjutsu, o Kibaku Nendo necessita de preparação prévia, criando as “Bombas de Argila”. Além do custo de chakra, todos os efeitos e técnicas do Kibaku Nendo necessitam de uma quantidade de Bombas de Argila como material para serem usados. A quantidade é igual ao Nível do Poder utilizado ou outra indicada pela técnica/efeito. Um compartimento é capaz de carregar até 30 Bombas de Argila. Normalmente as Bombas de Argila são feitas nas preparações diárias da personagem e seu custo material é nulo. Fazer mais bombas durante o dia demora cerca de uma cena e fica a encargo do mestre se a personagem tem tempo ou não para repor seus estoques. Caso a personagem possua a Aptidão Restrita “Boca de Moldagem”, ela pode moldar mais bombas usando uma Ação Completa. Custo de Chakra: O Custo de chakra é igual a metade do nível do poder arredondado para cima Efeitos Permitidos: Canhão(1); Orbe(2); Imergir(2)[Terra ou Argila]; Flechas(3); Coluna(4); Nuvem(4); Míssil(5), Onda Explosiva(5); Inflamável(5)[Detonável com Katon ou Kibaku Nendo. Raiton nega este efeito]; Algemar(6); Meteoros(9); Doton: O personagem recebe gratuitamente 1 nível em Doton e poderá usar o Efeito Canhão usando o nível de Kibaku Nendo como parâmetro. Se quiser mais níveis nesse poder para conseguir mais efeitos, precisa evoluí-lo separadamente. O personagem poderá aprender u m segundo elemento ao alcançar Espírito nível 10. O poder Kibaku Nendo possui, ainda, os seguintes Efeitos exclusivos: EFEITO DE NÍVEL 2 MONTARIA ❖ Pré-requisito: Lidar com Animais 4, ou Ciências Naturais 6 ou Mecanismo 6</p><p>KIBAKU NENDO (REVISADO)</p><p>❖ Ação: Padrão ❖ Alcance: Toque ❖ Duração: Contínua ❖ Custo de Chakra: 5 ❖ Custo de Argila: 1 ou mais (ver texto) Você é capaz de criar animais de argila que podem ser usados como meio de locomoção para si e seus aliados. A montaria possui dureza zero e absorção igual a 8 pontos por nível de Arte. Esta montaria funciona como uma “Montaria Especial”, o tamanho dela é Grande, podendo carregar apenas duas pessoas. Seu deslocamento é igual à 10 + metade do nível em Arte + Modificador de Tamanho. As precisões de seus testes são iguais às precisões do personagem, com a aplicação dos modificadores de tamanho. A montaria não pode atacar e não possui mente, logo, não pode ser afetado por efeitos mentais. Adicionalmente, você pode utilizar qualquer efeito Kibaku Nendo usando a Montaria de argila como material da explosão, desde que esse efeito seja de Nv. igual ou menor ao utilizado para criar a Montaria e desde que a Montaria possua a quantidade necessária de bombas de Argila em sua confecção. Fazer isso explode a Montaria e a elimina imediatamente. Montaria de Viagem: você pode criar um animal com o único propósito de servir como montaria especial de viagem. Utilizar o efeito desta forma tem o custo de chakra reduzido pela metade e a montaria terá duração permanente. Porém, se você entrar em combate enquanto ainda uti liza a montaria, deverá pagar o custo de chakra restante para ter direito de usá-la em combate, e a montaria passa a seguir as demais regras do efeito. Evoluções: ▪ Montaria Nv5 : O Tamanho da Montaria aumenta para Enorme, podendo carregar até 5 pessoas, além de ela passar a possuir a perícia Voo igual ao nível de Arte do usuário (ela pode se beneficiar das aptidões Perito e Perícia Inata: Arte caso o usuário as possua). EFEITOS DE NÍVEL 3 PÁSSAROS EXPLOSIVOS ❖ Ação: Padrão ou Movimento (ver texto) ❖ Alcance: Comum do poder ❖ Alvo: 1 ou mais criaturas ❖ Dano: Comum do poder ❖ Duração: Instantânea ❖ Custo de Argila: 1 por pássaro Você cria vários passaros com argila explosiva que perseguem o alvo até explodirem É possivel criar 1 pássaro de argila por nível do poder, e cada um causa 2 de dano base, você pode escolher acertar todos em um único alvo ou dividir os passaros entre os alvos, assim dividindo o dano base seguindo as regras da aptidão ataque multiplo. Caso o alvo defenda-se utilizando Esquiva ou Ler Movimentos, você pode fazer o passaro voltar para o mesmo com uma ação de movimento porém você recebe -2 na precisão de acerto. Você também pode usa r os pass áros como se fossem meta -aptidões assim aumentando em +1 o dano base e +2m de área para jutsus. Evoluções:</p>",
+          "category": "techniques",
+          "level": 2,
+          "tags": [
+            "OPCIONAL",
+            "D115"
+          ],
+          "traits": [
+            "arte:ninjutsu",
+            "custo:chakra"
+          ],
+          "details": {
+            "action": "Padrão",
+            "range": "Toque",
+            "duration": "Contínua",
+            "chakraCost": "5",
+            "damage": "Nenhum",
+            "target": "Pessoal / Aliados"
+          },
+          "source": {
+            "id": "Kibaku Nendo Revisado 1.0 (D115)",
+            "edition": "D115",
+            "pages": "PDF 3–4"
+          }
+        }
+      }
+    },
+    {
+      "id": "sns:kibaku-rev:jutsu:passaros-explosivos",
+      "publicationPack": "kibaku-revisado",
+      "documentName": "Item",
+      "revision": "D115-v2-full",
+      "ruleIds": [
+        "sns:kibaku-rev:jutsu:passaros-explosivos"
+      ],
+      "variants": [],
+      "verifiedSource": {
+        "fullSection": true,
+        "bodySha256": "d4c56c22c50d6823c990beff2cef6ece1806e13b2e9c583d9df2a26ab71f6962"
+      },
+      "document": {
+        "name": "Kibaku Nendo: Pássaros Explosivos",
+        "type": "jutsu",
+        "img": "icons/svg/feather.svg",
+        "flags": {
+          "sns-v14-dev": {
+            "optionalSource": "kibaku-revisado",
+            "directJutsuConfig": {
+              "mode": "attack:cd",
+              "cost": 2,
+              "base": 6,
+              "action": "Padrão",
+              "range": "Comum do poder",
+              "duration": "Instantânea"
+            }
+          }
+        },
+        "system": {
+          "contentId": "sns:kibaku-rev:jutsu:passaros-explosivos",
+          "ruleId": "sns:kibaku-rev:jutsu:passaros-explosivos",
+          "description": "<h3>PÁSSAROS EXPLOSIVOS (NÍVEL 3)</h3><p>KIBAKU NENDO (REVISADO)</p><p>❖ Ação: Padrão ❖ Alcance: Toque ❖ Duração: Contínua ❖ Custo de Chakra: 5 ❖ Custo de Argila: 1 ou mais (ver texto) Você é capaz de criar animais de argila que podem ser usados como meio de locomoção para si e seus aliados. A montaria possui dureza zero e absorção igual a 8 pontos por nível de Arte. Esta montaria funciona como uma “Montaria Especial”, o tamanho dela é Grande, podendo carregar apenas duas pessoas. Seu deslocamento é igual à 10 + metade do nível em Arte + Modificador de Tamanho. As precisões de seus testes são iguais às precisões do personagem, com a aplicação dos modificadores de tamanho. A montaria não pode atacar e não possui mente, logo, não pode ser afetado por efeitos mentais. Adicionalmente, você pode utilizar qualquer efeito Kibaku Nendo usando a Montaria de argila como material da explosão, desde que esse efeito seja de Nv. igual ou menor ao utilizado para criar a Montaria e desde que a Montaria possua a quantidade necessária de bombas de Argila em sua confecção. Fazer isso explode a Montaria e a elimina imediatamente. Montaria de Viagem: você pode criar um animal com o único propósito de servir como montaria especial de viagem. Utilizar o efeito desta forma tem o custo de chakra reduzido pela metade e a montaria terá duração permanente. Porém, se você entrar em combate enquanto ainda uti liza a montaria, deverá pagar o custo de chakra restante para ter direito de usá-la em combate, e a montaria passa a seguir as demais regras do efeito. Evoluções: ▪ Montaria Nv5 : O Tamanho da Montaria aumenta para Enorme, podendo carregar até 5 pessoas, além de ela passar a possuir a perícia Voo igual ao nível de Arte do usuário (ela pode se beneficiar das aptidões Perito e Perícia Inata: Arte caso o usuário as possua). EFEITOS DE NÍVEL 3 PÁSSAROS EXPLOSIVOS ❖ Ação: Padrão ou Movimento (ver texto) ❖ Alcance: Comum do poder ❖ Alvo: 1 ou mais criaturas ❖ Dano: Comum do poder ❖ Duração: Instantânea ❖ Custo de Argila: 1 por pássaro Você cria vários passaros com argila explosiva que perseguem o alvo até explodirem É possivel criar 1 pássaro de argila por nível do poder, e cada um causa 2 de dano base, você pode escolher acertar todos em um único alvo ou dividir os passaros entre os alvos, assim dividindo o dano base seguindo as regras da aptidão ataque multiplo. Caso o alvo defenda-se utilizando Esquiva ou Ler Movimentos, você pode fazer o passaro voltar para o mesmo com uma ação de movimento porém você recebe -2 na precisão de acerto. Você também pode usa r os pass áros como se fossem meta -aptidões assim aumentando em +1 o dano base e +2m de área para jutsus. Evoluções:</p>",
+          "category": "techniques",
+          "level": 3,
+          "tags": [
+            "OPCIONAL",
+            "D115"
+          ],
+          "traits": [
+            "arte:ninjutsu",
+            "custo:chakra"
+          ],
+          "details": {
+            "action": "Padrão",
+            "range": "Comum do poder",
+            "duration": "Instantânea",
+            "chakraCost": "2",
+            "damage": "2 por pássaro",
+            "target": "1 ou mais criaturas"
+          },
+          "source": {
+            "id": "Kibaku Nendo Revisado 1.0 (D115)",
+            "edition": "D115",
+            "pages": "PDF 4–5"
+          }
+        }
+      }
+    },
+    {
+      "id": "sns:kibaku-rev:jutsu:c3-humano-gigante-explosivo",
+      "publicationPack": "kibaku-revisado",
+      "documentName": "Item",
+      "revision": "D115-v2-full",
+      "ruleIds": [
+        "sns:kibaku-rev:jutsu:c3-humano-gigante-explosivo"
+      ],
+      "variants": [],
+      "verifiedSource": {
+        "fullSection": true,
+        "bodySha256": "f176515dbcebbcab9d00df9b348a124fde9f622ec5ed82f52a030ca7099c0ecd"
+      },
+      "document": {
+        "name": "C3 – Humano Gigante Explosivo",
+        "type": "jutsu",
+        "img": "icons/svg/explosion.svg",
+        "flags": {
+          "sns-v14-dev": {
+            "optionalSource": "kibaku-revisado",
+            "directJutsuConfig": {
+              "mode": "save",
+              "cost": 2,
+              "base": 8,
+              "dc": 15,
+              "saveKeys": [
+                "skill:prontidao",
+                "skill:acrobacia"
+              ],
+              "shape": "circle",
+              "size": 12,
+              "action": "Completa",
+              "range": "Comum do poder",
+              "duration": "Instantânea"
+            }
+          }
+        },
+        "system": {
+          "contentId": "sns:kibaku-rev:jutsu:c3-humano-gigante-explosivo",
+          "ruleId": "sns:kibaku-rev:jutsu:c3-humano-gigante-explosivo",
+          "description": "<h3>C3 – HUMANO GIGANTE EXPLOSIVO (NÍVEL 4)</h3><p>KIBAKU NENDO (REVISADO)</p><p>▪ Passaros Explosivos Nv 6: Agora é possivel deixar os passaros invocados na cena para acumulalos, mantendo todos os passaros ativos de forma sustentada. Cada passaro funciona como se fosse um capanga, possuindo apenas 1 de vida e utiliza suas precisões como parâmetro, porém com -3 de precisão. Caso o passaro seja morto o mesmo explode seguindo a regra da aptidão Kawarimi Explosivo. Caso deseje você pode utlizar todos os passaros para atingir um único alvo, para cada 2 passaros acima do nível do poder acumulado, você recebe +1 de dano base e +2m de Área de efeito com o limite de +5 de dano e +10 de área de efeito. EFEITOS DE NÍVEL 4 C3 – HUMANO GIGANTE EXPLOSIVO ❖ Ação: Completa ❖ Alcance: Comum do Poder ❖ Área: Círculo com o diâmetro igual ao Dobro do comum do poder ❖ Dano: Comum do poder ❖ Duração: Instantânea ❖ Custo de Chakra: Comum do poder ❖ Custo de Argila: Nível do Poder uado Você cria uma criatura humanoite do tamanho grande que explode e atinge todos dentro da área de efeito. Todos dentro da área só podem se defender caso passem em um teste de Prontidão ou Acrobacia dif comum do poder. Caso possua o algum efeito do poder rait on é possivel usar o Anular técnica para impedir a explosão idependente do dano base. Evoluções: ▪ C3 – Humano Gigante Explosivo Nv7: Após criar o C3 com uma ação completa você pode explodi-lo no segundo turno com uma ação padrão, A dif do teste agora é aumentada em +1 e o mesmo causa no minimo grau 2 de dano. ▪ C3 – Humano Gigante Explosivo Nv 9: Agora o mesmo causa o dobro de dano em estruturas e recebe automaticamente o beneficio de alguma meta-aptidão que você possuir. EFEITOS DE NÍVEL 8 C4 – Explosão Celular ❖ Ação: Completa ❖ Alcance: Comum do Poder ❖ Área: Círculo com o diâmetro igual ao comum do poder ❖ Dano: ver texto ❖ Duração: Contínua ❖ Custo de Chakra: Comum do poder ❖ Custo de Argila: Nível do poder usado Você ingere sua argilas com sua propria boca assim se explodindo e contaminando o ar com bombas micróscópicas, assim todos dentro da área de efeito devem realizar um teste de Vigor Dif comum do poder para não sofrerem as explosões das bombas internamente. Aqueles que falharem recebem as seguintes condições: ▪ Dano Fixo igual ao nível do poder por turno. ▪ Dif para passar nos testes de sangramento é aumentada em +1 por nível do poder. ▪ Você recebe -2 em qualquer teste de vigor(Com execeção do teste desse efeito) ▪ A cada 20 de dano Fixo recebido você recebe 1 nível de sangramento</p>",
+          "category": "techniques",
+          "level": 4,
+          "tags": [
+            "OPCIONAL",
+            "D115"
+          ],
+          "traits": [
+            "arte:ninjutsu",
+            "custo:chakra"
+          ],
+          "details": {
+            "action": "Completa",
+            "range": "Comum do poder",
+            "duration": "Instantânea",
+            "chakraCost": "2",
+            "damage": "Comum do poder",
+            "target": "Área circular (dobro do tamanho)"
+          },
+          "source": {
+            "id": "Kibaku Nendo Revisado 1.0 (D115)",
+            "edition": "D115",
+            "pages": "PDF 5"
+          }
+        }
+      }
+    },
+    {
+      "id": "sns:kibaku-rev:jutsu:c4-explosao-celular",
+      "publicationPack": "kibaku-revisado",
+      "documentName": "Item",
+      "revision": "D115-v2-full",
+      "ruleIds": [
+        "sns:kibaku-rev:jutsu:c4-explosao-celular"
+      ],
+      "variants": [],
+      "verifiedSource": {
+        "fullSection": true,
+        "bodySha256": "9d9d755baa9c3bef6e49b2a182bebdf922af70d4a836db2274fc83bef208fa7c"
+      },
+      "document": {
+        "name": "C4 – Explosão Celular",
+        "type": "jutsu",
+        "img": "icons/svg/biohazard.svg",
+        "flags": {
+          "sns-v14-dev": {
+            "optionalSource": "kibaku-revisado",
+            "directJutsuConfig": {
+              "mode": "save",
+              "cost": 4,
+              "base": 0,
+              "noDamage": true,
+              "dc": 19,
+              "saveKeys": [
+                "attribute:vig"
+              ],
+              "shape": "circle",
+              "size": 12,
+              "action": "Completa",
+              "range": "Comum do poder",
+              "duration": "Contínua"
+            }
+          }
+        },
+        "system": {
+          "contentId": "sns:kibaku-rev:jutsu:c4-explosao-celular",
+          "ruleId": "sns:kibaku-rev:jutsu:c4-explosao-celular",
+          "description": "<h3>C4 – EXPLOSÃO CELULAR (NÍVEL 8)</h3><p>KIBAKU NENDO (REVISADO)</p><p>▪ Passaros Explosivos Nv 6: Agora é possivel deixar os passaros invocados na cena para acumulalos, mantendo todos os passaros ativos de forma sustentada. Cada passaro funciona como se fosse um capanga, possuindo apenas 1 de vida e utiliza suas precisões como parâmetro, porém com -3 de precisão. Caso o passaro seja morto o mesmo explode seguindo a regra da aptidão Kawarimi Explosivo. Caso deseje você pode utlizar todos os passaros para atingir um único alvo, para cada 2 passaros acima do nível do poder acumulado, você recebe +1 de dano base e +2m de Área de efeito com o limite de +5 de dano e +10 de área de efeito. EFEITOS DE NÍVEL 4 C3 – HUMANO GIGANTE EXPLOSIVO ❖ Ação: Completa ❖ Alcance: Comum do Poder ❖ Área: Círculo com o diâmetro igual ao Dobro do comum do poder ❖ Dano: Comum do poder ❖ Duração: Instantânea ❖ Custo de Chakra: Comum do poder ❖ Custo de Argila: Nível do Poder uado Você cria uma criatura humanoite do tamanho grande que explode e atinge todos dentro da área de efeito. Todos dentro da área só podem se defender caso passem em um teste de Prontidão ou Acrobacia dif comum do poder. Caso possua o algum efeito do poder rait on é possivel usar o Anular técnica para impedir a explosão idependente do dano base. Evoluções: ▪ C3 – Humano Gigante Explosivo Nv7: Após criar o C3 com uma ação completa você pode explodi-lo no segundo turno com uma ação padrão, A dif do teste agora é aumentada em +1 e o mesmo causa no minimo grau 2 de dano. ▪ C3 – Humano Gigante Explosivo Nv 9: Agora o mesmo causa o dobro de dano em estruturas e recebe automaticamente o beneficio de alguma meta-aptidão que você possuir. EFEITOS DE NÍVEL 8 C4 – Explosão Celular ❖ Ação: Completa ❖ Alcance: Comum do Poder ❖ Área: Círculo com o diâmetro igual ao comum do poder ❖ Dano: ver texto ❖ Duração: Contínua ❖ Custo de Chakra: Comum do poder ❖ Custo de Argila: Nível do poder usado Você ingere sua argilas com sua propria boca assim se explodindo e contaminando o ar com bombas micróscópicas, assim todos dentro da área de efeito devem realizar um teste de Vigor Dif comum do poder para não sofrerem as explosões das bombas internamente. Aqueles que falharem recebem as seguintes condições: ▪ Dano Fixo igual ao nível do poder por turno. ▪ Dif para passar nos testes de sangramento é aumentada em +1 por nível do poder. ▪ Você recebe -2 em qualquer teste de vigor(Com execeção do teste desse efeito) ▪ A cada 20 de dano Fixo recebido você recebe 1 nível de sangramento</p><p>KIBAKU NENDO (REVISADO)</p><p>A cada turno sob o efeito a dif do teste é diminuida em 1 com o limite de -2, após passar no teste os efeitos acabam. EFEITOS DE NÍVEL 10 C0 – Arte Final ❖ Ação: Completa + Padrão (ver texto) ❖ Alcance: Comum do Poder ❖ Área: Círculo de 15Km de Área ❖ Dano: 3x o Nível do poder ❖ Duração: Instantânea ❖ Custo de Chakra: Dobro do comum do poder ❖ Custo de Argila: 2x o Nível do poder usado Você engole a argila explosiva pela boca presente em seu coração e você inicia um processo de auto destruição. Com uma ação co mpleta você consome todo o mate rial pela boca de moldagem, após isso no seu proximo turno com uma ação padrão você se explode levand o consigo tudo na área. Essa técnica causa 3x o dano em estruturas. Esse ataque é um sucesso automatico e sempre dará grau 4 de dano e o mesmo não pode ser parado pelo elemento raiton. Esse ataque s ó não será um sucesso automatico caso tenha as seguintes opções de defesa: Esquiva: Hiraishin Antecipar: Hirashin, Falsa Morte(Uchiha) , Kuchyose: Rashoumon(Sem o Bônus de precisão) Bloqueio: Gunbai(-2 de Precisão) ou Samehada(-2 de Precisão) Defesa com técnica : Somente técnica s de defesa automatica (Com exceção de Kawarimi perfeito) Após o uso dessa técnica o usuário morre ...</p><p>Homebrew feita por DetonaProPrei</p>",
+          "category": "techniques",
+          "level": 8,
+          "tags": [
+            "OPCIONAL",
+            "D115"
+          ],
+          "traits": [
+            "arte:ninjutsu",
+            "custo:chakra"
+          ],
+          "details": {
+            "action": "Completa",
+            "range": "Comum do poder",
+            "duration": "Contínua",
+            "chakraCost": "4",
+            "damage": "Fixo = Nível por turno",
+            "target": "Área circular"
+          },
+          "source": {
+            "id": "Kibaku Nendo Revisado 1.0 (D115)",
+            "edition": "D115",
+            "pages": "PDF 5–6"
+          }
+        }
+      }
+    },
+    {
+      "id": "sns:kibaku-rev:jutsu:c0-arte-final",
+      "publicationPack": "kibaku-revisado",
+      "documentName": "Item",
+      "revision": "D115-v2-full",
+      "ruleIds": [
+        "sns:kibaku-rev:jutsu:c0-arte-final"
+      ],
+      "variants": [],
+      "verifiedSource": {
+        "fullSection": true,
+        "bodySha256": "0389d1ea87d93cff46e2abeb382cfccffafa4411e0d33dae37e0c1de2abe977b"
+      },
+      "document": {
+        "name": "C0 – Arte Final",
+        "type": "jutsu",
+        "img": "icons/svg/sun.svg",
+        "flags": {
+          "sns-v14-dev": {
+            "optionalSource": "kibaku-revisado",
+            "directJutsuConfig": {
+              "mode": "attack:cd",
+              "cost": 10,
+              "base": 30,
+              "shape": "circle",
+              "size": 30,
+              "action": "Completa + Padrão",
+              "range": "Pessoal (15 km)",
+              "duration": "Instantânea"
+            }
+          }
+        },
+        "system": {
+          "contentId": "sns:kibaku-rev:jutsu:c0-arte-final",
+          "ruleId": "sns:kibaku-rev:jutsu:c0-arte-final",
+          "description": "<h3>C0 – ARTE FINAL (NÍVEL 10)</h3><p>KIBAKU NENDO (REVISADO)</p><p>A cada turno sob o efeito a dif do teste é diminuida em 1 com o limite de -2, após passar no teste os efeitos acabam. EFEITOS DE NÍVEL 10 C0 – Arte Final ❖ Ação: Completa + Padrão (ver texto) ❖ Alcance: Comum do Poder ❖ Área: Círculo de 15Km de Área ❖ Dano: 3x o Nível do poder ❖ Duração: Instantânea ❖ Custo de Chakra: Dobro do comum do poder ❖ Custo de Argila: 2x o Nível do poder usado Você engole a argila explosiva pela boca presente em seu coração e você inicia um processo de auto destruição. Com uma ação co mpleta você consome todo o mate rial pela boca de moldagem, após isso no seu proximo turno com uma ação padrão você se explode levand o consigo tudo na área. Essa técnica causa 3x o dano em estruturas. Esse ataque é um sucesso automatico e sempre dará grau 4 de dano e o mesmo não pode ser parado pelo elemento raiton. Esse ataque s ó não será um sucesso automatico caso tenha as seguintes opções de defesa: Esquiva: Hiraishin Antecipar: Hirashin, Falsa Morte(Uchiha) , Kuchyose: Rashoumon(Sem o Bônus de precisão) Bloqueio: Gunbai(-2 de Precisão) ou Samehada(-2 de Precisão) Defesa com técnica : Somente técnica s de defesa automatica (Com exceção de Kawarimi perfeito) Após o uso dessa técnica o usuário morre ...</p><p>Homebrew feita por DetonaProPrei</p>",
+          "category": "techniques",
+          "level": 10,
+          "tags": [
+            "OPCIONAL",
+            "D115"
+          ],
+          "traits": [
+            "arte:ninjutsu",
+            "custo:chakra"
+          ],
+          "details": {
+            "action": "Completa + Padrão",
+            "range": "Pessoal (15 km)",
+            "duration": "Instantânea",
+            "chakraCost": "10",
+            "damage": "3 × Nível (Grau 4 automático)",
+            "target": "Área circular de 15 km"
+          },
+          "source": {
+            "id": "Kibaku Nendo Revisado 1.0 (D115)",
+            "edition": "D115",
+            "pages": "PDF 6"
+          }
+        }
+      }
+    }
+  ]
+}

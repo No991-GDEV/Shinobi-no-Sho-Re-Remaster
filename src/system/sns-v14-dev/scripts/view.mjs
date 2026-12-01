@@ -24,6 +24,8 @@ import {sheetBlockSummary} from './sheet-block.mjs';
 import {COSTABLE_FEATURE_TYPES} from './power-investment.mjs';
 import {acquisitionOf} from './investment-budget.mjs';
 import { ATTRIBUTES, COMBAT, TABS, calculate, displayValue } from "./kernel.mjs";
+import { ruleEnabled } from '../data/optional-rules.mjs';
+import { socialYinYangState } from './social-yinyang.mjs';
 import { signed } from './roll-components.mjs';
 import {itemCategory} from './sheet-profiles.mjs';
 import {actionGlyph, elementTone} from './ui-tokens.mjs';
@@ -182,6 +184,14 @@ export function sheetView(actor, { activeTab = "character", actionTab = "encount
     ncHistory:[...(actor.flags?.['sns-v14-dev']?.progressionHistory??[])].reverse().map(row=>({from:row.from,to:row.to})),
     issues:d.issues.map(i=>i.replace(/attributes|skills|powers|social|vitality|chakra/g,k=>({...budgetLabels,vitality:'Vitalidade',chakra:'Chakra'})[k])),
     issueCount:d.issues.length,
+    socialYinYang:socialYinYangState(actor),
+    optionalFlags:{
+     acceleratedRecovery:ruleEnabled('ruleAcceleratedRecovery'),
+     heroicAction:ruleEnabled('ruleHeroicAction'),
+     heroicFlaw:ruleEnabled('ruleHeroicFlaw'),
+     gridBoard:ruleEnabled('ruleGridBoardMode'),
+     autoExtraDamage:Boolean(d.autoExtraDamage?.any)
+    },
     items
   };
 }

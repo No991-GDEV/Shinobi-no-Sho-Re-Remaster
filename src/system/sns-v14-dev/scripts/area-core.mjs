@@ -1,4 +1,26 @@
 import {POWER_DEFINITIONS} from '../data/power-definitions.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
+export function gridBoardRules(){
+ const enabled=ruleEnabled('ruleGridBoardMode');
+ const cellMeters=enabled?2:1;
+ return {
+  enabled,
+  cellMeters,
+  meleeReachMeters:cellMeters,
+  safeStepMeters:cellMeters,
+  diagonalDistance(squares){
+   const n=Math.max(0,Math.floor(Number(squares)||0));
+   return (n+Math.floor(n/2))*cellMeters;
+  },
+  isFlanking(attacker,ally,target){
+   if(!attacker||!ally||!target)return false;
+   const ax=attacker.x-target.x,ay=attacker.y-target.y,bx=ally.x-target.x,by=ally.y-target.y;
+   const lenA=Math.hypot(ax,ay),lenB=Math.hypot(bx,by);
+   if(!lenA||!lenB)return false;
+   return (ax*bx+ay*by)/(lenA*lenB)<=-0.7;
+  }
+ };
+}
 const norm=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const plain=s=>norm(s).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 const positive=n=>Number.isFinite(n)&&n>0?n:null;

@@ -73,6 +73,20 @@ import {SnsPredicate} from './module/rules/predicate.mjs';
 import {validateRuleElements} from './module/rules/index.mjs';
 import {CURRENT_SCHEMA_VERSION} from './module/migration/runner.mjs';
 import {archiveLegacyCompendia} from './legacy-compendia.mjs';
+import {OPTIONAL_RULES,ruleEnabled} from '../data/optional-rules.mjs';
+import {rollSocialYinYangAction,socialYinYangState} from './social-yinyang.mjs';
+import {rollGroupStealth} from './group-stealth.mjs';
+import {declareHeroicAction,resetHeroicActionSession,heroicActionState} from './heroic-action.mjs';
+import {applySceneRecovery} from './rest-service.mjs';
+import {setHachimonGate,toggleSageMode,setSenninkaStage,setJuuinkaStage} from './advanced-transformations.mjs';
+import {storeByakugouChakra,releaseByakugouSeal,tickByakugouRegen} from './byakugou-service.mjs';
+import {useRinneganPath,tickRinneganCooldown} from './rinnegan-paths.mjs';
+import {coatWeaponWithPoison,consumeWeaponPoisonCharge,administerAntidote} from './poison-coating.mjs';
+import {purchaseCatalogItem,transferItemBetweenActors,payMissionReward,missionRewardTable} from './economy-service.mjs';
+import {coupleExplosiveTagToKunai,killerStrikeEffects} from './killer-taijutsu.mjs';
+import {spawnLinkedToken,splitCloneChakra} from './summon-token-service.mjs';
+import {resolveElementalClash,resolveElementalCombo,rollCollectiveCheck,shieldBlockCheck,reloadFirearm} from './tactical-assist.mjs';
+import {rollBossRecharges,rollCreatureVitalityFormula} from './boss-recharge.mjs';
 installEffectsPanel();
 installCanvasDropHooks();
 installCombatTrackerUI();
@@ -124,6 +138,20 @@ Hooks.once("init", () => {
       validate: validateRuleElements
     },
     openCatalog:()=>new SnsCatalog().render({force:true}),
+    optionalRules:{list:OPTIONAL_RULES,isEnabled:ruleEnabled},
+    social:{state:socialYinYangState,rollAction:rollSocialYinYangAction},
+    groupStealth:{roll:rollGroupStealth},
+    heroicAction:{state:heroicActionState,declare:declareHeroicAction,reset:resetHeroicActionSession},
+    recovery:{scene:applySceneRecovery},
+    transformations:{setHachimonGate,toggleSageMode,setSenninkaStage,setJuuinkaStage},
+    byakugou:{store:storeByakugouChakra,release:releaseByakugouSeal,tick:tickByakugouRegen},
+    rinnegan:{usePath:useRinneganPath,tick:tickRinneganCooldown},
+    poisons:{coatWeapon:coatWeaponWithPoison,consumeCharge:consumeWeaponPoisonCharge,antidote:administerAntidote},
+    economy:{purchase:purchaseCatalogItem,transfer:transferItemBetweenActors,payMission:payMissionReward,rewards:missionRewardTable},
+    killerTaijutsu:{coupleTag:coupleExplosiveTagToKunai,strikeEffects:killerStrikeEffects},
+    summons:{spawnLinkedToken,splitCloneChakra},
+    tactical:{elementalClash:resolveElementalClash,elementalCombo:resolveElementalCombo,collectiveCheck:rollCollectiveCheck,shieldBlock:shieldBlockCheck,reloadFirearm},
+    boss:{rollRecharges:rollBossRecharges,rollVitality:rollCreatureVitalityFormula},
     get activeParty(){
       const id=(()=>{try{return game.settings?.get?.('sns-v14-dev','primaryParty')??'';}catch{return '';}})();
       return resolveActiveParty(game.actors??[],id);
