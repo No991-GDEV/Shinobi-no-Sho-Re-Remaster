@@ -23,6 +23,7 @@ export class ShinobiData extends foundry.abstract.TypeDataModel {
       specialResources:specialResources(),damageState:damageState(),
       activeAptitudes:activeAptitudes(),
       attributes: new SchemaField(Object.fromEntries(ATTRIBUTES.map(([k]) => [k, integer({ min: 0 })]))),
+      social: new SchemaField({ yin: integer({ nullable: true, initial: null, min: 0 }), yang: integer({ nullable: true, initial: null, min: 0 }) }),
       bases: new SchemaField(Object.fromEntries(COMBAT.map(([k]) => [k, integer({ initial: 3, min: 0 })]))),
       identity: new SchemaField(Object.fromEntries(["clan", "rank", "origin", "village", "gender", "age", "size", "hand", "nature", "nature2", "tendency", "languages", "senses"].map(k => [k, text()]))),
       resources: new SchemaField({

@@ -25,9 +25,10 @@ export function expandedChakraBlock(actor,item){
  return '';
 }
 export async function useJutsu(actor,item){
- if(isLegado(item)||actor.type==='npc'||item.flags?.['sns-v14-dev']?.sharedRecipe||isDirectCastTechnique(item))return (await import('./npc-jutsu-service.mjs')).useNpcJutsu(actor,item);
- if(!actor.isOwner||item?.actor!==actor||pending.has(actor))return;
+ if(!actor?.isOwner||item?.actor!==actor)return;
  const expandedBlock=expandedChakraBlock(actor,item);if(expandedBlock)return ui.notifications.warn(expandedBlock);
+ if(isLegado(item)||actor.type==='npc'||item.flags?.['sns-v14-dev']?.sharedRecipe||isDirectCastTechnique(item))return (await import('./npc-jutsu-service.mjs')).useNpcJutsu(actor,item);
+ if(pending.has(actor))return;
  const actionBlock=illusionActionBlock(actor);if(actionBlock)return ui.notifications.warn(actionBlock);
  const restricted=techniqueRestriction(actor,item);if(restricted)return ui.notifications.warn(restricted);
  pending.add(actor);

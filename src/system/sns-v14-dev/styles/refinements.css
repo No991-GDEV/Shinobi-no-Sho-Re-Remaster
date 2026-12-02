@@ -802,3 +802,95 @@
   border-top: 1px dashed rgba(201, 162, 82, 0.26);
   gap: 4px;
 }
+
+.sns-rest-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sns-advanced-transforms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sns-adv-card {
+  border: 1px solid rgba(139, 98, 42, 0.28);
+  border-radius: 5px;
+  padding: 8px 10px;
+  background: rgba(255, 250, 240, 0.55);
+}
+
+.sns-adv-card > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sns-adv-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sns-adv-buttons button.is-selected {
+  font-weight: 700;
+  outline: 2px solid #8f2117;
+}
+
+.sns-gm-advanced-menu {
+  border: 1px dashed rgba(139, 98, 42, 0.35);
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.sns-gm-advanced-menu > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sns-gm-advanced-menu[open] > .sns-adv-buttons {
+  margin-top: 6px;
+}
+
+.sns-yinyang-actions {
+  margin-top: 10px;
+}
+
+.sns-yinyang-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 5px;
+}
+
+.sns-yinyang-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.sns-heroic-flaw-row {
+  margin-top: 8px;
+}
+
+.sns-poison-badge {
+  margin-left: 4px;
+  font-size: 10px;
+}
+
+.members-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.catalog-row-actions .catalog-buy {
+  color: #e4ba59;
+}

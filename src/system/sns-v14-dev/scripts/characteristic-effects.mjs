@@ -34,7 +34,9 @@ export function characteristicEffects(actor){
 export function applyResourceMaximum(base,effects,target='chakra'){
  if(!Number.isInteger(base)||base<0)return null;
  const effect=effects.find(e=>e.kind==='resourceMaximumRatio'&&e.target===target&&e.rule===TRANSPLANT_RULE);
- return effect?Math.ceil(base*effect.numerator/effect.denominator):base;
+ const afterRatio=effect?Math.ceil(base*effect.numerator/effect.denominator):base;
+ const flatBonus=effects.filter(e=>e.kind==='resourceMaximumBonus'&&e.target===target).reduce((sum,e)=>sum+(Number(e.value)||0),0);
+ return Math.max(0,afterRatio+flatBonus);
 }
 export function migrateSupportingChakra(input){
  const source=structuredClone(input),chakra=source.resources?.chakra;

@@ -85,8 +85,10 @@ test('Perfis das 9 Bijuus + Hachimon + Senjutsu (D054) + Byakugou + Rinnegan', a
 
     await storeByakugouChakra(a, 20);
     await releaseByakugouSeal(a, { release: true, regenPerTurn: 10 });
+    a.system.resources.vitality.value = 85;
     const regen = await tickByakugouRegen(a);
     assert.equal(regen.healed, 10);
+    assert.equal(a.system.resources.vitality.value, 95);
 
     await useRinneganPath(a, 'deva');
     await assert.rejects(() => useRinneganPath(a, 'deva'), /recarga/);

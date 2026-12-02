@@ -97,7 +97,7 @@ export function calculate(system,effects=[],items=null) {
   const bases = COMBAT.map(([k]) => combat[k].base);
   if (!system.access?.basesOverride && (sum(bases) !== 12 || sum(bases.map(b => Math.max(0, b - 3))) > 2))
     issues.push("Bases de combate: conservar 12 e transferir no máximo 2 pontos.");
-  const vitalityMax = 10 + 3 * unsized.vig + 5 * nc, chakraBaseMax = 10 + 3 * unsized.esp,chakraMax=applyResourceMaximum(chakraBaseMax,effects);
+  const vitalityBaseMax = 10 + 3 * unsized.vig + 5 * nc, vitalityMax = applyResourceMaximum(vitalityBaseMax, effects, 'vitality'), chakraBaseMax = 10 + 3 * unsized.esp, chakraMax = applyResourceMaximum(chakraBaseMax, effects, 'chakra');
   for (const [key, max] of [["vitality", vitalityMax], ["chakra", chakraMax]]) {
     const current = system.resources?.[key]?.value;
     if (current !== null && current !== undefined && current > max) issues.push("Atual acima do máximo: " + key + "; revise explicitamente.");

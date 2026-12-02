@@ -31,6 +31,7 @@ if(Handlebars){
  for(const p of [
   'partials/active-aptitudes.hbs',
   'partials/transformations.hbs',
+  'partials/advanced-transformations.hbs',
   'partials/basic-reactions.hbs',
   'partials/budget-context.hbs',
   'partials/kuchiyose-link.hbs',

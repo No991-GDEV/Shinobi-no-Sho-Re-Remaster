@@ -1,6 +1,6 @@
 # Shinobi no Sho Re-Remaster
 
-Sistema comunitário não oficial de **Naruto: Shinobi no Sho** para **Foundry VTT 14**. Versão **1.0.1**.
+Sistema comunitário não oficial de **Naruto: Shinobi no Sho** para **Foundry VTT 14**. Versão **1.1.1**.
 
 ## Instalação no Foundry
 
@@ -10,7 +10,7 @@ Na tela inicial, abra **Game Systems → Install System**, cole o endereço abai
 https://raw.githubusercontent.com/No991-GDEV/Shinobi-no-Sho-Re-Remaster/main/system.json
 ```
 
-O Foundry baixa o sistema com os 14 compêndios embutidos no mesmo pacote.
+O Foundry baixa o sistema com os 17 compêndios embutidos no mesmo pacote.
 
 Crie um mundo escolhendo **Naruto: Shinobi no Sho · Re-Remaster**. Para atualizar um mundo existente, faça um backup e atualize o sistema pelo mesmo manifesto.
 

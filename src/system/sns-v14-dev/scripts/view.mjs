@@ -26,6 +26,9 @@ import {acquisitionOf} from './investment-budget.mjs';
 import { ATTRIBUTES, COMBAT, TABS, calculate, displayValue } from "./kernel.mjs";
 import { ruleEnabled } from '../data/optional-rules.mjs';
 import { socialYinYangState } from './social-yinyang.mjs';
+import { advancedControlsView } from './advanced-controls-view.mjs';
+import { heroicActionState } from './heroic-action.mjs';
+import { weaponPoisonState } from './poison-coating.mjs';
 import { signed } from './roll-components.mjs';
 import {itemCategory} from './sheet-profiles.mjs';
 import {actionGlyph, elementTone} from './ui-tokens.mjs';
@@ -69,7 +72,7 @@ export function sheetView(actor, { activeTab = "character", actionTab = "encount
   const skills=Object.values(d.skills).map(s=>({...s,signedPrecision:signed(s.precision),
     badgeColor:skillColor(s)}));
   const identityLabels = { clan: "Clã / Hijutsu · anotação", rank: "Nível shinobi", origin: "Vila de origem", village: "Vila atuante", tendency: "Tendência", gender: "Gênero", age: "Idade", size: "Tamanho", hand: "Lateralidade", nature: "Natureza principal · anotação", nature2: "Natureza secundária · anotação" };
-  const items=Array.from(actor.items??[]).filter(item=>!item.flags?.['sns-v14-dev']?.craftProduct?.undone).map(item=>{const pres=itemPresentation(item);const unitPrice=effectiveItemPrice(item,100);const acq=acquisitionOf(item);const rawCost=Number(item.system?.details?.powerCost);const gmFree=COSTABLE_FEATURE_TYPES.has(item.type)&&((acq?.mode==='granted'&&acq?.gmFree===true)||(acq?.mode==='manual'&&acq?.cost===0));const featurePpCost=COSTABLE_FEATURE_TYPES.has(item.type)?(gmFree?0:(acq?.mode==='manual'&&Number.isInteger(acq.cost)?acq.cost:(Number.isInteger(rawCost)&&rawCost>0?rawCost:null))):null;const isConsumable=item.type==='consumable';const isRyoriMeal=isConsumable&&isRyoriConsumable(item);const craftedQuality=item.flags?.['sns-v14-dev']?.ryoriMeal?.qualityLabel||item.flags?.['sns-v14-dev']?.craftProduct?.quality||'';const glyph=actionGlyph(defaultActionForItem(pres));const tone=elementTone({name:pres.name,traits:pres.system?.traits,details:pres.details,contentId:pres.system?.contentId,type:pres.type,category:pres.category});return {...pres,unitPrice,priceDisplay:unitPrice>0?`${unitPrice} Ryo`:'—',canSell:unitPrice>0,isConsumable,isRyoriMeal,craftedQuality,tagsText:pres.tags.join(' '),inlineSummary:inlineItemSummary(item),isCostableFeature:COSTABLE_FEATURE_TYPES.has(item.type),featurePpCost,featureGmFree:gmFree,hasFeatureCost:gmFree||Number.isInteger(featurePpCost)&&featurePpCost>0,actionGlyph:glyph,elementTone:tone};});
+  const items=Array.from(actor.items??[]).filter(item=>!item.flags?.['sns-v14-dev']?.craftProduct?.undone).map(item=>{const pres=itemPresentation(item);const unitPrice=effectiveItemPrice(item,100);const acq=acquisitionOf(item);const rawCost=Number(item.system?.details?.powerCost);const gmFree=COSTABLE_FEATURE_TYPES.has(item.type)&&((acq?.mode==='granted'&&acq?.gmFree===true)||(acq?.mode==='manual'&&acq?.cost===0));const featurePpCost=COSTABLE_FEATURE_TYPES.has(item.type)?(gmFree?0:(acq?.mode==='manual'&&Number.isInteger(acq.cost)?acq.cost:(Number.isInteger(rawCost)&&rawCost>0?rawCost:null))):null;const isConsumable=item.type==='consumable';const isRyoriMeal=isConsumable&&isRyoriConsumable(item);const isWeaponOrAmmo=['weapon','ammunition'].includes(item.type);const coatedPoison=isWeaponOrAmmo?weaponPoisonState(item):null;const coupledExplosiveTag=item.flags?.['sns-v14-dev']?.coupledExplosiveTag??null;const craftedQuality=item.flags?.['sns-v14-dev']?.ryoriMeal?.qualityLabel||item.flags?.['sns-v14-dev']?.craftProduct?.quality||'';const glyph=actionGlyph(defaultActionForItem(pres));const tone=elementTone({name:pres.name,traits:pres.system?.traits,details:pres.details,contentId:pres.system?.contentId,type:pres.type,category:pres.category});return {...pres,unitPrice,priceDisplay:unitPrice>0?`${unitPrice} Ryo`:'—',canSell:unitPrice>0,isConsumable,isRyoriMeal,isWeaponOrAmmo,coatedPoison,coupledExplosiveTag,craftedQuality,tagsText:pres.tags.join(' '),inlineSummary:inlineItemSummary(item),isCostableFeature:COSTABLE_FEATURE_TYPES.has(item.type),featurePpCost,featureGmFree:gmFree,hasFeatureCost:gmFree||Number.isInteger(featurePpCost)&&featurePpCost>0,actionGlyph:glyph,elementTone:tone};});
   const inventoryCategories = [["weapons","Armas"],["armor","Armaduras"],["equipment","Equipamentos"],["consumables","Consumíveis"],["ammunition","Munição"],["treasures","Objetos especiais"],["containers","Recipientes"]];
   const physicalItems = items.filter(x => inventoryCategories.some(([id]) => id === x.category) && !x.temporaryFists);
   const inventoryTree = buildInventoryTree(physicalItems);
@@ -136,6 +139,9 @@ export function sheetView(actor, { activeTab = "character", actionTab = "encount
   const temporaryEffectsList = temporaryEffects(actor);
   const appliedEffectEntriesList = items.filter(i=>i.category==='effects'&&!isManagedCondition(actor.items.find(s=>s.id===i.id)));
   const activeEffectsCount = temporaryEffectsList.length + appliedEffectEntriesList.length;
+  const socialYY = socialYinYangState(actor);
+  const heroicState = heroicActionState();
+  const hasHeroicFlaw = (source.budgets?.grants ?? []).some(g => g.id === 'heroic-flaw');
   return {
     defenseGroups:actorDefenseView(actor),hardness:source.damageState?.hardness??0,hardnessSource:source.damageState?.hardnessSource??'',
     vitalityMeter:withMeterClass(resourceMeter(source.resources?.vitality?.value,d.vitalityMax)),
@@ -160,7 +166,14 @@ export function sheetView(actor, { activeTab = "character", actionTab = "encount
     load: inventoryLoad.label,
     inventoryLoad,
     inventoryContainers: inventoryTree.containers,
-    attributes: ATTRIBUTES.map(([key, abbr, label]) => ({ key, abbr, label, value: d.attributes[key] })),
+    attributes: ATTRIBUTES.map(([key, abbr, label], idx) => {
+      if (socialYY.enabled && idx >= 7) {
+        return key === 'car'
+          ? { key: 'yin', abbr: 'YIN', label: 'Yin', value: socialYY.yin, socialAttr: true }
+          : { key: 'yang', abbr: 'YANG', label: 'Yang', value: socialYY.yang, socialAttr: true };
+      }
+      return { key, abbr, label, value: d.attributes[key], socialAttr: false };
+    }),
     identity: Object.entries(identityLabels).slice(0,5).map(([key, label]) => ({ key, label, value: source.identity?.[key] ?? "" })),
     demographics: ["gender","age","size","hand"].map(key => ({key,label:identityLabels[key],value:source.identity?.[key] ?? ""})),
     natures: ["nature","nature2"].map(key => ({key,label:identityLabels[key],value:source.identity?.[key] ?? ""})),
@@ -184,7 +197,13 @@ export function sheetView(actor, { activeTab = "character", actionTab = "encount
     ncHistory:[...(actor.flags?.['sns-v14-dev']?.progressionHistory??[])].reverse().map(row=>({from:row.from,to:row.to})),
     issues:d.issues.map(i=>i.replace(/attributes|skills|powers|social|vitality|chakra/g,k=>({...budgetLabels,vitality:'Vitalidade',chakra:'Chakra'})[k])),
     issueCount:d.issues.length,
-    socialYinYang:socialYinYangState(actor),
+    socialYinYang: socialYY,
+    advancedControls: advancedControlsView(actor, { isGM }),
+    heroicAction: { enabled: ruleEnabled('ruleHeroicAction'), state: heroicState, used: Boolean(heroicState?.used) },
+    canAddHeroicFlaw: ruleEnabled('ruleHeroicFlaw') && !hasHeroicFlaw,
+    featurePoisons: ruleEnabled('featureAdvancedPoisons'),
+    featureTacticalTools: ruleEnabled('featureElementalClashAndTools'),
+    killerTaijutsuEnabled: ruleEnabled('ruleKillerAdvancedTaijutsu'),
     optionalFlags:{
      acceleratedRecovery:ruleEnabled('ruleAcceleratedRecovery'),
      heroicAction:ruleEnabled('ruleHeroicAction'),

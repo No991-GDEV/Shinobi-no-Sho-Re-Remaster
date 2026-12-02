@@ -131,7 +131,7 @@ export async function reconcileOptionalPacks(){
  if(!isProcessor())return;
  const saved=game.settings.get('core','compendiumConfiguration')??{};
  for(const source of OPTIONAL_SOURCES){
-  const desired=optionalPackOwnership(sourceEnabled(source.id));
+  const desired=optionalPackOwnership(sourceEnabled(source.id),source);
   for(const packId of [source.pack,...(source.legacyPacks??[])]){
    const pack=game.packs.get(packId);if(!pack)continue;
    const current=saved[packId]?.ownership??pack.metadata.ownership;

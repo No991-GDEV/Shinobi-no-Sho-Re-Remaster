@@ -33,6 +33,10 @@ export function advancedTransformationEffects(actor){
    effects.push({kind:'attributeModifier',target:'per',value:p.perBonus,scope:'all',sourceId:'senjutsu',sourceName:'Modo Sábio'});
    effects.push({kind:'flatModifier',target:'movement',value:p.movementBonus,sourceId:'senjutsu',sourceName:'Modo Sábio'});
    effects.push({kind:'hardness',value:p.hardnessBonus,sourceId:'senjutsu',sourceName:'Modo Sábio'});
+   if(state.senjutsu.appliedBonuses){
+    effects.push({kind:'resourceMaximumBonus',target:'vitality',value:p.vitalityBonus,sourceId:'senjutsu',sourceName:'Modo Sábio'});
+    effects.push({kind:'resourceMaximumBonus',target:'chakra',value:p.chakraBonus,sourceId:'senjutsu',sourceName:'Modo Sábio'});
+   }
   }
   if(state.senninka?.active&&state.senninka.stage){
    const stage=ADVANCED_TRANSFORMATION_PROFILES.senninka.stages.find(s=>s.id===state.senninka.stage);
@@ -96,30 +100,37 @@ export async function toggleSageMode(actor,{activate=true}={}){
  const p=ADVANCED_TRANSFORMATION_PROFILES.senjutsu;
  const vit=actor.system?.resources?.vitality??{value:0,max:0};
  const ch=actor.system?.resources?.chakra??{value:0,max:0};
+ const isDerivedShinobi=actor.type==='shinobi'&&Boolean(actor.system?.derived);
+ const hasDerivedChakra=isDerivedShinobi||Object.hasOwn(ch,'baseMax');
  if(activate){
   if(state.senjutsu?.active)return {active:true,alreadyActive:true};
   state.senjutsu={active:true,naturalEnergy:0,appliedBonuses:true};
-  await actor.update({
+  const patch={
    'system.resources.vitality.value':(vit.value??0)+p.vitalityBonus,
-   'system.resources.vitality.max':(vit.max??0)+p.vitalityBonus,
    'system.resources.chakra.value':(ch.value??0)+p.chakraBonus,
-   'system.resources.chakra.max':(ch.max??0)+p.chakraBonus,
    [`flags.${ns}.advancedTransformations`]:state
-  });
+  };
+  if(!isDerivedShinobi)patch['system.resources.vitality.max']=(vit.max??0)+p.vitalityBonus;
+  if(!hasDerivedChakra)patch['system.resources.chakra.max']=(ch.max??0)+p.chakraBonus;
+  await actor.update(patch);
   return {active:true,vitalityBonus:p.vitalityBonus,chakraBonus:p.chakraBonus};
  }
  if(!state.senjutsu?.active)return {active:false};
- const nextVitMax=Math.max(0,(vit.max??0)-(state.senjutsu.appliedBonuses?p.vitalityBonus:0));
- const nextChMax=Math.max(0,(ch.max??0)-(state.senjutsu.appliedBonuses?p.chakraBonus:0));
+ const applied=Boolean(state.senjutsu.appliedBonuses);
+ const curVitMax=isDerivedShinobi?(actor.system.derived.vitalityMax??0):(vit.max??0);
+ const curChMax=isDerivedShinobi?(actor.system.derived.chakraMax??0):(ch.max??0);
+ const nextVitMax=Math.max(0,curVitMax-(applied?p.vitalityBonus:0));
+ const nextChMax=Math.max(0,curChMax-(applied?p.chakraBonus:0));
  state.senjutsu={active:false,naturalEnergy:0,appliedBonuses:false};
  // D054: withdraw temporary maximum and clamp current to new maximum.
- await actor.update({
-  'system.resources.vitality.max':nextVitMax,
+ const patch={
   'system.resources.vitality.value':Math.min(vit.value??0,nextVitMax),
-  'system.resources.chakra.max':nextChMax,
   'system.resources.chakra.value':Math.min(ch.value??0,nextChMax),
   [`flags.${ns}.advancedTransformations`]:state
- });
+ };
+ if(!isDerivedShinobi)patch['system.resources.vitality.max']=nextVitMax;
+ if(!hasDerivedChakra)patch['system.resources.chakra.max']=nextChMax;
+ await actor.update(patch);
  return {active:false,vitMax:nextVitMax,chMax:nextChMax};
 }
 

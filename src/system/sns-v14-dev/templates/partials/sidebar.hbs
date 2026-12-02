@@ -15,9 +15,23 @@
       <strong class="sns-tactical-value">{{hardness}}</strong>
     </div>
     {{/if}}
+    {{#if heroicAction.enabled}}
+      {{#if editable}}
+      <button type="button" class="sns-tactical-pill sns-heroic-btn" data-action="declareHeroicAction" {{#if heroicAction.used}}disabled title="Já usada nesta sessão por {{heroicAction.state.byName}}"{{else}}title="Declarar Ação Heróica (1×/sessão · crítico automático para proteger/apoiar)"{{/if}}>
+        <span class="sns-tactical-label"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Heróica</span>
+        <strong class="sns-tactical-value">{{#if heroicAction.used}}Usada{{else}}1×{{/if}}</strong>
+      </button>
+      {{/if}}
+      {{#if isGM}}{{#if heroicAction.used}}
+      <button type="button" class="sns-tactical-pill sns-heroic-reset-btn" data-action="resetHeroicAction" title="Reiniciar Ação Heróica da sessão (Mestre)">
+        <span class="sns-tactical-label"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Resetar</span>
+        <strong class="sns-tactical-value">Heróica</strong>
+      </button>
+      {{/if}}{{/if}}
+    {{/if}}
   </section>
   <section class="sns-sidebar-hp">
-    <div class="side-heading">Vitalidade{{#if editable}}<button type="button" class="sns-rest-button" data-action="restActor" aria-label="Descanso completo" title="Descanso completo · 8 horas: recuperar Vitalidade e Chakra e encerrar efeitos de curta duração"><i class="fa-solid fa-bed" aria-hidden="true"></i><span>Descansar</span></button>{{/if}}</div>
+    <div class="side-heading">Vitalidade{{#if editable}}<div class="sns-rest-actions">{{#if optionalFlags.acceleratedRecovery}}<button type="button" class="sns-rest-button sns-scene-recovery-btn" data-action="sceneRecovery" aria-label="Recuperação Acelerada por Cena" title="Recuperação Acelerada por troca de cena"><i class="fa-solid fa-sparkles" aria-hidden="true"></i><span>Cena</span></button>{{/if}}<button type="button" class="sns-rest-button" data-action="restActor" aria-label="Descanso completo" title="Descanso completo · 8 horas: recuperar Vitalidade e Chakra e encerrar efeitos de curta duração"><i class="fa-solid fa-bed" aria-hidden="true"></i><span>Descansar</span></button></div>{{/if}}</div>
     <div class="resource-grid">
       <label data-tooltip="Vitalidade temporária · Aceita +X / −X">TEMP.<input aria-label="Vitalidade temporária" name="system.resources.vitality.temp" type="text" inputmode="numeric" data-allow-delta="true" value="{{source.resources.vitality.temp}}" placeholder="0" {{#unless editable}}disabled{{/unless}}></label>
       <label class="current" data-tooltip="Vitalidade atual · Digite um número ou +5 / −5">ATUAL<input aria-label="Vitalidade atual" name="system.resources.vitality.value" type="text" inputmode="numeric" data-allow-delta="true" value="{{vitality}}" placeholder="—" {{#unless editable}}disabled{{/unless}}></label>

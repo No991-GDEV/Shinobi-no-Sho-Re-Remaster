@@ -53,13 +53,14 @@ import {ITEM_PROFILES,typeForCategory,itemCategory} from './sheet-profiles.mjs';
 import {SnsDamageDialog} from './damage-dialog.mjs';
 import {damageSnapshot,weaponDamageProfile} from './damage-source.mjs';
 import {SnsActorDefenseEditor} from './actor-defense-editor.mjs';
+import {OPTIONAL_SHEET_ACTIONS} from './sheet-optional-actions.mjs';
 import {toggleActorRollOption} from './module/actor/synthetics.mjs';
 import {bindInlineExpansions,bindJutsuFilters,parseDeltaInput} from './module/actor/sheet-enhancements.mjs';
 import {isPhysicalInventoryItem,moveItemToContainer,toggleContainerCollapsed,transferInventoryItem,purchaseLootItem,adjustActorRyo,setActorRyo,sellInventoryItem,sellAllTreasureItems,effectiveItemPrice} from './module/item/inventory-service.mjs';
 const ROOT = "systems/sns-v14-dev";
 const { ActorSheetV2 } = foundry.applications.sheets;
 const { HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
-const partials = ["partials/budget-context", "partials/transformations", "partials/sidebar", "partials/header", "partials/active-aptitudes", "partials/basic-reactions", "partials/applied-states", "partials/received-effects", ...["character", "actions", "inventory", "jutsus", "crafting", "skills", "features", "effects", "bio"].map(t => "tabs/" + t)].map(p => ROOT + "/templates/" + p + ".hbs");
+const partials = ["partials/budget-context", "partials/transformations", "partials/advanced-transformations", "partials/sidebar", "partials/header", "partials/active-aptitudes", "partials/basic-reactions", "partials/applied-states", "partials/received-effects", ...["character", "actions", "inventory", "jutsus", "crafting", "skills", "features", "effects", "bio"].map(t => "tabs/" + t)].map(p => ROOT + "/templates/" + p + ".hbs");
 export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
  _getHeaderControls(){const controls=super._getHeaderControls();if(this.isEditable&&game.user.isGM)controls.push({action:'damageHistory',icon:'fa-solid fa-clock-rotate-left',label:'Ferramentas de dano'});return controls;}
  get isEditable(){return super.isEditable&&canControlTransformation(this.actor);}
@@ -102,7 +103,8 @@ export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
       editMoney:ShinobiSheet.editMoney,addRyo:ShinobiSheet.addRyo,removeRyo:ShinobiSheet.removeRyo,
       sellItem:ShinobiSheet.sellItem,sellAllTreasure:ShinobiSheet.sellAllTreasure,
       toggleHideStowed:ShinobiSheet.toggleHideStowed,
-      removeEntry:ShinobiSheet.removeEntry,toggleEquipped:ShinobiSheet.toggleEquipped
+      removeEntry:ShinobiSheet.removeEntry,toggleEquipped:ShinobiSheet.toggleEquipped,
+      ...OPTIONAL_SHEET_ACTIONS
     }
   };
   static async creationGuide(){if(!this.isEditable)return;await this.submit();const {SnsCreationWizard}=await import('./creation-wizard.mjs');const mode=this.actor.system.phase==='evolution'?'evolution':'creation';if(this.creationWizard&&(this.creationWizard.mode!==mode||this.creationWizard.justConcluded)){await this.creationWizard.close();this.creationWizard=null;}this.creationWizard??=new SnsCreationWizard(this.actor,{mode});await this.creationWizard.render({force:true});}

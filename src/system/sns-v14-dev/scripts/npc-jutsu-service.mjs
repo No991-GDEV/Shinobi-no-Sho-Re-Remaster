@@ -33,6 +33,7 @@ import {npcChakraPayment} from './npc-chakra-payment.mjs';
 import {npcExtraResources} from './npc-cast-resources.mjs';
 import {PUPPET_DEVICES} from '../data/npc-puppet-devices.mjs';
 import {useSnapshot,rolledCheck,versusDifficulty,validRoll,RESISTANCE_KEYS} from './jutsu-outcomes.mjs';
+import {expandedChakraBlock} from './jutsu-use.mjs';
 const ns='sns-v14-dev',busy=new Set(),saveBusy=new Set();
 const owns=a=>a?.isOwner||game.user.isGM;
 const flag=m=>m.getFlag(ns,'npcJutsuCast');
@@ -69,6 +70,7 @@ export function packetFor(actor,item,plan,projection,targets){
 }
 export async function useNpcJutsu(actor,item){
  if(!owns(actor)||item.actor!==actor||busy.has(actor.uuid))return;
+ const expandedBlock=expandedChakraBlock(actor,item);if(expandedBlock)return ui.notifications.warn(expandedBlock);
  if(!isLegado(item)&&effectiveRuleItem(item).flags?.[ns]?.npcReferenceOnly)return ui.notifications.info('Esta anotação complementa a técnica principal; não é outro uso com novo custo.');
  const lockKey=actor.uuid;busy.add(lockKey);
  try{

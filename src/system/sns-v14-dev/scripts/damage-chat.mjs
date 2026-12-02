@@ -10,7 +10,8 @@ import {sequenceReady,sequenceBonus} from './attack-sequences.mjs';
 import {ensurePhantasmVisual} from './phantasm-service.mjs';
 import {messageVisualState} from './visual-attack.mjs';
 import {effectiveHardness} from './transformation-core.mjs';
-import {latestDamage,damageGrade,safeTargetKey,damageCalculation,damageResources,damageInputsSignature} from './damage-core.mjs';
+import {latestDamage,damageGrade,safeTargetKey,damageCalculation,damageResources,damageInputsSignature,criticalSpecializationEffects,dismembermentOptions} from './damage-core.mjs';
+import {killerStrikeEffects} from './killer-taijutsu.mjs';
 import {damagePresentation,readDamagePresentation,damageDice,mayWriteDamagePresentation,packetTargetSpec} from './damage-presentation.mjs';
 import {createChatCard,inheritMessageMode} from './message-mode.mjs';
 import {escapeHtml} from './kernel.mjs';
@@ -23,7 +24,7 @@ export async function postFreeDamage(message,grade){
  const card=await createChatCard({speaker:message.speaker,content:'<div class="sns-chat-flavor"><strong>'+escapeHtml(packet.name)+'</strong><p>Dano livre</p></div>',flags:{[ns]:{damageUse:copy,freeDamage:{parentUuid:message.uuid,grade}}}},{messageMode:inheritMessageMode(message)});
  await showDamage(card);return card;
 }
-export function packetSpecFor(message,packet,shown,actor){const hardness=effectiveHardness(actor),spec=packetTargetSpec(packet,shown,actor.uuid,{hardness,bonus:sequenceBonus(message,actor.uuid),jinchuurikiHardness:(()=>{const l=Array.from(actor.items??[]).find(i=>i.system.contentId==='sns:power:jinchuuriki')?.system.level??0;return l>=5?2:l>=2?1:0;})()}),resolved=message.getFlag(ns,'defenseResults')?.[safeTargetKey(actor.uuid)];if(resolved?.weaponBroken?.automatic)spec.grade=Math.max(spec.grade??(packet.attack?damageGrade(packet.attack.natural,{criticalAt:packet.profile.criticalAt}):1),3);if(packet.profile.hardnessPolicy==='lightning'){const elements=supportHardnessRecords(actor).filter(r=>r.hardness===hardness).map(r=>r.element);spec.ignoreHardness=lightningIgnore(hardness,elements);}return protectedDamageSpec(message,packet,actor,spec);}
+export function packetSpecFor(message,packet,shown,actor){const hardness=effectiveHardness(actor),spec=packetTargetSpec(packet,shown,actor.uuid,{hardness,bonus:sequenceBonus(message,actor.uuid),jinchuurikiHardness:(()=>{const l=Array.from(actor.items??[]).find(i=>i.system.contentId==='sns:power:jinchuuriki')?.system.level??0;return l>=5?2:l>=2?1:0;})()}),resolved=message.getFlag(ns,'defenseResults')?.[safeTargetKey(actor.uuid)];if(packet.profile.attackKind)spec.attackKind=packet.profile.attackKind;if(packet.profile.weaponDamageType)spec.weaponDamageType=packet.profile.weaponDamageType;if(resolved?.weaponBroken?.automatic)spec.grade=Math.max(spec.grade??(packet.attack?damageGrade(packet.attack.natural,{criticalAt:packet.profile.criticalAt}):1),3);if(packet.profile.hardnessPolicy==='lightning'){const elements=supportHardnessRecords(actor).filter(r=>r.hardness===hardness).map(r=>r.element);spec.ignoreHardness=lightningIgnore(hardness,elements);}return protectedDamageSpec(message,packet,actor,spec);}
 export async function readDamagePacket(message){
  assertCastActive(message);
  const packet=message.getFlag(ns,'damageUse');if(message.getFlag(ns,'npcJutsuCast')?.status==='pending')throw Error('Conclua o uso antes de mostrar o dano.');if(!packet||packet.version!==1||!packet.profile||!Array.isArray(packet.targets)||packet.targets.length>50||new Set(packet.targets.map(t=>t.uuid)).size!==packet.targets.length)throw Error('Registro de dano indisponível.');
@@ -70,6 +71,11 @@ export async function undoPacketDamage(message,actor,id){
 }
 const node=(tag,text='',className='')=>{const e=document.createElement(tag);e.textContent=text;if(className)e.className=className;return e;};
 const action=(label,fn,icon='')=>{const b=node('button',label);b.type='button';if(icon){const i=document.createElement('i');i.className='fa-solid '+icon;i.setAttribute('aria-hidden','true');b.prepend(i,document.createTextNode(' '));}b.addEventListener('click',async()=>{b.disabled=true;try{await fn();}catch(e){ui.notifications.warn(e.message);}finally{b.disabled=false;}});return b;};
+const rollDismemberment=async(targetName,dism)=>{
+ const roll=await new foundry.dice.Roll('1d8').evaluate();
+ const severed=roll.total===1;
+ await createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker(),rolls:[roll],content:`<div class="sns-chat-flavor"><strong>Desmembramento · ${escapeHtml(targetName)}</strong><p>Rolagem 1d8 = <strong>${roll.total}</strong> — <strong>${severed?'Amputado (1)!':'Sem amputação (2–8)'}</strong></p>${dism?.canPluckEye?'<p><small>Natural 16: pode tentar Arrancar Olho (Camuflagem Parcial permanente).</small></p>':''}</div>`});
+};
 export async function decorateDamageMessage(message,element){
  if(message.isContentVisible===false||message.getFlag(ns,'npcJutsuCast')?.status==='pending')return;
  const packet=message.getFlag(ns,'damageUse');if(!packet||packet.version!==1||!packet.profile||packet.profile.noDamage||!Array.isArray(packet.targets)||element.querySelector('[data-sns-damage]'))return;
@@ -98,7 +104,20 @@ export async function decorateDamageMessage(message,element){
    if(!shown&&entry?.status!=='applied')continue;
    if(entry?.status==='applied'){
     row.append(node('p',entry.calculation.total+' de dano · Vitalidade '+entry.resources.before.vitality+' → '+entry.resources.after.vitality));
-    const controls=node('div','','damage-controls'),undo=action('Desfazer dano',()=>undoPacketDamage(message,actor,entry.id),'fa-rotate-left');undo.disabled=actor.system.damageState?.head!==entry.id||(actor.system.damageState?.externalRevision??0)!==entry.externalRevision;if(mayResolveDamage())controls.append(undo);row.append(controls);
+    if(entry.criticalSpec){
+     const cs=entry.criticalSpec;
+     row.append(node('p',`${cs.label}: Sangrando ${cs.bleedLevels}${cs.debuff?' · '+cs.debuff.label:''}`,'sns-effect-warning'));
+    }
+    const killerFx=killerStrikeEffects({weapon:{name:packet.name,system:{details:{damageType:packet.profile.weaponDamageType||''}}},grade:entry.calculation.grade});
+    if(killerFx&&['melee','unarmed'].includes(packet.profile.attackKind)&&entry.calculation.grade>=3&&killerFx.note){
+     row.append(node('p',`Killer (${killerFx.label}): ${killerFx.note}`,'sns-effect-warning'));
+    }
+    const controls=node('div','','damage-controls'),undo=action('Desfazer dano',()=>undoPacketDamage(message,actor,entry.id),'fa-rotate-left');undo.disabled=actor.system.damageState?.head!==entry.id||(actor.system.damageState?.externalRevision??0)!==entry.externalRevision;if(mayResolveDamage())controls.append(undo);
+    if(entry.dismemberment?.eligible){
+     if(entry.dismemberment.canPluckEye)row.append(node('p','Crítico 16: pode tentar Arrancar Olho (Camuflagem Parcial).','sns-effect-warning'));
+     controls.append(action('Rolar Desmembramento (1d8)',()=>rollDismemberment(target.name,entry.dismemberment),'fa-skull'));
+    }
+    row.append(controls);
     if(undo.disabled)row.append(node('small','Há alterações posteriores. Confira o histórico.'));
    }else if(shown&&!shown.miss){
     if(entry?.status==='undone')row.append(node('p','Dano desfeito'));
@@ -113,13 +132,17 @@ export async function decorateDamageMessage(message,element){
      const armor=armorProtection(actor);if(armor.value===null)throw Error('Informe a absorção atual em Ajustar dano e defesas.');
      if(resolved?.weaponBroken)row.append(node('p',resolved.weaponBroken.name+' destruída no bloqueio'+(resolved.weaponBroken.automatic?' · sucesso automático':''),'sns-effect-warning'));
      const spec={ignoreHardness:0,...packetSpecFor(message,packet,shown.spec,actor)},calculation=damageCalculation({...spec,hardness:effectiveHardness(actor)}),resources=damageResources(calculation,{vitality:actor.system.resources.vitality.value,temp:actor.system.resources.vitality.temp??0,absorption:spec.ignoreArmor?0:armor.value}),signature=damageInputsSignature(actor,armor.id);
+     const previewCrit=criticalSpecializationEffects({weaponDamageType:spec.weaponDamageType||'',effectiveBase:calculation.effectiveBase,grade:calculation.grade,nature:calculation.nature});
+     const previewDism=dismembermentOptions({natural:packet.attack?.natural??0,grade:calculation.grade,nature:calculation.nature});
      if(packet.profile.followups)row.append(node('p','Disparos adicionais: +'+sequenceBonus(message,actor.uuid)+' DB'));if(packet.profile.ricochetBonus)row.append(node('p','Ricochete: +'+Math.min(5,packet.targets.findIndex(t=>t.uuid===actor.uuid))+' DB'));
      if(packet.profile.splitTargets)row.append(node('p','DB dividido entre '+packet.targets.length+' alvos: '+spec.base));if(spec.ignoreHardness)row.append(node('p','Ignora '+spec.ignoreHardness+' de Dureza de Corpo'));
      if(packet.profile.projectiles)row.append(node('p',packet.profile.projectileAllocation[safeTargetKey(actor.uuid)]+' projétil(eis) · DB '+spec.base));
+     if(previewCrit)row.append(node('p',`${previewCrit.label}: Sangrando ${previewCrit.bleedLevels}${previewCrit.debuff?' · '+previewCrit.debuff.label:''}`,'sns-effect-warning'));
+     if(previewDism.eligible)row.append(node('p',previewDism.canPluckEye?'Elegível a Desmembramento (1d8) e Arrancar Olho (natural 16).':'Elegível a Desmembramento (1d8, 1 = Amputado).','sns-effect-warning'));
      row.append(node('p','Vitalidade '+resources.before.vitality+' → '+resources.after.vitality+(resources.absorbed?' · Absorção '+resources.absorbed:'')+(resources.temporaryLost?' · Temporária '+resources.temporaryLost:'')));
      const confirm=node('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=resolved?resolved.hit==='hit':packet.attack?.natural>=packet.profile.criticalAt;confirm.append(checkbox,document.createTextNode('Acertou'));if(!resolved)row.append(confirm);
      const controls=node('div','','damage-controls');
-     const apply=action('Aplicar dano',()=>mayResolveDamage()?applyPacketDamage(message,actor,{spec,decision:{hit:'hit'},expectedSignature:signature}):requestOwnedDamage(message,actor,signature),'fa-heart-crack');apply.disabled=!checkbox.checked;checkbox.addEventListener('change',()=>apply.disabled=!checkbox.checked);controls.append(apply);
+     const apply=action('Aplicar dano',()=>mayResolveDamage()?applyPacketDamage(message,actor,{spec,decision:{hit:'hit',natural:packet.attack?.natural??0},expectedSignature:signature}):requestOwnedDamage(message,actor,signature),'fa-heart-crack');apply.disabled=!checkbox.checked;checkbox.addEventListener('change',()=>apply.disabled=!checkbox.checked);controls.append(apply);
      if(armor.id){const protection=node('button','Armadura · '+armor.value+' / '+armor.max);protection.type='button';protection.className='sns-protection-active';protection.title='Absorção automática da armadura equipada · Básico p.136';protection.addEventListener('click',()=>actor.items.get(armor.id)?.sheet.render({force:true}));controls.append(protection);}
      row.append(controls);
     }catch(e){row.append(node('small',e.message));}
@@ -156,7 +179,7 @@ export async function processOwnedDamage(request){
    const packet=await readDamagePacket(message),shown=readDamagePresentation(message,packet);if(!shown||shown.miss)throw Error('Mostre o dano antes de aplicá-lo.');
    await withEffectLock(actor,async()=>{
     const existing=latestDamage(actor).find(e=>e.requestKey==='chat:'+message.id+':'+safeTargetKey(actor.uuid)&&e.status==='applied');
-    const record=existing??await applyPacketDamage(message,actor,{spec:{ignoreHardness:0,...packetSpecFor(message,packet,shown.spec,actor)},decision:{hit:'hit'},expectedSignature:r.signature});
+    const record=existing??await applyPacketDamage(message,actor,{spec:{ignoreHardness:0,...packetSpecFor(message,packet,shown.spec,actor)},decision:{hit:'hit',natural:packet.attack?.natural??0},expectedSignature:r.signature});
     await request.update({content:record.calculation.total+' de dano · '+actor.name,['flags.'+ns+'.ownedDamageResult']:{status:'done',recordId:record.id}});
    });
   }catch(e){await request.update({content:e.message,['flags.'+ns+'.ownedDamageResult']:{status:'blocked',reason:e.message}});}

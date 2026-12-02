@@ -76,7 +76,7 @@ import {archiveLegacyCompendia} from './legacy-compendia.mjs';
 import {OPTIONAL_RULES,ruleEnabled} from '../data/optional-rules.mjs';
 import {rollSocialYinYangAction,socialYinYangState} from './social-yinyang.mjs';
 import {rollGroupStealth} from './group-stealth.mjs';
-import {declareHeroicAction,resetHeroicActionSession,heroicActionState} from './heroic-action.mjs';
+import {declareHeroicAction,resetHeroicActionSession,heroicActionState,installHeroicActionHooks} from './heroic-action.mjs';
 import {applySceneRecovery} from './rest-service.mjs';
 import {setHachimonGate,toggleSageMode,setSenninkaStage,setJuuinkaStage} from './advanced-transformations.mjs';
 import {storeByakugouChakra,releaseByakugouSeal,tickByakugouRegen} from './byakugou-service.mjs';
@@ -188,6 +188,7 @@ installEnvironmentHooks();
 Hooks.on('updateItem',refreshEnvironmentMessage);
 
 installRestHooks();
+installHeroicActionHooks();
 installCraftHooks();
 installPartyHooks();
 installNpcGeneratorHooks();

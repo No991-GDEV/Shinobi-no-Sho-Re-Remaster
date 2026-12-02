@@ -29,9 +29,24 @@
     <div class="sns-attribute-budgets">{{> "systems/sns-v14-dev/templates/partials/budget-context.hbs" budget=d.budgets.attributes label="Atributos"}}{{> "systems/sns-v14-dev/templates/partials/budget-context.hbs" budget=d.budgets.social label="Sociais"}}</div>
     <div class="attributes">
       {{#each attributes}}<div class="ability"><div class="abbr">{{abbr}}</div>
-        <button type="button" class="amount" data-action="rollTest" data-roll="attribute:{{key}}" aria-label="Testar {{label}}">{{value}}</button>
+        <button type="button" class="amount" {{#if socialAttr}}disabled title="Use as ações sociais Yin e Yang abaixo"{{else}}data-action="rollTest" data-roll="attribute:{{key}}" aria-label="Testar {{label}}"{{/if}}>{{value}}</button>
         <small>{{label}}</small>
       </div>{{/each}}
     </div>
+    {{#if canAddHeroicFlaw}}{{#if editable}}{{#if isGM}}
+    <div class="sns-heroic-flaw-row">
+      <button type="button" class="pf-btn-aux" data-action="addHeroicFlaw"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Registrar Desvantagem Heróica (+2 PP)</button>
+    </div>
+    {{/if}}{{/if}}{{/if}}
   </section>
+  {{#if socialYinYang.enabled}}
+  <section class="sns-yinyang-actions" aria-label="Ações Sociais Yin e Yang">
+    <h2 class="section-heading">Ações Sociais · Yin ({{socialYinYang.yin}}) &amp; Yang ({{socialYinYang.yang}})</h2>
+    <div class="sns-yinyang-grid">
+      {{#each socialYinYang.actions}}
+      <button type="button" class="pf-btn-secondary sns-yinyang-btn" data-action="rollSocialYinYang" data-social-action="{{id}}" title="{{hint}}" {{#unless @root.editable}}disabled{{/unless}}>{{name}} <small>{{polarity}}</small></button>
+      {{/each}}
+    </div>
+  </section>
+  {{/if}}
 </section>

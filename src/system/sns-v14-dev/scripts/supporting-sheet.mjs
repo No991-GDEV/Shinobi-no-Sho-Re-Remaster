@@ -52,17 +52,96 @@ import {isPhysicalInventoryItem,transferInventoryItem,purchaseLootItem,lootAllIt
 import {memberView,partyView} from './party-view.mjs';
 import {damageSnapshot,weaponDamageProfile,recordedDamageProfile} from './damage-source.mjs';
 import {itemCategory} from './sheet-profiles.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
+import {rollBossRecharges,rollCreatureVitalityFormula} from './boss-recharge.mjs';
+import {advancedControlsView} from './advanced-controls-view.mjs';
+import {OPTIONAL_SHEET_ACTIONS} from './sheet-optional-actions.mjs';
+import {rollGroupStealth} from './group-stealth.mjs';
+import {applySceneRecovery} from './rest-service.mjs';
+import {rollCollectiveCheck} from './tactical-assist.mjs';
+import {payMissionReward,missionRewardTable} from './economy-service.mjs';
+import {SKILLS} from './rules.mjs';
 const statLabels={cc:'Corpo a corpo',cd:'À distância',esq:'Esquiva',lm:'Ler movimento',initiative:'Iniciativa',movement:'Deslocamento (m)'};
 const readShowPartyStats=()=>{try{return globalThis.game?.settings?.get?.('sns-v14-dev','showPartyStats')!==false;}catch{return true;}};
 export class SupportingActorSheet extends SnsHandlebarsApplicationMixin(foundry.applications.sheets.ActorSheetV2){
  get isEditable(){return super.isEditable&&canControlTransformation(this.actor);}
- _getHeaderControls(){const controls=super._getHeaderControls();if(this.isEditable&&game.user.isGM&&['npc','companion'].includes(this.actor.type))controls.push({action:'damageHistory',icon:'fa-solid fa-clock-rotate-left',label:'Ferramentas de dano'});if(this.isEditable&&this.actor.type==='companion')controls.push({action:'restActor',icon:'fa-solid fa-bed',label:'Descanso completo'});return controls;}
+ _getHeaderControls(){
+  const controls=super._getHeaderControls();
+  if(this.isEditable&&game.user.isGM&&['npc','companion'].includes(this.actor.type))controls.push({action:'damageHistory',icon:'fa-solid fa-clock-rotate-left',label:'Ferramentas de dano'});
+  if(this.isEditable&&this.actor.type==='companion')controls.push({action:'restActor',icon:'fa-solid fa-bed',label:'Descanso completo'});
+  if(this.isEditable&&game.user.isGM&&this.actor.type==='npc'&&ruleEnabled('featureBestiaryBossMechanics')&&(this.actor.system?.details?.vitalityFormula||this.actor.flags?.['sns-v14-dev']?.vitalityFormula)){
+   controls.push({action:'rollCreatureVitality',icon:'fa-solid fa-dice-d8',label:'Rolar Vitalidade'});
+  }
+  return controls;
+ }
+ static async rollCreatureVitality(){
+  if(!game.user.isGM||!this.isEditable)return;
+  try{
+   const res=await rollCreatureVitalityFormula(this.actor);
+   if(res)ui.notifications.info(`Vitalidade rolada (${res.formula}): ${res.total}`);
+  }catch(e){ui.notifications.warn(e.message);}
+ }
  static async deleteParty(){return deleteParty(this.actor);}
  static async togglePartyVisibility(){return togglePartyVisibility(this.actor);}
  static async clearAllActivities(){if(this.isEditable)return clearPartyActivities(this.actor);}
  static async restParty(){if(game.user.isGM)return restParty(this.actor);}
  static async promptPartyCheck(){if(game.user.isGM)return promptPartyCheck(this.actor);}
  static async distributeRyo(){if(game.user.isGM)return distributePartyRyo(this.actor);}
+ static async partyGroupStealth(){
+  if(!game.user.isGM||!isPartyActor(this.actor))return;
+  const members=(await Promise.all((this.actor.system?.members??[]).map(u=>fromUuid(u)))).filter(m=>m&&['shinobi','npc','companion'].includes(m.type));
+  if(!members.length)return ui.notifications.warn('Vincule integrantes à equipe primeiro.');
+  const res=await foundry.applications.api.DialogV2.prompt({
+   classes:['sns-editor-dialog'],
+   window:{title:'Furtividade em Grupo (GAS)'},
+   content:'<label>Dificuldade (Dif)<input name="dc" type="number" step="1" value="14" required></label><label class="craft-checkbox"><input name="hiddenDc" type="checkbox" checked> Ocultar Dif dos jogadores</label>',
+   ok:{label:'Rolar Furtividade em Grupo',callback:(_e,b)=>({dc:Number(b.form.elements.dc.value),hiddenDc:!!b.form.elements.hiddenDc.checked})}
+  }).catch(()=>null);
+  if(!res)return;
+  try{await rollGroupStealth(members,res.dc,{hiddenDc:res.hiddenDc});}
+  catch(e){ui.notifications.warn(e.message);}
+ }
+ static async partySceneRecovery(){
+  if(!game.user.isGM||!isPartyActor(this.actor))return;
+  const members=(await Promise.all((this.actor.system?.members??[]).map(u=>fromUuid(u)))).filter(m=>m&&['shinobi','npc','companion'].includes(m.type));
+  if(!members.length)return ui.notifications.warn('Vincule integrantes à equipe primeiro.');
+  let count=0;
+  for(const m of members){try{await applySceneRecovery(m);count++;}catch(e){ui.notifications.warn(`${m.name}: ${e.message}`);}}
+  if(count)ui.notifications.info(`Recuperação de cena aplicada em ${count} integrante(s).`);
+ }
+ static async partyCollectiveCheck(){
+  if(!game.user.isGM||!isPartyActor(this.actor))return;
+  const members=(await Promise.all((this.actor.system?.members??[]).map(u=>fromUuid(u)))).filter(m=>m&&['shinobi','npc','companion'].includes(m.type));
+  if(!members.length)return ui.notifications.warn('Vincule integrantes à equipe primeiro.');
+  const opts=[...SKILLS].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')).map(s=>`<option value="${s.key}">${escapeHtml(s.name)}</option>`).join('');
+  const res=await foundry.applications.api.DialogV2.prompt({
+   classes:['sns-editor-dialog'],
+   window:{title:'Teste Coletivo da Equipe'},
+   content:`<label>Perícia<select name="skillKey">${opts}</select></label><label>Dificuldade (Dif)<input name="dc" type="number" step="1" value="12" required></label>`,
+   ok:{label:'Rolar Teste Coletivo',callback:(_e,b)=>({skillKey:b.form.elements.skillKey.value,dc:Number(b.form.elements.dc.value)||12})}
+  }).catch(()=>null);
+  if(!res)return;
+  try{await rollCollectiveCheck(members,res.skillKey,res.dc,{label:'Teste Coletivo · '+this.actor.name});}
+  catch(e){ui.notifications.warn(e.message);}
+ }
+ static async partyMissionReward(){
+  if(!game.user.isGM||!isPartyActor(this.actor))return;
+  const members=(await Promise.all((this.actor.system?.members??[]).map(u=>fromUuid(u)))).filter(m=>m&&m.type==='shinobi');
+  if(!members.length)return ui.notifications.warn('Nenhum Shinobi vinculado à equipe para receber recompensa.');
+  const table=missionRewardTable();
+  const opts=Object.entries(table).map(([k,v])=>`<option value="${k}">${escapeHtml(v.label)} (${v.min}–${v.max} Ryo)</option>`).join('');
+  const res=await foundry.applications.api.DialogV2.prompt({
+   classes:['sns-editor-dialog'],
+   window:{title:'Pagar Recompensa de Missão'},
+   content:`<label>Rank da Missão<select name="rank">${opts}</select></label><label>Valor total (opcional, substitui o mínimo do Rank)<input name="amount" type="number" min="0" step="1" placeholder="Padrão do Rank"></label><label>Bônus Livro Bingo (Ryo)<input name="bingo" type="number" min="0" step="1" value="0"></label>`,
+   ok:{label:'Pagar Equipe',callback:(_e,b)=>{const f=b.form.elements;const raw=f.amount.value.trim();return {rank:f.rank.value,amount:raw===''?null:Number(raw),bingoBounty:Number(f.bingo.value)||0};}}
+  }).catch(()=>null);
+  if(!res)return;
+  try{
+   const paid=await payMissionReward(members,res);
+   ui.notifications.info(`Missão Rank ${paid.rank}: ${paid.perActor} Ryo pagos a cada integrante (${paid.recipients}).`);
+  }catch(e){ui.notifications.warn(e.message);}
+ }
  static async rollMemberCheck(event,target){if(!game.user.isGM)return;const member=await fromUuid(target.dataset.uuid);if(!member)return;try{await rollActorCheckDirect(member,target.dataset.roll,{event});}catch(e){ui.notifications.warn(e.message);}}
  static async buildCompanion(){if(this.isEditable)await new SnsKuchiyoseBuilder(this.actor).render({force:true});}
  static async editDefenses(event,target){if(this.isEditable){await this.submit();await new SnsActorDefenseEditor(this.actor,target.dataset.category).render({force:true});}}
@@ -74,8 +153,8 @@ export class SupportingActorSheet extends SnsHandlebarsApplicationMixin(foundry.
  npcEditMode=false;
  constructor(options){super(options);if(this.actor.type==='loot')this.activeTab='inventory';this.memberHook=Hooks.on('updateActor',a=>{if(this.rendered&&(this.actor.type==='party'&&this.actor.system.members.includes(a.uuid)||this.actor.type==='companion'&&kuchiyoseLink(this.actor)?.masterUuid===a.uuid))void this.render({force:true});});}
  async _onClose(options){Hooks.off('updateActor',this.memberHook);return super._onClose(options);}
- static DEFAULT_OPTIONS={classes:['sns-document','sns-support-sheet'],position:{width:760,height:740},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false},actions:{toggleNpcEditMode:SupportingActorSheet.toggleNpcEditMode,quickResourceDelta:SupportingActorSheet.quickResourceDelta,blockReaction:ShinobiSheet.blockReaction,configureLegado,legadoControl,editDefenses:SupportingActorSheet.editDefenses,editSize:SupportingActorSheet.editSize,deleteParty:SupportingActorSheet.deleteParty,togglePartyVisibility:SupportingActorSheet.togglePartyVisibility,clearAllActivities:SupportingActorSheet.clearAllActivities,restParty:SupportingActorSheet.restParty,promptPartyCheck:SupportingActorSheet.promptPartyCheck,distributeRyo:SupportingActorSheet.distributeRyo,rollMemberCheck:SupportingActorSheet.rollMemberCheck,buildCompanion:SupportingActorSheet.buildCompanion,restActor:ShinobiSheet.restActor,environmentAction,illusionAction,transformationMode,configureTransformation,transformationTechnique,transformationDomain,transformationRest,transformationManualTurn,sheetDamage:ShinobiSheet.sheetDamage,conditionDuration:ShinobiSheet.conditionDuration,endActorScene:ShinobiSheet.endActorScene,damageHistory:ShinobiSheet.damageHistory,createTemporaryEffect:ShinobiSheet.createTemporaryEffect,applyCondition:ShinobiSheet.applyCondition,sustainSupport:ShinobiSheet.sustainSupport,endCondition:ShinobiSheet.endCondition,editPrerequisites:SupportingActorSheet.editPrerequisites,editChakraBase:SupportingActorSheet.editChakraBase,editFixedDefense:SupportingActorSheet.editFixedDefense,rollAttribute:SupportingActorSheet.rollAttribute,payAptitudeUpkeep:ShinobiSheet.payAptitudeUpkeep,configureActiveAptitude:ShinobiSheet.configureActiveAptitude,toggleActiveAptitude:ShinobiSheet.toggleActiveAptitude,toggleItemActivation:ShinobiSheet.toggleItemActivation,runItemQuickAction:ShinobiSheet.runItemQuickAction,adjustItemCharge:ShinobiSheet.adjustItemCharge,editSpecialResource:ShinobiSheet.editSpecialResource,createGrantedJutsu:ShinobiSheet.createGrantedJutsu,documentTab:SupportingActorSheet.tab,partySummary:SupportingActorSheet.summary,setActivity:SupportingActorSheet.setActivity,clearActivity:SupportingActorSheet.clearActivity,editTags:SupportingActorSheet.editTags,createEntry:ShinobiSheet.createEntry,editEntry:ShinobiSheet.editEntry,browseEntries:ShinobiSheet.browseEntries,removeEntry:ShinobiSheet.removeEntry,toggleEquipped:ShinobiSheet.toggleEquipped,rollStat:SupportingActorSheet.rollStat,editRecordedSkills:SupportingActorSheet.editRecordedSkills,rollRecordedSkill:SupportingActorSheet.rollRecordedSkill,addMember:SupportingActorSheet.addMember,removeMember:SupportingActorSheet.removeMember,openMember:SupportingActorSheet.openMember,configurePower:ShinobiSheet.configurePower,manageJutsus:ShinobiSheet.manageJutsus,learnEffects:ShinobiSheet.learnEffects,buildJutsu:ShinobiSheet.buildJutsu,useJutsu:ShinobiSheet.useJutsu,shareJutsu:ShinobiSheet.shareJutsu,shareItem:ShinobiSheet.shareItem,openActiveAptitudes:ShinobiSheet.openActiveAptitudes,chooseContext:ShinobiSheet.chooseContext,toggleRollOption:SupportingActorSheet.toggleRollOption,toggleLootMode:SupportingActorSheet.toggleLootMode,takeLootItem:SupportingActorSheet.takeLootItem,buyLootItem:SupportingActorSheet.buyLootItem,lootAll:SupportingActorSheet.lootAll,splitLootRyo:SupportingActorSheet.splitLootRyo,addFunds:SupportingActorSheet.addFunds,removeFunds:SupportingActorSheet.removeFunds,editFunds:SupportingActorSheet.editFunds}};
- static PARTS={sheet:{scrollable:["", ".npc-sidebar", ".actor-panels", ".party-sidebar", ".party-main", ".loot-sidebar", ".hazard-sidebar", ".vehicle-sidebar-content", ".party-body>.inventory-panel"],template:'systems/sns-v14-dev/templates/supporting-actor.hbs',templates:['systems/sns-v14-dev/templates/partials/budget-context.hbs','systems/sns-v14-dev/templates/partials/received-effects.hbs','systems/sns-v14-dev/templates/partials/applied-states.hbs','systems/sns-v14-dev/templates/partials/transformations.hbs','systems/sns-v14-dev/templates/partials/active-aptitudes.hbs','systems/sns-v14-dev/templates/partials/basic-reactions.hbs','systems/sns-v14-dev/templates/partials/party.hbs','systems/sns-v14-dev/templates/partials/kuchiyose-link.hbs','systems/sns-v14-dev/templates/tabs/jutsus.hbs']}};
+ static DEFAULT_OPTIONS={classes:['sns-document','sns-support-sheet'],position:{width:760,height:740},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false},actions:{toggleNpcEditMode:SupportingActorSheet.toggleNpcEditMode,quickResourceDelta:SupportingActorSheet.quickResourceDelta,rollCreatureVitality:SupportingActorSheet.rollCreatureVitality,blockReaction:ShinobiSheet.blockReaction,configureLegado,legadoControl,editDefenses:SupportingActorSheet.editDefenses,editSize:SupportingActorSheet.editSize,deleteParty:SupportingActorSheet.deleteParty,togglePartyVisibility:SupportingActorSheet.togglePartyVisibility,clearAllActivities:SupportingActorSheet.clearAllActivities,restParty:SupportingActorSheet.restParty,promptPartyCheck:SupportingActorSheet.promptPartyCheck,distributeRyo:SupportingActorSheet.distributeRyo,partyGroupStealth:SupportingActorSheet.partyGroupStealth,partySceneRecovery:SupportingActorSheet.partySceneRecovery,partyCollectiveCheck:SupportingActorSheet.partyCollectiveCheck,partyMissionReward:SupportingActorSheet.partyMissionReward,rollMemberCheck:SupportingActorSheet.rollMemberCheck,buildCompanion:SupportingActorSheet.buildCompanion,restActor:ShinobiSheet.restActor,environmentAction,illusionAction,transformationMode,configureTransformation,transformationTechnique,transformationDomain,transformationRest,transformationManualTurn,sheetDamage:ShinobiSheet.sheetDamage,conditionDuration:ShinobiSheet.conditionDuration,endActorScene:ShinobiSheet.endActorScene,damageHistory:ShinobiSheet.damageHistory,createTemporaryEffect:ShinobiSheet.createTemporaryEffect,applyCondition:ShinobiSheet.applyCondition,sustainSupport:ShinobiSheet.sustainSupport,endCondition:ShinobiSheet.endCondition,editPrerequisites:SupportingActorSheet.editPrerequisites,editChakraBase:SupportingActorSheet.editChakraBase,editFixedDefense:SupportingActorSheet.editFixedDefense,rollAttribute:SupportingActorSheet.rollAttribute,payAptitudeUpkeep:ShinobiSheet.payAptitudeUpkeep,configureActiveAptitude:ShinobiSheet.configureActiveAptitude,toggleActiveAptitude:ShinobiSheet.toggleActiveAptitude,toggleItemActivation:ShinobiSheet.toggleItemActivation,runItemQuickAction:ShinobiSheet.runItemQuickAction,adjustItemCharge:ShinobiSheet.adjustItemCharge,editSpecialResource:ShinobiSheet.editSpecialResource,createGrantedJutsu:ShinobiSheet.createGrantedJutsu,documentTab:SupportingActorSheet.tab,partySummary:SupportingActorSheet.summary,setActivity:SupportingActorSheet.setActivity,clearActivity:SupportingActorSheet.clearActivity,editTags:SupportingActorSheet.editTags,createEntry:ShinobiSheet.createEntry,editEntry:ShinobiSheet.editEntry,browseEntries:ShinobiSheet.browseEntries,removeEntry:ShinobiSheet.removeEntry,toggleEquipped:ShinobiSheet.toggleEquipped,rollStat:SupportingActorSheet.rollStat,editRecordedSkills:SupportingActorSheet.editRecordedSkills,rollRecordedSkill:SupportingActorSheet.rollRecordedSkill,addMember:SupportingActorSheet.addMember,removeMember:SupportingActorSheet.removeMember,openMember:SupportingActorSheet.openMember,configurePower:ShinobiSheet.configurePower,manageJutsus:ShinobiSheet.manageJutsus,learnEffects:ShinobiSheet.learnEffects,buildJutsu:ShinobiSheet.buildJutsu,useJutsu:ShinobiSheet.useJutsu,shareJutsu:ShinobiSheet.shareJutsu,shareItem:ShinobiSheet.shareItem,openActiveAptitudes:ShinobiSheet.openActiveAptitudes,chooseContext:ShinobiSheet.chooseContext,toggleRollOption:SupportingActorSheet.toggleRollOption,toggleLootMode:SupportingActorSheet.toggleLootMode,takeLootItem:SupportingActorSheet.takeLootItem,buyLootItem:SupportingActorSheet.buyLootItem,lootAll:SupportingActorSheet.lootAll,splitLootRyo:SupportingActorSheet.splitLootRyo,addFunds:SupportingActorSheet.addFunds,removeFunds:SupportingActorSheet.removeFunds,editFunds:SupportingActorSheet.editFunds,...OPTIONAL_SHEET_ACTIONS}};
+ static PARTS={sheet:{scrollable:["", ".npc-sidebar", ".actor-panels", ".party-sidebar", ".party-main", ".loot-sidebar", ".hazard-sidebar", ".vehicle-sidebar-content", ".party-body>.inventory-panel"],template:'systems/sns-v14-dev/templates/supporting-actor.hbs',templates:['systems/sns-v14-dev/templates/partials/budget-context.hbs','systems/sns-v14-dev/templates/partials/received-effects.hbs','systems/sns-v14-dev/templates/partials/applied-states.hbs','systems/sns-v14-dev/templates/partials/transformations.hbs','systems/sns-v14-dev/templates/partials/advanced-transformations.hbs','systems/sns-v14-dev/templates/partials/active-aptitudes.hbs','systems/sns-v14-dev/templates/partials/basic-reactions.hbs','systems/sns-v14-dev/templates/partials/party.hbs','systems/sns-v14-dev/templates/partials/kuchiyose-link.hbs','systems/sns-v14-dev/templates/tabs/jutsus.hbs']}};
  async close(options={}){if(!options.force&&this.isEditable&&this.element?.isConnected)await this.submit();return super.close(options);}
  static async toggleNpcEditMode(){if(!this.isEditable||!ACTOR_PROFILES[this.actor.type]?.combat)return;if(this.npcEditMode)await this.submit();this.npcEditMode=!this.npcEditMode;await this.render({force:true});}
  static async quickResourceDelta(event,target){if(!this.isEditable)return;const key=target.dataset.resource,delta=Number(target.dataset.delta);if(!['vitality','chakra'].includes(key)||!Number.isFinite(delta)||delta===0)return;await this.submit();const res=this.actor.system.resources?.[key]??{},cur=res.value,max=this.actor.system.resources?.[key]?.max,base=cur===null||cur===undefined?(Number.isFinite(Number(max))?Number(max):0):Number(cur),next=key==='chakra'?Math.max(0,Math.trunc(base+delta)):Math.trunc(base+delta);await this.actor.update({[`system.resources.${key}.value`]:next});}
@@ -97,7 +176,7 @@ export class SupportingActorSheet extends SnsHandlebarsApplicationMixin(foundry.
   const groups=supportingItems(this.actor.items.contents,this.activeTab,source.stats,source);
   const statblock=supportingStatblockView({actor:this.actor,source,profile,items:this.actor.items.contents,presented,npcEditMode:this.npcEditMode,stats,attributes,recordedSkills:recordedSkillRows,groups});
   return {...await super._prepareContext(options),defenseGroups:actorDefenseView(this.actor),rollOptionToggles:actorRollOptionToggles(this.actor),legado:legadoView(this.actor),actor:this.actor,source,profile,npcCanCast:this.actor.type==='npc'&&(this.actor.isOwner||game.user.isGM),editable:this.isEditable,type,companionLink,specialResources:specialResourceView(this.actor),activeAptitudes,itemActivations,activeAptitudesCount:activeAptitudes.length,activeAptitudeCount:activeAptitudes.length+itemActivations.length,
-   tags:source.tags,tagText:source.tags.join(', '),isParty:type==='party',showPartyStats,partyRestricted,canTogglePartyVisibility:type==='party'&&game.user.isGM,showExplorationToolbar:type==='party'&&(this.isEditable||game.user.isGM),canDeleteParty:game.user.isGM&&isPartyActor(this.actor),isLoot:type==='loot',isMerchant:type==='loot'&&source.lootSheetType==='merchant',priceModifier:source.priceModifier??100,isHazard:type==='hazard',isVehicle:type==='vehicle',isSquad:type==='squad',isCompanion:type==='companion',members,isGM:game.user.isGM,hasFunds:['loot','party'].includes(type),inventorySummary:recordedInventory(this.actor.items.contents),partySummary:partyView(members,source.activities),summaryLanguages:this.summaryTab==='languages',summarySkills:this.summaryTab==='skills',summaryKnowledge:this.summaryTab==='knowledge',exploration:this.activeTab==='exploration',
+   tags:source.tags,tagText:source.tags.join(', '),isParty:type==='party',showPartyStats,partyRestricted,canTogglePartyVisibility:type==='party'&&game.user.isGM,showExplorationToolbar:type==='party'&&(this.isEditable||game.user.isGM),canGroupStealth:type==='party'&&game.user.isGM&&ruleEnabled('ruleGroupStealth'),canSceneRecovery:type==='party'&&game.user.isGM&&ruleEnabled('ruleAcceleratedRecovery'),canCollectiveCheck:type==='party'&&game.user.isGM&&ruleEnabled('featureElementalClashAndTools'),canPayMission:type==='party'&&game.user.isGM&&ruleEnabled('featureShopAndEconomy'),canDeleteParty:game.user.isGM&&isPartyActor(this.actor),isLoot:type==='loot',isMerchant:type==='loot'&&source.lootSheetType==='merchant',priceModifier:source.priceModifier??100,isHazard:type==='hazard',isVehicle:type==='vehicle',isSquad:type==='squad',isCompanion:type==='companion',members,isGM:game.user.isGM,hasFunds:['loot','party'].includes(type),inventorySummary:recordedInventory(this.actor.items.contents),partySummary:partyView(members,source.activities),summaryLanguages:this.summaryTab==='languages',summarySkills:this.summaryTab==='skills',summaryKnowledge:this.summaryTab==='knowledge',exploration:this.activeTab==='exploration',
    attributes,recordedSkills:recordedSkillRows,legacySkills:source.details.skills,
    descriptionHTML:await foundry.applications.ux.TextEditor.enrichHTML(source.description,{secrets:false,relativeTo:this.actor}),
    sections:profile.sections.map(([label,fs])=>({label,fields:fs.filter(f=>!(type==='companion'&&companionLink&&['master','control','duration','shared'].includes(f.key))).filter(f=>!(type==='vehicle'&&['integrity','resistance'].includes(f.key))&&!(type==='hazard'&&f.key==='resistance')).map(f=>({...f,value:source.details[f.key],numeric:f.kind==='number',gmOnly:['funds','reward'].includes(f.key)}))})),
@@ -106,7 +185,7 @@ export class SupportingActorSheet extends SnsHandlebarsApplicationMixin(foundry.
    defenseLabel:npcFixedDefenseKey(this.actor)==='lm'?'Defesa (LM)':'Defesa de esquiva',effectiveMovement:recordedMovement(source.stats.movement,effects,source),movementModified:Number.isFinite(source.stats.movement)&&recordedMovement(source.stats.movement,effects,source)!==source.stats.movement,
    tabs:nav.map(([id,label])=>({id,label,icon:icons[id],active:id===this.activeTab})),activeLabel:nav.find(([id])=>id===this.activeTab)?.[1],
    features:this.activeTab==='features',details:this.activeTab==='details'||this.activeTab==='exploration',actions:this.activeTab==='actions',inventory:this.activeTab==='inventory',notes:this.activeTab==='notes',
-   appliedEffectEntries:presented.filter(i=>i.category==='effects'&&!i.system.appliedCondition?.managed),transformations:transformationView(this.actor),temporaryEffects:temporaryEffects(this.actor),showAppliedStates:this.activeTab==='effects',activeTab:this.activeTab,jutsus:this.activeTab==='jutsus',jutsuTab:this.jutsuTab,powers:this.jutsuTab==='powers',techniques:this.jutsuTab==='techniques',aptitudesTab:this.jutsuTab==='aptitudes',effects:this.jutsuTab==='effects',...groupPowers(presented),jutsuEntries:presented.filter(i=>i.category===this.jutsuTab),groups,...statblock};
+   appliedEffectEntries:presented.filter(i=>i.category==='effects'&&!i.system.appliedCondition?.managed),transformations:transformationView(this.actor),advancedControls:advancedControlsView(this.actor,{isGM:game.user.isGM}),temporaryEffects:temporaryEffects(this.actor),showAppliedStates:this.activeTab==='effects',activeTab:this.activeTab,jutsus:this.activeTab==='jutsus',jutsuTab:this.jutsuTab,powers:this.jutsuTab==='powers',techniques:this.jutsuTab==='techniques',aptitudesTab:this.jutsuTab==='aptitudes',effects:this.jutsuTab==='effects',...groupPowers(presented),jutsuEntries:presented.filter(i=>i.category===this.jutsuTab),groups,...statblock};
  }
  async _onRender(context,options){
   await super._onRender(context,options);

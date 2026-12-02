@@ -42,10 +42,11 @@ export async function releaseByakugouSeal(actor,{release=true,regenPerTurn=10}={
 export async function tickByakugouRegen(actor){
  if(!ruleEnabled('featureByakugouReserve'))throw Error('O sistema do Byakugou no In está desativado.');
  const state=structuredClone(byakugouState(actor));
- if(!state.released||state.stored<=0)return {healed:0,state};
+ if(!state.released||state.stored<=0)return {healed:0,spent:0,state};
  const vit=actor.system?.resources?.vitality??{value:0,max:0};
  const missing=Math.max(0,(vit.max??0)-(vit.value??0));
- const heal=Math.min(state.regenPerTurn||10,state.stored,missing||state.regenPerTurn||10);
+ if(missing<=0)return {healed:0,spent:0,state};
+ const heal=Math.min(state.regenPerTurn||10,state.stored,missing);
  const spend=Math.min(state.stored,heal);
  state.stored-=spend;
  await actor.update({'system.resources.vitality.value':Math.min(vit.max??Infinity,(vit.value??0)+heal),[`flags.${ns}.byakugou`]:state});

@@ -14,6 +14,7 @@ import {requirementProfile,validateRequirementProfile} from './requirement-polic
 import {recordedSkillLevel} from './recorded-skill-level.mjs';
 import {sourceReviewedItem} from './source-review-compat.mjs';
 import {ruleEnabled} from '../data/optional-rules.mjs';
+import {isAptitudeReplacedByKiller} from './killer-taijutsu.mjs';
 const BANNED_COMBAT_APTITUDES=new Set(['sns:apt:especialista','sns:apt:maestria','sns:apt:reflexos','sns:apt:intuicao']);
 const NON_JINCHUURIKI_TENSAI_APTS=new Set(['sns:apt:talento-natural','sns:apt:tecnica-avancada','sns:apt:capacidade','sns:apt:controle-perfeito','sns:apt:instinto-de-batalha']);
 const attr=(key,min,label)=>({kind:'attribute',key,min,label});
@@ -67,6 +68,9 @@ export function requirementsFor(item,actor=null,trail=[],allowPendingChoice=fals
  const rawId=itemRuleId(item);
  if(scope==='acquisition'&&ruleEnabled('ruleBanCombatSkillAptitudes')&&BANNED_COMBAT_APTITUDES.has(rawId)){
   return {configured:true,valid:false,id:rawId,name:item.name,rows:[{label:'Aptidão disponível na mesa',current:'Banida (regra opcional)',met:false}],problems:['Esta aptidão passiva de Habilidade de Combate está banida pelas regras da mesa.']};
+ }
+ if(scope==='acquisition'&&isAptitudeReplacedByKiller(rawId)){
+  return {configured:true,valid:false,id:rawId,name:item.name,rows:[{label:'Aptidão disponível na mesa',current:'Substituída (Killer: Taijutsu Avançado)',met:false}],problems:['Esta aptidão foi substituída pela regra opcional Killer: Taijutsu Avançado.']};
  }
  if(Array.from(actor?.items??[]).some(i=>i.flags?.['sns-v14-dev']?.legadoCopy||i.flags?.['sns-v14-dev']?.legadoMemory))actor={type:actor.type,flags:actor.flags,id:actor.id,uuid:actor.uuid,isOwner:actor.isOwner,system:actor.system,items:Array.from(actor.items).filter(i=>!i.flags?.['sns-v14-dev']?.legadoCopy&&!i.flags?.['sns-v14-dev']?.legadoMemory)};
  if(actor?.type==='npc'&&actor.flags?.['sns-v14-dev']?.animeProfile)actor={type:actor.type,flags:actor.flags,id:actor.id,uuid:actor.uuid,isOwner:actor.isOwner,system:actor.system,items:Array.from(actor.items??[]).map(i=>sourceReviewedItem(i))};
@@ -141,6 +145,9 @@ export function requirementsFor(item,actor=null,trail=[],allowPendingChoice=fals
   }
   if(req.kind==='owned'&&BANNED_COMBAT_APTITUDES.has(req.id)&&ruleEnabled('ruleBanCombatSkillAptitudes')){
    return {label:req.label,current:'Dispensado (HC banida)',met:true};
+  }
+  if(req.kind==='owned'&&isAptitudeReplacedByKiller(req.id)){
+   return {label:req.label,current:'Dispensado (Killer Taijutsu)',met:true};
   }
   const candidates=Array.from(actor?.items??[]).filter(i=>!i.flags?.['sns-v14-dev']?.legadoCopy&&itemRuleId(i)===req.id);
   const met=!trail.includes(req.id)&&candidates.some(i=>requirementsFor(i,actor,[...trail,recursionKey],false,{scope}).valid);

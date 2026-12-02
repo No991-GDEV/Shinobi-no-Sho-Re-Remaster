@@ -23,10 +23,12 @@ import {TRAITS} from '../data/traits-v1.mjs';
 import {itemCategory} from './sheet-profiles.mjs';
 import {escapeHtml} from './kernel.mjs';
 import {actionGlyph,elementTone} from './ui-tokens.mjs';
+import {ruleEnabled} from '../data/optional-rules.mjs';
+import {purchaseCatalogItem} from './economy-service.mjs';
 const {ApplicationV2,HandlebarsApplicationMixin,DialogV2}=foundry.applications.api;
 const defaults=()=>({query:'',allCategories:false,type:'',category:'',source:'',sources:[],min:'',max:'',traits:[],excludedTraits:[],sizes:[],ranks:[],actionType:'',chakraMax:'',priceMax:'',element:'',match:'all',sort:'level',direction:'asc',includeWorld:false,onlyMet:false});
 export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
- static DEFAULT_OPTIONS={classes:['sns-editor-dialog','sns-catalog'],position:{width:940,height:720},window:{title:'Compêndios SNS'},actions:{loadMore:SnsCatalog.loadMore,retry:SnsCatalog.retry,open:SnsCatalog.open,add:SnsCatalog.add,togglePreview:SnsCatalog.togglePreview,shareRow:SnsCatalog.shareRow,applyToSelected:SnsCatalog.applyToSelected,switchCategory:SnsCatalog.switchCategory,clearFilters:SnsCatalog.clearFilters,clearTraits:SnsCatalog.clearTraits,removeTrait:SnsCatalog.removeTrait,toggleTrait:SnsCatalog.toggleTrait,reverseSort:SnsCatalog.reverseSort}};
+ static DEFAULT_OPTIONS={classes:['sns-editor-dialog','sns-catalog'],position:{width:940,height:720},window:{title:'Compêndios SNS'},actions:{loadMore:SnsCatalog.loadMore,retry:SnsCatalog.retry,open:SnsCatalog.open,add:SnsCatalog.add,buy:SnsCatalog.buy,togglePreview:SnsCatalog.togglePreview,shareRow:SnsCatalog.shareRow,applyToSelected:SnsCatalog.applyToSelected,switchCategory:SnsCatalog.switchCategory,clearFilters:SnsCatalog.clearFilters,clearTraits:SnsCatalog.clearTraits,removeTrait:SnsCatalog.removeTrait,toggleTrait:SnsCatalog.toggleTrait,reverseSort:SnsCatalog.reverseSort}};
  static PARTS={catalog:{scrollable:["", ".catalog-filters", ".catalog-results"],template:'systems/sns-v14-dev/templates/catalog.hbs'}};
  constructor({actor=null,category='',powerId=''}={}){super();this.actor=actor;this.powerId=powerId;this.activeCategory=initialCatalogTab(category);this.filters={...defaults(),...entryFilterForCategory(category)};this.savedFilters=new Map();this.openFilters=new Set(['types','sizes']);this.expandedPreviews=new Map();}
  async load(){
@@ -70,6 +72,7 @@ export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
   const filtered=filterCatalog(visible,{...this.filters,onlyMet:false,tab:this.filters.allCategories?'':tab.id,isGM:game.user.isGM});
   const eligible=onlyMet?filtered.filter(row=>['ok','choice'].includes(gateFor(row))):filtered;
   const hiddenUnknown=onlyMet?filtered.filter(row=>gateFor(row)==='unknown').length:0;
+  const shopEnabled=ruleEnabled('featureShopAndEconomy');
   const shown=eligible.slice(0,this.visibleLimit).map(row=>{
    const gate=gateFor(row);
    const preview=this.expandedPreviews?.get(row.id)??null;
@@ -79,12 +82,16 @@ export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
    const rowActionGlyph=parsedGlyph&&parsedGlyph.code!=='other'?parsedGlyph:null;
    const tone=elementTone({name:row.name,traits:row.traits,tags:row.tags,contentId:row.contentId,details:row.ruleSystem?.details});
    const toneClass=tone&&tone.key!=='neutral'?tone.cssClass:'';
-   const base={...row,shortSource:row.sourceId?.replace('Naruto: Shinobi no Sho — ','')||row.origin,levelDisplay:catalogRating(row,this.filters.allCategories?catalogTabFor(row):tab.id).display,levelTitle:catalogRating(row,this.filters.allCategories?catalogTabFor(row):tab.id).title,typeLabel:entryTypeLabel(row.type),price:catalogPrice(row,tab.id),gate,preview,previewExpanded:!!preview,canApplyCondition,actionGlyph:rowActionGlyph,toneClass};
+   const price=catalogPrice(row,tab.id);
+   const rawPrice=row.ruleSystem?.details?.price;
+   const numericPrice=rawPrice!==null&&rawPrice!==undefined&&rawPrice!==''&&Number.isFinite(Number(rawPrice))?Number(rawPrice):null;
+   const baseCanBuy=Boolean(this.actor?.type==='shinobi'&&this.actor?.isOwner&&tab.id==='equipment'&&shopEnabled&&numericPrice!==null&&numericPrice>=0&&row.canAdd&&!row.builtin&&row.documentName!=='Actor');
+   const base={...row,shortSource:row.sourceId?.replace('Naruto: Shinobi no Sho — ','')||row.origin,levelDisplay:catalogRating(row,this.filters.allCategories?catalogTabFor(row):tab.id).display,levelTitle:catalogRating(row,this.filters.allCategories?catalogTabFor(row):tab.id).title,typeLabel:entryTypeLabel(row.type),price,canBuy:baseCanBuy,gate,preview,previewExpanded:!!preview,canApplyCondition,actionGlyph:rowActionGlyph,toneClass};
    if(!this.actor||row.builtin||row.documentName==='Actor')return base;
    const candidate={type:row.type,flags:row.requirementFlags,system:row.ruleSystem},r=requirementsFor(candidate,this.actor,[],true);
    const strictPkg=packageAcquisitionProblems(candidate,this.actor),pkg=packageAcquisitionProblems(candidate,this.actor,{isGM:game.user.isGM}),problems=[...new Set([...pkg,...(r.configured&&!r.valid?r.problems:[])])];
    const canAdd=row.canAdd&&!pkg.length&&(!r.configured||r.valid),gmOriginOverride=game.user.isGM&&strictPkg.length>0&&pkg.length===0;
-   return {...base,canAdd,addBlocked:row.canAdd&&!canAdd,requirementTitle:problems.length?problems.join(' '):(gmOriginOverride?'Exceção do mestre: '+strictPkg.join(' '):''),requirementMessage:problems.length?problems[0]+(problems.length>1?' (+'+(problems.length-1)+')':''):gmOriginOverride?'Exceção do mestre: combina origens':gate==='missing'&&EQUIPMENT_TAB_ROWS.has(tab.id)?'Requisitos de uso; posse permitida':r.configured?(r.rows.some(x=>x.kind==='choice')?'Escolha a opção ao adicionar':'Requisitos atendidos'):['aptitude','feature'].includes(row.type)?'Requisitos na descrição':''};
+   return {...base,canAdd,canBuy:baseCanBuy&&canAdd,addBlocked:row.canAdd&&!canAdd,requirementTitle:problems.length?problems.join(' '):(gmOriginOverride?'Exceção do mestre: '+strictPkg.join(' '):''),requirementMessage:problems.length?problems[0]+(problems.length>1?' (+'+(problems.length-1)+')':''):gmOriginOverride?'Exceção do mestre: combina origens':gate==='missing'&&EQUIPMENT_TAB_ROWS.has(tab.id)?'Requisitos de uso; posse permitida':r.configured?(r.rows.some(x=>x.kind==='choice')?'Escolha a opção ao adicionar':'Requisitos atendidos'):['aptitude','feature'].includes(row.type)?'Requisitos na descrição':''};
   });
   const sources=[...new Set(inCategory.map(r=>r.sourceId).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   const hasActiveFilters=!!(this.filters.query||this.filters.allCategories||this.filters.type||this.filters.category||this.filters.sources.length||this.filters.sizes.length||this.filters.ranks.length||this.filters.traits.length||this.filters.excludedTraits.length||this.filters.min!==''||this.filters.max!==''||this.filters.actionType||this.filters.element||this.filters.chakraMax!==''||this.filters.priceMax!==''||this.filters.includeWorld||(this.filters.onlyMet&&this.actor));
@@ -172,6 +179,29 @@ export class SnsCatalog extends SnsHandlebarsApplicationMixin(ApplicationV2){
   const item=await fromUuid(row.uuid);if(!item?.testUserPermission(game.user,'OBSERVER'))return;let data=carryRequirementProfile(item,item.toObject(),item.uuid);delete data._id;data=await chooseCanonicalCopy(data,this.library);if(!data)return;
   if(data.type==='power'&&data.system.power)data.system.power.choices=[];if(data.type==='jutsu'&&this.actor.items.has(this.powerId))data.system.details.powerId=this.powerId;
   const created=await this.actor.createEmbeddedDocuments('Item',[data]);if(created.length){if(['sns:feature:jinchuuriki','sns:power:jinchuuriki'].includes(created[0]?.system?.contentId))await syncJinchuurikiBundle(this.actor,created[0],this.library);ui.notifications.info('Adicionado à ficha.');await this.render({force:true});}
+ }
+ static async buy(event,target){
+  if(!this.actor?.isOwner||this.actor.type!=='shinobi')return;
+  const row=this.rows.find(r=>r.id===target.dataset.id);
+  if(!row?.canAdd||!sourceAvailable(row)||row.documentName==='Actor'||!mayBrowseCatalogRow(row,game.user.isGM))return;
+  try{
+   let data;
+   if(row.inMemoryEntry){
+    const {canonicalCopy}=await import('./canonical-content.mjs');
+    data=canonicalCopy(row.inMemoryEntry);
+   }else{
+    const item=await fromUuid(row.uuid);
+    if(!item?.testUserPermission(game.user,'OBSERVER'))return;
+    data=carryRequirementProfile(item,item.toObject(),item.uuid);
+    delete data._id;
+   }
+   data=await chooseCanonicalCopy(data,this.library);
+   if(!data)return;
+   const priceOverride=Number(row.ruleSystem?.details?.price??data.system?.details?.price??0);
+   const res=await purchaseCatalogItem(this.actor,data,{qty:1,priceOverride});
+   ui.notifications.info(`Comprado por ${res.totalCost} Ryo. Saldo: ${res.balanceAfter} Ryo.`);
+   await this.render({force:true});
+  }catch(e){ui.notifications.warn(e.message);}
  }
  async _onClose(options){clearTimeout(this.timer);this.disposeTraits?.();await super._onClose(options);}
 }

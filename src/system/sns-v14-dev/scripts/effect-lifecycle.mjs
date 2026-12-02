@@ -3,6 +3,8 @@ import {advanceDuration} from './effect-duration.mjs';
 import {transformationTurnPlan,transformationState} from './transformation-core.mjs';
 import {activationRows,resolveActiveAptitude,upkeepChange} from './active-aptitudes.mjs';
 import {isManagedCondition} from './condition-effects.mjs';
+import {byakugouState,tickByakugouRegen} from './byakugou-service.mjs';
+import {rinneganState,tickRinneganCooldown} from './rinnegan-paths.mjs';
 const locks=new WeakMap(),queues=new WeakMap();
 export const isTimekeeper=()=>isProcessor();
 export function withEffectLock(actor,task){
@@ -45,7 +47,13 @@ async function resolveCombatEvent(event,actors){
  });
  if(event.phase!=='start'||!event.actor?.isOwner)return;
  await withEffectLock(event.actor,()=>maintainTransplants(event.actor,event));
- await withEffectLock(event.actor,async()=>{const plan=transformationTurnPlan(event.actor,event);if(plan)await event.actor.update({...plan.patch,'flags.sns-v14-dev.transformations':plan.state});});
+ await withEffectLock(event.actor,async()=>{
+  if(!isTimekeeper())return;
+  const plan=transformationTurnPlan(event.actor,event);
+  if(plan)await event.actor.update({...plan.patch,'flags.sns-v14-dev.transformations':plan.state});
+  if(byakugouState(event.actor).released)await tickByakugouRegen(event.actor).catch(console.warn);
+  if(rinneganState(event.actor).devaCooldown>0)await tickRinneganCooldown(event.actor).catch(console.warn);
+ });
 }
 async function maintainTransplants(actor,event){
  if(!isTimekeeper())return;

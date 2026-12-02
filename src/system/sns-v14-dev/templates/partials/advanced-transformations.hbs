@@ -1,0 +1,97 @@
+{{#if advancedControls.hasAnySection}}
+<section class="sns-advanced-transforms" aria-label="Transformações Avançadas e Reservas">
+  {{#if advancedControls.hasVisible}}
+  <header class="pf-section"><h2>Transformações Avançadas &amp; Reservas</h2></header>
+  {{/if}}
+
+  {{#if advancedControls.hachimon.visible}}
+  <article class="sns-adv-card" data-adv-engine="hachimon">
+    <header><strong>Hachimon Tonkou</strong><span class="mode-current">{{advancedControls.hachimon.currentLabel}}</span></header>
+    <div class="sns-adv-buttons">
+      <button type="button" data-action="setHachimonGate" data-gate="0" class="{{#unless advancedControls.hachimon.active}}is-selected{{/unless}}" {{#unless @root.editable}}disabled{{/unless}}>Fechar</button>
+      {{#each advancedControls.hachimon.stages}}
+      <button type="button" data-action="setHachimonGate" data-gate="{{level}}" class="{{#if selected}}is-selected{{/if}}" title="{{name}} (FOR +{{for}}, AGI +{{agi}}, Desgaste {{wearVitality}} Vit)" {{#unless @root.editable}}disabled{{/unless}}>{{level}}º</button>
+      {{/each}}
+    </div>
+  </article>
+  {{/if}}
+
+  {{#if advancedControls.senjutsu.visible}}
+  <article class="sns-adv-card" data-adv-engine="senjutsu">
+    <header><strong>Senjutsu · Modo Sábio</strong><span class="mode-current">{{#if advancedControls.senjutsu.active}}Ativo (+30 Vit / +20 CH / +2 FOR &amp; PER){{else}}Inativo{{/if}}</span></header>
+    <div class="sns-adv-buttons">
+      <button type="button" data-action="toggleSageMode" class="{{#if advancedControls.senjutsu.active}}is-selected{{/if}}" {{#unless @root.editable}}disabled{{/unless}}>{{#if advancedControls.senjutsu.active}}Encerrar Modo Sábio{{else}}Ativar Modo Sábio (+30 Vit / +20 CH){{/if}}</button>
+    </div>
+  </article>
+  {{/if}}
+
+  {{#if advancedControls.senninka.visible}}
+  <article class="sns-adv-card" data-adv-engine="senninka">
+    <header><strong>Senninka</strong><span class="mode-current">{{#if advancedControls.senninka.active}}Ativo ({{advancedControls.senninka.stage}}){{else}}Inativo{{/if}}</span></header>
+    <div class="sns-adv-buttons">
+      <button type="button" data-action="setSenninkaStage" data-stage="" class="{{#unless advancedControls.senninka.active}}is-selected{{/unless}}" {{#unless @root.editable}}disabled{{/unless}}>Desativar</button>
+      {{#each advancedControls.senninka.stages}}
+      <button type="button" data-action="setSenninkaStage" data-stage="{{id}}" class="{{#if selected}}is-selected{{/if}}" title="{{name}} (FOR +{{for}}, VIG +{{vig}}, Dureza {{hardness}})" {{#unless @root.editable}}disabled{{/unless}}>{{name}}</button>
+      {{/each}}
+    </div>
+  </article>
+  {{/if}}
+
+  {{#if advancedControls.juuinka.visible}}
+  <article class="sns-adv-card" data-adv-engine="juuinka">
+    <header><strong>Juuinka · Selo Amaldiçoado</strong><span class="mode-current">{{#if advancedControls.juuinka.active}}Ativo ({{advancedControls.juuinka.stage}}){{else}}Inativo{{/if}}</span></header>
+    <div class="sns-adv-buttons">
+      <button type="button" data-action="setJuuinkaStage" data-stage="" class="{{#unless advancedControls.juuinka.active}}is-selected{{/unless}}" {{#unless @root.editable}}disabled{{/unless}}>Desativar</button>
+      {{#each advancedControls.juuinka.stages}}
+      <button type="button" data-action="setJuuinkaStage" data-stage="{{id}}" class="{{#if selected}}is-selected{{/if}}" title="{{name}} (FOR +{{for}}, AGI +{{agi}}, ESP +{{esp}}, Desgaste {{wearVitality}} Vit)" {{#unless @root.editable}}disabled{{/unless}}>{{name}}</button>
+      {{/each}}
+    </div>
+  </article>
+  {{/if}}
+
+  {{#if advancedControls.byakugou.visible}}
+  <article class="sns-adv-card" data-adv-engine="byakugou">
+    <header><strong>Byakugou no In</strong><span class="mode-current">{{advancedControls.byakugou.stored}} / {{advancedControls.byakugou.max}} CH · {{#if advancedControls.byakugou.released}}Liberado ({{advancedControls.byakugou.regenPerTurn}} Vit/turno){{else}}Selado{{/if}}</span></header>
+    <div class="sns-adv-buttons">
+      <button type="button" data-action="byakugouStore" {{#unless @root.editable}}disabled{{/unless}}>Armazenar Chakra</button>
+      <button type="button" data-action="byakugouRelease" class="{{#if advancedControls.byakugou.released}}is-selected{{/if}}" {{#unless @root.editable}}disabled{{/unless}}>{{#if advancedControls.byakugou.released}}Fechar Selo{{else}}Liberar Selo{{/if}}</button>
+      {{#if advancedControls.byakugou.released}}
+      <button type="button" data-action="byakugouTick" {{#unless @root.editable}}disabled{{/unless}}>Regenerar turno</button>
+      {{/if}}
+    </div>
+  </article>
+  {{/if}}
+
+  {{#if advancedControls.rinnegan.visible}}
+  <article class="sns-adv-card" data-adv-engine="rinnegan">
+    <header><strong>Rinnegan · Seis Caminhos</strong>{{#if advancedControls.rinnegan.devaCooldown}}<span class="mode-current">Deva: {{advancedControls.rinnegan.devaCooldown}} rod.</span>{{/if}}</header>
+    <div class="sns-adv-buttons">
+      {{#each advancedControls.rinnegan.paths}}
+      <button type="button" data-action="useRinneganPath" data-path-id="{{id}}" {{#if disabled}}disabled{{/if}} {{#unless @root.editable}}disabled{{/unless}} title="{{effect}} (Custo: {{chakraCost}} CH)">{{name}} · {{chakraCost}} CH</button>
+      {{/each}}
+      {{#if advancedControls.rinnegan.devaCooldown}}
+      <button type="button" data-action="tickRinneganCooldown" {{#unless @root.editable}}disabled{{/unless}}>Avançar recarga Deva</button>
+      {{/if}}
+    </div>
+  </article>
+  {{/if}}
+
+  {{#if advancedControls.showGmMenu}}
+  <details class="sns-gm-advanced-menu">
+    <summary>Mestre: abrir controles avançados</summary>
+    <div class="sns-adv-buttons">
+      {{#if advancedControls.gmEngines.hachimon}}<button type="button" data-action="setHachimonGate" data-gate="1">Abrir 1º Portão (Hachimon)</button>{{/if}}
+      {{#if advancedControls.gmEngines.senjutsu}}<button type="button" data-action="toggleSageMode">Ativar Modo Sábio</button>{{/if}}
+      {{#if advancedControls.gmEngines.senninka}}<button type="button" data-action="setSenninkaStage" data-stage="parcial">Ativar Senninka Parcial</button>{{/if}}
+      {{#if advancedControls.gmEngines.juuinka}}<button type="button" data-action="setJuuinkaStage" data-stage="nv1">Ativar Juuinka Nv 1</button>{{/if}}
+      {{#if advancedControls.gmEngines.byakugou}}<button type="button" data-action="byakugouStore">Armazenar Byakugou</button>{{/if}}
+      {{#if advancedControls.gmEngines.rinnegan}}
+        {{#each advancedControls.rinnegan.paths}}
+        <button type="button" data-action="useRinneganPath" data-path-id="{{id}}" {{#if disabled}}disabled{{/if}}>{{name}}</button>
+        {{/each}}
+      {{/if}}
+    </div>
+  </details>
+  {{/if}}
+</section>
+{{/if}}

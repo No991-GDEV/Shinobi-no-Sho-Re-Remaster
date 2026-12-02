@@ -72,7 +72,8 @@ export class SnsCombat extends BaseCombat {
   if(this.current?.combatantId){
    void resetCombatantReactionOnTurn(this,this.current.combatantId).catch(console.warn);
    const currentCombatant=this.combatants?.get?.(this.current.combatantId);
-   if(currentCombatant?.actor?.type==='npc')void rollBossRecharges(currentCombatant.actor).catch(console.warn);
+   const turnActor=currentCombatant?.actor;
+   if(turnActor?.type==='npc')void rollBossRecharges(turnActor).catch(console.warn);
   }
   try{const events=combatEvents(prior,this.current,Array.from(this.turns),this.id);if(events.length)queueCombatEvents(this,events);}
   catch(error){ui.notifications.error(error.message);}
