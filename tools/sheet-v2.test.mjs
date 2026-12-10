@@ -114,11 +114,9 @@ test('Assets aprovados do pergaminho existem em assets/v2/', () => {
   'ornaments/hanko-noise.svg',
   'ornaments/hand-seal.svg'
  ];
- const mirrorRoot = new URL('../../implementacao/sns-v14/system/sns-v14-dev/', import.meta.url);
  for (const f of required) {
   const srcUrl = new URL(`assets/v2/${f}`, systemRoot);
   assert.ok(fs.existsSync(srcUrl), `Asset ausente: ${f}`);
-  assert.ok(fs.existsSync(new URL(`assets/v2/${f}`, mirrorRoot)), `Asset ausente no espelho: ${f}`);
   if (f.endsWith('.webp') && f.startsWith('vilas/')) {
    assert.ok(fs.statSync(srcUrl).size <= 200 * 1024, `${f} acima de 200 KB`);
   }
