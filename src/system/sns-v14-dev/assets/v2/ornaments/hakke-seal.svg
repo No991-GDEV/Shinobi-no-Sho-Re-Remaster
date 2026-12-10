@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Selo de Oito Trigramas (Hakke Fuin) - Mascara monocromatica V2 -->
+  <!-- Anel externo e anel interno do selo -->
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#000" stroke-width="2.6"/>
+  <circle cx="60" cy="60" r="44" fill="none" stroke="#000" stroke-width="2.2"/>
+  <circle cx="60" cy="60" r="29" fill="none" stroke="#000" stroke-width="2.2"/>
+
+  <!-- 8 raios dos trigramas + barras binarias externas -->
+  <g stroke="#000" stroke-linecap="round">
+    <line x1="60" y1="5" x2="60" y2="16" stroke-width="2.6"/>
+    <line x1="60" y1="104" x2="60" y2="115" stroke-width="2.6"/>
+    <line x1="5" y1="60" x2="16" y2="60" stroke-width="2.6"/>
+    <line x1="104" y1="60" x2="115" y2="60" stroke-width="2.6"/>
+    <line x1="21.1" y1="21.1" x2="28.9" y2="28.9" stroke-width="2.6"/>
+    <line x1="91.1" y1="91.1" x2="98.9" y2="98.9" stroke-width="2.6"/>
+    <line x1="98.9" y1="21.1" x2="91.1" y2="28.9" stroke-width="2.6"/>
+    <line x1="28.9" y1="91.1" x2="21.1" y2="98.9" stroke-width="2.6"/>
+
+    <!-- Trigramas (barras curtas nos octantes) -->
+    <g stroke-width="2.4">
+      <line x1="53" y1="10.5" x2="67" y2="10.5" transform="rotate(22.5 60 60)"/>
+      <line x1="53" y1="10.5" x2="58" y2="10.5" transform="rotate(67.5 60 60)"/>
+      <line x1="62" y1="10.5" x2="67" y2="10.5" transform="rotate(67.5 60 60)"/>
+      <line x1="53" y1="10.5" x2="67" y2="10.5" transform="rotate(112.5 60 60)"/>
+      <line x1="53" y1="10.5" x2="58" y2="10.5" transform="rotate(157.5 60 60)"/>
+      <line x1="62" y1="10.5" x2="67" y2="10.5" transform="rotate(157.5 60 60)"/>
+      <line x1="53" y1="10.5" x2="67" y2="10.5" transform="rotate(202.5 60 60)"/>
+      <line x1="53" y1="10.5" x2="58" y2="10.5" transform="rotate(247.5 60 60)"/>
+      <line x1="62" y1="10.5" x2="67" y2="10.5" transform="rotate(247.5 60 60)"/>
+      <line x1="53" y1="10.5" x2="67" y2="10.5" transform="rotate(292.5 60 60)"/>
+      <line x1="53" y1="10.5" x2="58" y2="10.5" transform="rotate(337.5 60 60)"/>
+      <line x1="62" y1="10.5" x2="67" y2="10.5" transform="rotate(337.5 60 60)"/>
+    </g>
+
+    <!-- Chamas / marcas cardinais no anel intermediario (r=29..44) -->
+    <g fill="none" stroke-width="2.3">
+      <path d="M55 28.5 C57 22, 63 22, 65 28.5" transform="rotate(0 60 60)"/>
+      <path d="M55 28.5 C57 22, 63 22, 65 28.5" transform="rotate(90 60 60)"/>
+      <path d="M55 28.5 C57 22, 63 22, 65 28.5" transform="rotate(180 60 60)"/>
+      <path d="M55 28.5 C57 22, 63 22, 65 28.5" transform="rotate(270 60 60)"/>
+    </g>
+
+    <!-- Pontos de selamento nos quadrantes intermediarios -->
+    <circle cx="60" cy="36.5" r="2.2" fill="#000" stroke="none" transform="rotate(45 60 60)"/>
+    <circle cx="60" cy="36.5" r="2.2" fill="#000" stroke="none" transform="rotate(135 60 60)"/>
+    <circle cx="60" cy="36.5" r="2.2" fill="#000" stroke="none" transform="rotate(225 60 60)"/>
+    <circle cx="60" cy="36.5" r="2.2" fill="#000" stroke="none" transform="rotate(315 60 60)"/>
+  </g>
+
+  <!-- Espiral Uzumaki central continua e suave -->
+  <path d="M58.5 60 A3 3 0 0 1 64.5 60 A6 6 0 0 1 52.5 60 A9 9 0 0 1 70.5 60 A12 12 0 0 1 46.5 60 A15 15 0 0 1 76.5 60 A18 18 0 0 1 40.5 60 A21 21 0 0 1 61.5 39" fill="none" stroke="#000" stroke-width="4.2" stroke-linecap="round"/>
+</svg>

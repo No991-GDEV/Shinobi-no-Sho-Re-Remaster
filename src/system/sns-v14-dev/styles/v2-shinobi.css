@@ -1,0 +1,2850 @@
+/* ==========================================================================
+ * SNS · Ficha V2 — Dossiê Shinobi Completo
+ * Layout conectado (Pergaminho sobre Herói + Nav + Dorso), Barra Superior,
+ * Armas Guardadas em cinza, Divisórias de Kunai e Estilização das 9 Abas.
+ * ========================================================================== */
+
+.application.sns-sheet-app.sns-v2-app,
+.sns-sheet-app.sns-v2-app {
+  min-width: 320px;
+}
+
+.sns-v2-app .window-content {
+  flex: 1 1 auto;
+  padding: 0;
+  overflow: visible;
+  display: flex;
+  min-height: 0;
+  background: transparent;
+  color: var(--v2-ink);
+  pointer-events: none;
+}
+
+.sns-sheet.sns-v2-sheet {
+  /* Ponte semântica para todos os parciais herdados da V1 (Ficha, Ofício, Perícias, Traços, Efeitos, Bio) */
+  --paper: var(--v2-paper);
+  --ink: var(--v2-ink);
+  --red: var(--v2-crimson);
+  --heading: var(--v2-crimson);
+  --gold: var(--v2-gold);
+  --line: var(--v2-line);
+  --field: color-mix(in srgb, var(--v2-ink) 8%, transparent);
+  --nav: var(--v2-nav);
+  --white: var(--v2-cream);
+  --muted: var(--v2-ink-muted);
+
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  background-image: none;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.sns-sheet.sns-v2-sheet[data-v2-mode="dark"] {
+  background: transparent;
+  background-image: none;
+  --field: rgba(255, 240, 220, 0.08);
+}
+
+/* ---------- DOIS PERGAMINHOS LADO A LADO SOBRE JANELA TRANSPARENTE ---------- */
+.sns-sheet.sns-v2-sheet .sns-v2-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  align-items: start;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-layout::before {
+  display: none;
+}
+
+/* Pergaminho Maior (lado direito: cabeçalho + abas + conteúdo) */
+.sns-sheet.sns-v2-sheet .sns-v2-main {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  margin-left: -10px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-scroll {
+  grid-column: 1;
+  grid-row: 1;
+  z-index: 5;
+  position: relative;
+  height: auto;
+  max-height: 100%;
+  align-self: start;
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2-gold-rim) transparent;
+  pointer-events: auto;
+}
+
+/* ---------- HERÓI VINHO TEXTURIZADO + ARTE OFICIAL DA VILA ---------- */
+.sns-sheet.sns-v2-sheet .sns-v2-hero {
+  z-index: 2;
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  overflow: hidden;
+  min-height: 104px;
+  padding: 12px 16px;
+  color: var(--v2-cream);
+  border-bottom: 2px solid var(--v2-gold-rim);
+  box-shadow: 0 3px 12px rgba(24, 8, 2, 0.38), inset 0 -1px 0 var(--v2-gold);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--v2-wine) url("../assets/asset-1a9e203cf6db.webp") center / cover no-repeat;
+  filter: var(--v2-hero-filter, none);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--v2-village-art, none) center 42% / cover no-repeat;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-hero[data-has-origin="false"]::after {
+  background: url("../assets/v2/vilas/neutro.webp") center 42% / cover no-repeat;
+}
+
+.sns-v2-header-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sns-v2-portrait-frame {
+  width: 78px;
+  height: 78px;
+  flex: 0 0 auto;
+  border: 1px solid #92877b;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #231812;
+  box-shadow: 0 0 0 2px #e1d8cf, 0 0 0 3px var(--v2-gold-rim), 0 4px 12px rgba(20, 8, 2, 0.56);
+}
+
+.sns-v2-portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+}
+
+.sns-v2-identity-block {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.sns-v2-eyebrow-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: 3px;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 240, 210, 0.16);
+  border-radius: 3px;
+  background: rgba(18, 7, 5, 0.56);
+}
+
+.sns-v2-eyebrow-seal {
+  color: var(--v2-gold);
+  opacity: 0.95;
+}
+
+.sns-v2-origin-chip,
+.sns-v2-rank-chip,
+.sns-v2-clan-chip {
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--v2-gold);
+  text-shadow: 0 1px 0 #140604, 1px 0 2px rgba(14, 6, 4, 0.94), -1px 0 2px rgba(14, 6, 4, 0.94), 0 -1px 2px rgba(14, 6, 4, 0.85);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-actor-name {
+  width: 100%;
+  height: auto;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--v2-cream);
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 0 #140604, 1px 0 2px rgba(14, 6, 4, 0.94), -1px 0 2px rgba(14, 6, 4, 0.94), 0 -1px 2px rgba(14, 6, 4, 0.85), 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-actor-name:hover,
+.sns-sheet.sns-v2-sheet .sns-v2-actor-name:focus {
+  border-bottom-color: var(--v2-gold);
+  background: rgba(32, 6, 4, 0.36);
+  box-shadow: none;
+}
+
+.sns-v2-natures-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0 0;
+  padding: 1px 8px;
+  border-radius: 2px;
+  background: rgba(18, 10, 6, 0.62);
+  border: 1px solid rgba(233, 215, 161, 0.34);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.sns-v2-hanko-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Cartão discreto de Aparência & Tema na aba Bio (Claro e Escuro legíveis) */
+.sns-sheet.sns-v2-sheet .sns-v2-appearance-card {
+  padding: 12px 14px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sns-v2-appearance-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-theme-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-inset);
+  color: var(--v2-ink);
+}
+
+.sns-v2-mode-pills {
+  display: inline-flex;
+  gap: 3px;
+  padding: 2px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-soft);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-mode-btn.is-active {
+  border-color: var(--v2-gold-rim);
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-country-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 8px;
+  border-left: 1px solid var(--v2-line);
+  color: var(--v2-crimson);
+  font-size: 12px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-country-picker select {
+  width: auto;
+  height: 32px;
+  min-height: 32px;
+  line-height: 28px;
+  max-width: 190px;
+  padding: 0 26px 0 10px;
+  box-sizing: border-box;
+  vertical-align: middle;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-chrome-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-chrome-toggle.is-active {
+  border-color: var(--v2-gold);
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+}
+
+/* Escudo de NC */
+.sns-sheet.sns-v2-sheet .sns-v2-hanko-seal {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 54px;
+  height: 62px;
+  padding: 4px 4px 6px;
+  border: 0;
+  background: url("../assets/asset-85bee3421aa9.webp") center / contain no-repeat;
+  color: var(--v2-cream);
+  cursor: pointer;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+}
+
+.sns-v2-hanko-seal span {
+  font-family: var(--v2-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--v2-gold);
+  line-height: 1;
+}
+
+.sns-v2-hanko-seal strong {
+  font-family: var(--v2-font-body);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--v2-cream);
+}
+
+.sns-v2-nc-alert {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1.5px solid var(--v2-gold);
+  border-radius: 3px;
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  transform: rotate(-6deg);
+}
+
+/* ---------- BARRA DE NAVEGAÇÃO ESCURA CONTÍNUA + MEDALHÕES DOURADOS ---------- */
+.sns-sheet.sns-v2-sheet .sns-v2-tabs {
+  z-index: 3;
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 3px;
+  padding: 4px 10px;
+  background: linear-gradient(90deg, #24100d, #3a1712 48%, #201410);
+  border-top: 1px solid #9e7f47;
+  border-bottom: 1.5px solid #9e7f47;
+  box-shadow: 0 3px 8px rgba(24, 10, 4, 0.35);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-tab {
+  position: relative;
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: #e6d5b8;
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-tab .tab-label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  display: inline;
+  margin: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-tab:hover {
+  background: rgba(233, 215, 161, 0.14);
+  color: #fff8ea;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-tab-medallion {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: url("../assets/asset-23385e78a379.webp") center / contain no-repeat;
+  color: var(--v2-gold);
+  font-size: 9.5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-tab.active {
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  clip-path: polygon(2% 6%, 98% 0%, 100% 90%, 97% 100%, 1% 95%, 0% 18%);
+  box-shadow: 0 0 8px rgba(233, 215, 161, 0.35);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-tab.active .sns-v2-tab-medallion {
+  background-image: url("../assets/asset-f87d62672e1d.webp");
+  color: #fff9ec;
+  box-shadow: 0 0 8px #f8df9880;
+}
+
+.sns-v2-tab-badge {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(233, 215, 161, 0.22);
+  color: var(--v2-gold);
+  font-size: 10px;
+  line-height: 15px;
+}
+
+/* ---------- ÁREA DE LEITURA: DENTRO DO PERGAMINHO MAIOR ---------- */
+.sns-sheet.sns-v2-sheet .sns-v2-panels {
+  z-index: 2;
+  position: relative;
+  isolation: isolate;
+  contain: style;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 16px 14px;
+  background: transparent;
+  background-image: none;
+  box-shadow: inset 0 0 32px rgba(106, 75, 42, 0.12);
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2-gold-rim) transparent;
+}
+
+.sns-sheet.sns-v2-sheet[data-v2-mode="dark"] .sns-v2-panels {
+  background: transparent;
+  background-image: none;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.32);
+}
+
+.sns-v2-kanji-watermark {
+  position: sticky;
+  top: 10px;
+  float: right;
+  width: 76px;
+  height: 0;
+  margin-left: -76px;
+  overflow: visible;
+  text-align: right;
+  font-family: var(--v2-font-display);
+  font-size: 76px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--v2-crimson);
+  opacity: 0.05;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.sns-sheet.sns-v2-sheet .tab-pane {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- CABEÇALHOS E BOTÕES COMUNS EM TODAS AS 9 ABAS ---------- */
+.sns-sheet.sns-v2-sheet .sns-v2-section-head,
+.sns-sheet.sns-v2-sheet .pf-section,
+.sns-sheet.sns-v2-sheet .sns-effects-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-section-head h2,
+.sns-sheet.sns-v2-sheet .pf-section h2,
+.sns-sheet.sns-v2-sheet .sns-effects-heading h2,
+.sns-sheet.sns-v2-sheet h2.section-heading {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sns-sheet.sns-v2-sheet h2.section-heading {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.sns-v2-section-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sns-v2-section-stamp {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1.5px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-3deg);
+}
+
+.sns-v2-head-controls,
+.sns-sheet.sns-v2-sheet .sns-heading-controls,
+.sns-sheet.sns-v2-sheet .pf-section .controls,
+.sns-sheet.sns-v2-sheet .sns-effects-heading > div,
+.sns-sheet.sns-v2-sheet h2.section-heading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-heading-controls {
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+/* Padroniza botões auxiliares em todas as abas (Criar, Buscar, Editar, Ajustes) */
+.sns-sheet.sns-v2-sheet .pf-section .controls button,
+.sns-sheet.sns-v2-sheet .sns-effects-heading button,
+.sns-sheet.sns-v2-sheet h2.section-heading button,
+.sns-sheet.sns-v2-sheet .pf-btn-aux,
+.sns-sheet.sns-v2-sheet .pf-btn-secondary,
+.sns-sheet.sns-v2-sheet .sns-budget-review {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .pf-section .controls button:hover,
+.sns-sheet.sns-v2-sheet .sns-effects-heading button:hover,
+.sns-sheet.sns-v2-sheet h2.section-heading button:hover,
+.sns-sheet.sns-v2-sheet .pf-btn-aux:hover,
+.sns-sheet.sns-v2-sheet .pf-btn-secondary:hover,
+.sns-sheet.sns-v2-sheet .sns-v2-btn-aux:hover {
+  border-color: var(--v2-crimson);
+  color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+}
+
+.sns-sheet.sns-v2-sheet .pf-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink-muted);
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .pf-icon-btn:hover {
+  border-color: var(--v2-crimson);
+  color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+}
+
+/* Subnav compartilhada (Ações e Jutsus) */
+.sns-sheet.sns-v2-sheet .sns-v2-subnav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  margin: -14px -18px 14px;
+  background: color-mix(in srgb, var(--v2-paper-card) 86%, transparent);
+  border-bottom: 1px solid var(--v2-line);
+  box-shadow: 0 2px 5px rgba(45, 22, 10, 0.12);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-subnav button {
+  padding: 4px 14px;
+  min-height: 28px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-subnav button.active {
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  clip-path: polygon(2% 6%, 98% 0%, 100% 90%, 97% 100%, 1% 95%, 0% 18%);
+}
+
+/* Ícone clicável de item + chat hover */
+.sns-sheet.sns-v2-sheet .item-image.framed {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1.5px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: #231914;
+  overflow: hidden;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.sns-sheet.sns-v2-sheet .item-image.framed img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sns-sheet.sns-v2-sheet .item-image.jutsu-chat-icon .fa-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(24, 8, 4, 0.72);
+  color: var(--v2-gold);
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.sns-sheet.sns-v2-sheet .item-image.jutsu-chat-icon:hover .fa-message {
+  opacity: 1;
+}
+
+/* ==========================================================================
+ * ABA 1 · AÇÕES (Ataques, Armas Guardadas em cinza, Reações & Jutsus Prontos)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .sns-v2-strike-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-card {
+  contain: paint;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-base {
+  border-left-color: var(--v2-steel);
+}
+
+.sns-v2-strike-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 2px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: #2f2620;
+  color: var(--v2-gold);
+  box-shadow: 0 0 0 1px var(--v2-gold), 0 2px 5px rgba(30, 16, 8, 0.35);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.sns-v2-strike-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sns-v2-die-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 13px;
+  height: 13px;
+  color: var(--v2-gold);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.92));
+}
+
+.sns-v2-strike-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sns-v2-strike-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-name {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+}
+
+.sns-sheet.sns-v2-sheet .sns-inline-title {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-v2-qty-badge {
+  padding: 1px 6px;
+  border: 1.5px solid var(--v2-crimson);
+  border-radius: 2px;
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(-3deg);
+}
+
+.sns-v2-strike-meta {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-strike-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sns-v2-strike-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--v2-line);
+}
+
+.sns-v2-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sns-v2-mode-label {
+  display: inline-block;
+  min-width: 114px;
+  padding: 2px 9px;
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  clip-path: polygon(0% 0%, 95% 0%, 100% 50%, 95% 100%, 0% 100%);
+}
+
+.sns-v2-mode-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-btn-roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4b120c, #2d0906);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-btn-roll strong {
+  font-family: var(--v2-font-body);
+  font-size: 15px;
+  color: var(--v2-gold);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-btn-dmg,
+.sns-sheet.sns-v2-sheet .sns-v2-btn-crit,
+.sns-sheet.sns-v2-sheet .sns-v2-btn-aux,
+.sns-sheet.sns-v2-sheet .sns-v2-btn-stow,
+.sns-sheet.sns-v2-sheet .sns-v2-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-btn-crit {
+  border-color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-card.is-stowed {
+  border-style: dashed;
+  border-left-color: var(--v2-steel);
+  background: color-mix(in srgb, var(--v2-steel) 12%, var(--v2-paper-inset));
+  padding: 6px 11px;
+  gap: 4px;
+  filter: grayscale(0.92);
+  opacity: 0.72;
+  transition: opacity 140ms ease, filter 140ms ease;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-card.is-stowed:hover {
+  opacity: 0.92;
+  filter: grayscale(0.55);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-card.is-stowed .sns-v2-strike-icon.is-stowed-icon {
+  width: 32px;
+  height: 32px;
+  border-width: 1px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-card.is-stowed .sns-v2-strike-name {
+  font-size: 14.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-stowed-pill {
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--v2-steel) 60%, var(--v2-line));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--v2-steel) 16%, var(--v2-paper-soft));
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-v2-stowed-bag {
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-strike-card.is-stowed .sns-v2-btn-draw {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--v2-crimson), var(--v2-crimson-strong));
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* Armas Guardadas: gaveta colapsável em ardósia cinza desaturada */
+.sns-sheet.sns-v2-sheet .sns-v2-stowed {
+  margin-top: 10px;
+  margin-bottom: 14px;
+  border: 1px dashed color-mix(in srgb, var(--v2-steel) 68%, var(--v2-line));
+  border-left: 4px solid var(--v2-steel);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--v2-steel) 11%, var(--v2-paper-inset));
+  padding: 7px 11px;
+}
+
+.sns-v2-stowed > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  font-family: var(--v2-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--v2-ink-muted);
+  cursor: pointer;
+}
+
+.sns-v2-stowed > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sns-v2-stowed > summary > span:first-child::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 140ms ease;
+}
+
+.sns-v2-stowed[open] > summary > span:first-child::before {
+  transform: rotate(90deg);
+}
+
+.sns-v2-stowed-count {
+  padding: 1px 7px;
+  border: 1px solid var(--v2-steel);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--v2-steel) 18%, var(--v2-paper-soft));
+  color: var(--v2-ink-muted);
+  font-size: 11px;
+}
+
+.sns-v2-stowed-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed color-mix(in srgb, var(--v2-steel) 55%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-stowed-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--v2-steel) 42%, var(--v2-line-soft));
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--v2-steel) 12%, var(--v2-paper-soft));
+  opacity: 0.88;
+  transition: opacity 140ms ease, background 140ms ease;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-stowed-row:hover {
+  opacity: 1;
+}
+
+.sns-v2-stowed-row img {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  border: 1px solid var(--v2-steel);
+  object-fit: cover;
+  filter: grayscale(1) contrast(0.92) opacity(0.84);
+}
+
+.sns-v2-stowed-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-stowed-name {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--v2-ink-muted);
+  cursor: pointer;
+}
+
+.sns-v2-stowed-bag {
+  font-size: 11px;
+  color: var(--v2-ink-faint);
+}
+
+.sns-stowed-quantity {
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--v2-steel) 20%, transparent);
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-btn-draw {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 25px;
+  padding: 2px 9px;
+  border: 1px solid var(--v2-steel);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--v2-steel) 18%, var(--v2-paper-card));
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-btn-draw:hover {
+  border-color: var(--v2-jade);
+  background: var(--v2-jade);
+  color: var(--v2-cream);
+}
+
+/* Reações Básicas + Listas compactas + Jutsus em Combate (Aba Ações) */
+.sns-v2-action-group,
+.sns-v2-combat-jutsus {
+  margin-top: 14px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-compact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-entry-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-entry-row .entry-name {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  font-family: var(--v2-font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-basic-reactions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-basic-reaction {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-jade);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .sns-basic-reaction .reaction-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 3px;
+  border: 1px solid var(--v2-gold-rim);
+  background: #231914;
+  color: var(--v2-gold);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-basic-reaction > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sns-sheet.sns-v2-sheet .sns-basic-reaction strong {
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  color: var(--v2-ink-strong);
+}
+
+.sns-sheet.sns-v2-sheet .sns-basic-reaction small {
+  font-size: 11.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-combat-jutsu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .sns-combat-jutsu-main {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-combat-jutsu-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-combat-jutsu-title .entry-name {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-combat-jutsu-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-combat-jutsu-chip {
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--v2-line);
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+}
+
+.sns-sheet.sns-v2-sheet .sns-combat-jutsu-chip.is-cost {
+  border-color: var(--v2-jade);
+  background: var(--v2-jade-soft);
+  color: var(--v2-jade);
+}
+
+.sns-sheet.sns-v2-sheet .sns-combat-jutsu-chip.is-damage {
+  border-color: var(--v2-ember);
+  color: var(--v2-crimson);
+}
+
+/* ==========================================================================
+ * ABA 2 · FICHA (Identidade Civil, Deslocamento e 9 Selos de Atributos)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .tab-pane.character-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+/* Retrato já está no Herói: oculta retrato duplicado na aba Ficha */
+.sns-sheet.sns-v2-sheet .character-body > .details > .portrait {
+  display: none;
+}
+
+.sns-sheet.sns-v2-sheet .character-body > .details {
+  display: block;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .sns-mechanical-origin {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed var(--v2-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .sns-mechanical-origin strong {
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .character-traits {
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .sns-trait-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-soft);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .sns-trait-picker input {
+  height: 22px;
+  min-height: 22px;
+  padding: 0 6px;
+  font-size: 11.5px;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .demographics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .field-label {
+  font-family: var(--v2-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .field input {
+  height: 23px;
+  padding: 1px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--v2-line);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--v2-paper-inset) 45%, transparent);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inline-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-jade);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inline-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--v2-font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inline-value {
+  font-size: 12.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .speeds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .speed {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .character-body label.speed {
+  display: block;
+}
+
+.sns-sheet.sns-v2-sheet .character-body label.speed > span {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .speed span {
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .speed strong {
+  font-family: var(--v2-font-display);
+  font-size: 19px;
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .speed input {
+  display: inline-block;
+  width: 52px;
+  height: 26px;
+  margin-right: 4px;
+  border: 0;
+  border-bottom: 1px solid var(--v2-crimson);
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .identity-records {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .character-body .identity-records .pf-section {
+  margin: 0 0 2px;
+  padding: 0;
+  border: 0;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .identity-records .pf-section h2 {
+  font-size: 14px;
+}
+
+.sns-sheet.sns-v2-sheet .character-body .identity-records p {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+/* Grade de 9 Atributos estilo placas shinobi */
+.sns-sheet.sns-v2-sheet .sns-attribute-budgets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-budget-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  color: var(--v2-ink);
+}
+
+.sns-sheet.sns-v2-sheet .attributes {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .attributes .ability {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding-bottom: 3px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+.sns-sheet.sns-v2-sheet .attributes .ability .abbr {
+  width: 100%;
+  padding: 2px;
+  text-align: center;
+  background: linear-gradient(90deg, #3c120d, #621c15);
+  border-bottom: 1px solid var(--v2-gold-rim);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+}
+
+.sns-sheet.sns-v2-sheet .attributes .ability .amount {
+  width: 100%;
+  height: 24px;
+  min-height: 24px;
+  margin: 1px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--v2-ink-strong);
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .attributes .ability .amount:hover:not(:disabled) {
+  color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+}
+
+.sns-sheet.sns-v2-sheet .attributes .ability small {
+  margin-top: 0;
+  font-family: var(--v2-font-ui);
+  font-size: 9.5px;
+  line-height: 1.1;
+  color: var(--v2-ink-muted);
+  text-align: center;
+  padding: 0 2px;
+}
+
+/* ==========================================================================
+ * ABA 3 · ITENS (Registro de Equipamento Ninja, Ryo, Bolsas e Compartimentos)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .sns-v2-inventory {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sns-v2-register-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-v2-register-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sns-v2-register-title h2 {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-size: 17px;
+  color: var(--v2-crimson);
+}
+
+.sns-v2-register-title small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-coinage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-v2-ryo-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #321610, #1e0e0a);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 13px;
+}
+
+.sns-v2-coin-btns {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.sns-sheet.sns-v2-sheet .coin-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .coin-btn:hover:not(:disabled) {
+  border-color: var(--v2-crimson);
+  color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+}
+
+/* Barra de busca padronizada (Itens, Perícias e Ofício) */
+.sns-sheet.sns-v2-sheet .sns-v2-search-bar,
+.sns-sheet.sns-v2-sheet .inventory-search,
+.sns-sheet.sns-v2-sheet .sns-skill-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-muted);
+  box-shadow: inset 0 1px 2px rgba(40, 20, 8, 0.08);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-search-bar input,
+.sns-sheet.sns-v2-sheet .inventory-search input,
+.sns-sheet.sns-v2-sheet .sns-skill-search input {
+  flex: 1 1 auto;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inv-group {
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inv-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 65px 40px auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, #3c140f, #571d15 58%, #2a1813);
+  border-bottom: 1.5px solid var(--v2-gold-rim);
+  color: var(--v2-gold);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inv-header h3 {
+  margin: 0;
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--v2-cream);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inv-header span {
+  text-align: center;
+  font-family: var(--v2-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--v2-gold);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inv-header .controls {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inv-header .controls button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgba(233, 215, 161, 0.35);
+  border-radius: 2px;
+  background: rgba(18, 8, 6, 0.55);
+  color: var(--v2-gold);
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 56px 65px 40px auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--v2-line-soft);
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row:last-child {
+  border-bottom: 0;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .jutsu-entry-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .entry-name {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .item-price,
+.sns-sheet.sns-v2-sheet .inventory-row .comp {
+  text-align: center;
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .quantity {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .quantity button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .entry-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .entry-controls button.pf-icon-btn {
+  flex: 0 0 26px;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .entry-controls button.sns-v2-equip-pill {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: max-content;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .entry-controls button.sns-v2-equip-pill.is-carried,
+.sns-sheet.sns-v2-sheet .inventory-row .entry-controls button.sns-v2-equip-pill.is-carried > * {
+  border-color: var(--v2-jade);
+  background: var(--v2-jade);
+  color: #fff8ea;
+}
+
+.sns-sheet.sns-v2-sheet .inventory-row .entry-controls button.sns-v2-equip-pill.sns-consume-btn {
+  border-color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-container-group {
+  border-left: 3px solid var(--v2-leather);
+}
+
+.sns-sheet.sns-v2-sheet .sns-container-contents {
+  padding-left: 16px;
+  background: color-mix(in srgb, var(--v2-paper-inset) 48%, transparent);
+  border-top: 1px dashed var(--v2-line);
+}
+
+.sns-v2-load-bar {
+  padding: 8px 12px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-jade);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-v2-load-bar.is-overloaded {
+  border-left-color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-load-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-load-track {
+  height: 6px;
+  background: var(--v2-paper-inset);
+  clip-path: polygon(1% 0, 100% 10%, 99% 90%, 0 100%);
+  overflow: hidden;
+}
+
+.sns-sheet.sns-v2-sheet .sns-load-fill {
+  height: 100%;
+  background: var(--v2-jade);
+}
+
+.sns-v2-load-bar.is-overloaded .sns-load-fill {
+  background: var(--v2-crimson);
+}
+
+/* ==========================================================================
+ * ABA 4 · JUTSUS (Técnicas Registradas por Mestre + Blocos de Poder)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .sns-v2-jutsus {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-toolbar input[type="search"] {
+  flex: 1 1 200px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+}
+
+.sns-sheet.sns-v2-sheet .sns-jutsu-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-jutsu-filters button {
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-jutsu-filters button.is-active {
+  border-color: var(--v2-crimson);
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-power-scroll {
+  --tone-accent: var(--v2-crimson);
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--tone-accent);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+  overflow: hidden;
+}
+
+.sns-sheet.sns-v2-sheet .tone-katon    { --tone-accent: #b3321e; }
+.sns-sheet.sns-v2-sheet .tone-suiton   { --tone-accent: #225c85; }
+.sns-sheet.sns-v2-sheet .tone-raiton   { --tone-accent: #b38119; }
+.sns-sheet.sns-v2-sheet .tone-doton    { --tone-accent: #7a4b26; }
+.sns-sheet.sns-v2-sheet .tone-fuuton   { --tone-accent: #2c6e58; }
+.sns-sheet.sns-v2-sheet .tone-genjutsu { --tone-accent: #5e387a; }
+.sns-sheet.sns-v2-sheet .tone-doujutsu { --tone-accent: #8f1d2c; }
+.sns-sheet.sns-v2-sheet .tone-bijuu    { --tone-accent: #a63314; }
+.sns-sheet.sns-v2-sheet .tone-taijutsu { --tone-accent: #6c4627; }
+.sns-sheet.sns-v2-sheet .tone-hijutsu  { --tone-accent: #3d4f6b; }
+
+.sns-sheet.sns-v2-sheet .sns-v2-power-scroll .sns-v2-power-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone-accent) 16%, var(--v2-paper-inset)), var(--v2-paper-card));
+  color: var(--v2-ink-strong);
+  border-bottom: 1px solid var(--v2-line);
+}
+
+.sns-v2-power-title-meta {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.sns-v2-power-title-meta h3 {
+  margin: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-power-scroll .sns-v2-power-heading .power-title {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  cursor: pointer;
+}
+
+.sns-v2-power-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-power-chips strong {
+  color: var(--tone-accent);
+}
+
+.sns-v2-power-head-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-power-scroll .sns-v2-power-heading .sns-v2-power-head-btns .sns-v2-btn-aux {
+  width: auto;
+  min-width: max-content;
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-power-scroll .sns-v2-power-heading .sns-v2-power-head-btns .pf-icon-btn {
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-power-form-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 12px;
+  background: color-mix(in srgb, var(--v2-paper-inset) 55%, transparent);
+  border-bottom: 1px dashed var(--v2-line);
+  font-size: 12px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-power-subcontrols {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-v2-jutsu-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-entry,
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-entry.sns-jutsu-row {
+  display: block;
+  contain: layout style;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--v2-line-soft);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-entry:last-child {
+  border-bottom: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-entry .item-image.framed {
+  width: 30px;
+  height: 30px;
+}
+
+.sns-v2-jutsu-entry-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+}
+
+.sns-v2-jutsu-title-col {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sns-v2-jutsu-name-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-name-line .entry-name {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--v2-ink-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-v2-jutsu-specs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.sns-v2-spec {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  line-height: 17px;
+  color: var(--v2-ink);
+}
+
+.sns-v2-spec.is-cost {
+  border-color: var(--v2-jade);
+  background: var(--v2-jade-soft);
+  color: var(--v2-jade);
+}
+
+.sns-v2-spec.is-exec {
+  border-color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+}
+
+.sns-v2-spec.is-db {
+  border-color: var(--v2-ember);
+  color: var(--v2-crimson-strong);
+}
+
+.sns-v2-jutsu-actions {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-actions .sns-v2-btn-roll {
+  min-height: 25px;
+  padding: 2px 10px;
+  font-size: 11px;
+}
+
+.sns-v2-jutsu-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sns-sheet.sns-v2-sheet .add-power {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #4b120c, #2d0906);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+ * ABA 5 · OFÍCIO (Bancada, Receitas Ryōri no Sho & Preparos)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .crafting-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-crafting-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+  font-size: 13px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-craft-stat strong {
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-craft-filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sns-sheet.sns-v2-sheet .crafting-filter-btn {
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .crafting-filter-btn.is-active {
+  border-color: var(--v2-crimson);
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+}
+
+.sns-sheet.sns-v2-sheet .formula-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sns-sheet.sns-v2-sheet .formula-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 11px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .formula-row .jutsu-entry-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.sns-sheet.sns-v2-sheet .formula-row .entry-name {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .craft-catalog-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.sns-sheet.sns-v2-sheet .craft-catalog-info small,
+.sns-sheet.sns-v2-sheet .sns-craft-meta {
+  font-size: 11.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .craft-catalog-effect {
+  font-size: 12px;
+  color: var(--v2-jade);
+}
+
+/* ==========================================================================
+ * ABA 6 · PERÍCIAS (Grade em 2 colunas + Dado d8 + Carimbos Treinada)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .sns-skills-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-skills-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-skills-count {
+  padding: 0 6px;
+  border: 1.5px solid var(--v2-crimson);
+  border-radius: 2px;
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(-3deg);
+}
+
+.sns-sheet.sns-v2-sheet .pf-skills {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 9px;
+}
+
+.sns-sheet.sns-v2-sheet .pf-skill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .pf-skill.full {
+  grid-column: 1 / -1;
+}
+
+.sns-sheet.sns-v2-sheet .pf-skill .skill-roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  min-height: 26px;
+  padding: 2px 7px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4b120c, #2d0906);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .pf-skill .skill-roll::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  background-color: var(--v2-gold);
+  -webkit-mask: url("../assets/v2/ornaments/hand-seal.svg") center / contain no-repeat;
+  mask: url("../assets/v2/ornaments/hand-seal.svg") center / contain no-repeat;
+}
+
+.sns-sheet.sns-v2-sheet .pf-skill .die-icon {
+  display: none;
+}
+
+.sns-sheet.sns-v2-sheet .pf-skill .skill-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+}
+
+.sns-sheet.sns-v2-sheet .pf-skill .skill-rank {
+  padding: 2px 6px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .pf-skill .skill-rank:not(.rank-gray):not(.rank-muted) {
+  border-color: var(--v2-jade);
+  background: var(--v2-jade-soft);
+  color: var(--v2-jade);
+}
+
+/* ==========================================================================
+ * ABA 7 · TRAÇOS (Clã, Origens, Aptidões e Características)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .features-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sns-sheet.sns-v2-sheet .feature-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .feature-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .feature-name {
+  flex: 1 1 160px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-feature-cost-badge {
+  padding: 1px 7px;
+  border: 1.5px solid var(--v2-crimson);
+  border-radius: 2px;
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  transform: rotate(-2deg);
+}
+
+.sns-sheet.sns-v2-sheet .sns-feature-cost-badge.is-free {
+  border-color: var(--v2-jade);
+  background: var(--v2-jade-soft);
+  color: var(--v2-jade);
+}
+
+.sns-sheet.sns-v2-sheet .sns-inline-activation {
+  padding: 2px 8px;
+  border: 1px solid var(--v2-jade);
+  border-radius: 2px;
+  background: var(--v2-jade-soft);
+  color: var(--v2-jade);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-inline-activation.is-active {
+  background: var(--v2-jade);
+  color: var(--v2-cream);
+}
+
+.sns-sheet.sns-v2-sheet .sns-acquisition-button {
+  padding: 2px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+ * ABA 8 · EFEITOS (Talismãs Ofuda + Condições Recebidas)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .applied-effects-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effects-count {
+  padding: 0 7px;
+  border: 1.5px solid var(--v2-crimson);
+  border-radius: 2px;
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  transform: rotate(-3deg);
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--v2-crimson);
+  border-top: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+  margin-bottom: 8px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 3px;
+  border: 1.5px solid var(--v2-gold-rim);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-content {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-content header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-content header button,
+.sns-sheet.sns-v2-sheet .sns-effect-content header strong {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-duration {
+  padding: 1px 7px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-inset);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-summary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--v2-ink);
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-origin {
+  font-size: 11.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-origin button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--v2-crimson);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-end {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-crimson);
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effects-empty {
+  padding: 14px;
+  border: 1px dashed var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  text-align: center;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-effects-empty i {
+  font-size: 20px;
+  color: var(--v2-crimson);
+  margin-bottom: 4px;
+}
+
+/* ==========================================================================
+ * ABA 9 · BIO (Crônica & Registros Manuscritos)
+ * ========================================================================== */
+.sns-sheet.sns-v2-sheet .bio-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sns-sheet.sns-v2-sheet .biography-section {
+  padding: 10px 12px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .biography-section prose-mirror {
+  display: block;
+  min-height: 68px;
+  padding: 6px 8px;
+  border: 1px dashed var(--v2-line-soft);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--v2-paper-soft) 72%, transparent);
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--v2-ink);
+}
+
+.sns-sheet.sns-v2-sheet .empty-power,
+.sns-sheet.sns-v2-sheet .feature-empty,
+.sns-sheet.sns-v2-sheet .crafting-empty,
+.sns-sheet.sns-v2-sheet .empty-state {
+  margin: 4px 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--v2-line);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--v2-paper-soft) 65%, transparent);
+  font-size: 12.5px;
+  color: var(--v2-ink-muted);
+}
+
+/* ==========================================================================
+ * RESPONSIVIDADE ESTREITA (<= 640px e <= 500px)
+ * ========================================================================== */
+@container (max-width: 640px) {
+  .sns-sheet.sns-v2-sheet .sns-v2-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-layout::before {
+    display: none;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-main {
+    order: 1;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    margin-left: 0;
+    height: auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: visible;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-hero {
+    padding: 12px 14px;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-tabs {
+    padding: 4px 7px;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-panels {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 14px 14px 22px;
+    overflow: visible;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-subnav {
+    margin: -14px -14px 12px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-layout .sns-v2-scroll {
+    order: 2;
+    flex: 0 0 auto;
+    margin: 0 auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-strike-head,
+  .sns-sheet.sns-v2-sheet .sns-v2-mode-row,
+  .sns-sheet.sns-v2-sheet .sns-v2-jutsu-entry-head,
+  .sns-sheet.sns-v2-sheet .sns-v2-section-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-strike-card,
+  .sns-sheet.sns-v2-sheet .sns-v2-btn-aux {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .sns-sheet.sns-v2-sheet .sns-basic-reactions,
+  .sns-sheet.sns-v2-sheet .pf-skills,
+  .sns-sheet.sns-v2-sheet .character-body .identity-records {
+    grid-template-columns: 1fr;
+  }
+  .sns-sheet.sns-v2-sheet .character-body .details-grid,
+  .sns-sheet.sns-v2-sheet .character-body .demographics,
+  .sns-sheet.sns-v2-sheet .character-body .speeds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sns-sheet.sns-v2-sheet .attributes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-inv-header,
+  .sns-sheet.sns-v2-sheet .inventory-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-inv-header span,
+  .sns-sheet.sns-v2-sheet .inventory-row .item-price,
+  .sns-sheet.sns-v2-sheet .inventory-row .comp {
+    display: none;
+  }
+}
+
+@container (max-width: 500px) {
+  .sns-sheet.sns-v2-sheet .sns-v2-actor-name {
+    font-size: 24px;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-portrait-frame {
+    width: 60px;
+    height: 60px;
+  }
+}

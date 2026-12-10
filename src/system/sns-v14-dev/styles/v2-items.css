@@ -1,0 +1,1072 @@
+/* ==========================================================================
+ * SNS · Ficha V2 — Itens (26 Tipos) & Efeitos / Condições (Ofuda)
+ * Fontes estritas: SnsEczar, SnsGelasio, SnsCondensed.
+ * Tokenizacao integral (--v2-*), sem filtros de inversao nem fontes fallback externas.
+ * ========================================================================== */
+
+.sns-v2-app.sns-v2-item .window-content,
+.sns-v2-app.sns-v2-effect-item .window-content {
+  flex: 1 1 auto;
+  padding: 0;
+  overflow: visible;
+  display: flex;
+  min-height: 0;
+  background: transparent;
+  color: var(--v2-ink);
+  pointer-events: none;
+}
+
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell,
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell {
+  --paper: var(--v2-paper);
+  --ink: var(--v2-ink);
+  --red: var(--v2-crimson);
+  --heading: var(--v2-crimson);
+  --gold: var(--v2-gold);
+  --line: var(--v2-line);
+  --white: var(--v2-cream);
+  --muted: var(--v2-ink-muted);
+
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  gap: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  background: transparent;
+  background-image: none;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+  container-type: inline-size;
+  pointer-events: auto;
+}
+
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell[data-v2-mode="dark"],
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell[data-v2-mode="dark"] {
+  background: transparent;
+  background-image: none;
+}
+
+/* ---------- CABEÇALHO EM LACA VINHO TEXTURIZADO ---------- */
+.sns-sheet.sns-v2-sheet .sns-v2-item-header {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 15px;
+  color: var(--v2-cream);
+  border-bottom: 2px solid var(--v2-gold-rim);
+  box-shadow: 0 3px 10px rgba(24, 8, 2, 0.36), inset 0 -1px 0 var(--v2-gold);
+  overflow: hidden;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--v2-wine) url("../assets/asset-1a9e203cf6db.webp") center / cover no-repeat;
+  filter: var(--v2-hero-filter, none);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--v2-village-art, none) center 42% / cover no-repeat;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-art {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #92877b;
+  background: #221712;
+  box-shadow: 0 0 0 2px #e1d8cf, 0 0 0 3px var(--v2-gold-rim), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: 0;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-head-meta,
+.sns-sheet.sns-v2-sheet .sns-effect-header-fields {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-topstrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-header .sns-v2-doc-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border: 1px solid rgba(233, 215, 161, 0.48);
+  border-radius: 2px;
+  background: rgba(18, 6, 4, 0.68);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Selo Hanko de Nível no cabeçalho do item */
+.sns-sheet.sns-v2-sheet .sns-v2-level-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: rgba(28, 10, 6, 0.78);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-level-seal input,
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > header.sheet-header .sns-v2-level-seal input {
+  width: 34px;
+  height: 20px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid rgba(233, 215, 161, 0.55);
+  background: transparent;
+  color: #f6eedf;
+  -webkit-text-fill-color: #f6eedf;
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-header input.sns-v2-item-title,
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > header.sheet-header input.sns-v2-item-title {
+  width: 100%;
+  height: auto;
+  padding: 1px 2px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #fff6e5;
+  -webkit-text-fill-color: #fff6e5;
+  text-shadow: 0 1px 0 #140604, 1px 0 2px rgba(14, 6, 4, 0.94), -1px 0 2px rgba(14, 6, 4, 0.94), 0 -1px 2px rgba(14, 6, 4, 0.85), 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-header input.sns-v2-item-title:hover,
+.sns-sheet.sns-v2-sheet .sns-v2-item-header input.sns-v2-item-title:focus {
+  border-bottom-color: var(--v2-gold);
+  background: rgba(24, 6, 4, 0.35);
+  box-shadow: none;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-traits,
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > header.sheet-header .sns-v2-item-traits.tags.paizo-style {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > header.sheet-header .sns-v2-item-traits:empty,
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > header.sheet-header [data-trait-picker]:empty {
+  display: none;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-header .sns-tag.kind-tag {
+  padding: 1px 7px;
+  border: 1px solid rgba(233, 215, 161, 0.42);
+  border-radius: 2px;
+  background: rgba(24, 8, 4, 0.58);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ---------- FAIXA DE DESTAQUE DE JUTSU ("TÉCNICA REGISTRADA POR MESTRE") ---------- */
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-banner {
+  --tone-accent: var(--v2-crimson);
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px 14px;
+  border-left: 5px solid var(--tone-accent);
+  border-bottom: 1px solid var(--v2-line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone-accent) 13%, var(--v2-paper-inset)), var(--v2-paper-card));
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat {
+  flex: 1 1 76px;
+  min-width: 72px;
+  padding: 3px 7px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 240, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--v2-font-ui);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat strong {
+  font-family: var(--v2-font-display);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--v2-ink-strong);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat.is-cost {
+  border-color: var(--v2-jade);
+  background: var(--v2-jade-soft);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat.is-cost small,
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat.is-cost strong {
+  color: var(--v2-jade);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat.is-exec {
+  border-color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat.is-exec small,
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat.is-exec strong {
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat.is-db {
+  border-color: var(--v2-ember);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-stat.is-db strong {
+  color: var(--v2-crimson-strong);
+}
+
+/* ---------- BARRA DE ABAS ESCURA + RESUMO LATERAL ---------- */
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs.sheet-tabs,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell > nav.sns-v2-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0;
+  padding: 5px 14px;
+  background: linear-gradient(90deg, #24100d, #3a1712 48%, #201410);
+  border-top: 1px solid #9e7f47;
+  border-bottom: 1.5px solid #9e7f47;
+  box-shadow: 0 2px 6px rgba(24, 10, 4, 0.3);
+}
+
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs .sns-v2-sidebar-pill.sidebar-summary,
+.sns-sheet.sns-v2-sheet .sns-v2-sidebar-pill {
+  flex: 0 0 auto;
+  padding: 2px 9px;
+  border: 1px solid rgba(233, 215, 161, 0.42);
+  border-radius: 2px;
+  background: rgba(16, 6, 4, 0.65);
+  color: #e9d7a1;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs .sns-v2-tabs-row,
+.sns-sheet.sns-v2-sheet .sns-v2-tabs-row {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs .sns-v2-tabs-row .sns-v2-tab,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell .sns-v2-tabs-row .sns-v2-tab {
+  min-height: 26px;
+  padding: 2px 12px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #efe1c6;
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs .sns-v2-tabs-row .sns-v2-tab:hover,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell .sns-v2-tabs-row .sns-v2-tab:hover {
+  background: rgba(233, 215, 161, 0.16);
+  color: #fffaf0;
+}
+
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs .sns-v2-tabs-row .sns-v2-tab.active,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell .sns-v2-tabs-row .sns-v2-tab.active {
+  background: var(--v2-crimson);
+  border-bottom: 0;
+  color: #fff6e5;
+  clip-path: polygon(2% 6%, 98% 0%, 100% 90%, 97% 100%, 1% 95%, 0% 18%);
+  box-shadow: 0 0 8px rgba(233, 215, 161, 0.35);
+}
+
+/* ---------- CORPO 2 COLUNAS (SIDEBAR CONTEXTUAL + ÁREA DE LEITURA) ---------- */
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > .sns-v2-item-layout.sheet-content,
+.sns-sheet.sns-v2-sheet .sns-v2-item-layout {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > .sns-v2-item-layout.is-single-col,
+.sns-sheet.sns-v2-sheet .sns-v2-item-layout.is-single-col {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > .sns-v2-item-layout > .sns-v2-item-sidebar,
+.sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > .sns-v2-item-layout > .sns-v2-item-body,
+.sns-sheet.sns-v2-sheet .sns-v2-item-sidebar,
+.sns-sheet.sns-v2-sheet .sns-v2-item-body {
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  max-height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  padding: 11px 12px;
+  box-shadow: var(--v2-shadow-card);
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2-gold-rim) transparent;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-sidebar {
+  border-left: 3px solid var(--v2-gold-rim);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Controles do exemplar (Sacar/Guardar, Vestir/Retirar, Usar xN) */
+.sns-sheet.sns-v2-sheet .sns-v2-item-exemplar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-exemplar-box {
+  padding: 8px 9px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--v2-paper-soft), var(--v2-paper-inset));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-exemplar-box.is-consumable {
+  border-left-color: var(--v2-jade);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-exemplar-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-exemplar-status small {
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-exemplar-status strong {
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  color: var(--v2-ink-strong);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-qty-stepper button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-qty-stepper button:hover {
+  border-color: var(--v2-crimson);
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-sidebar .sns-v2-btn-roll,
+.sns-sheet.sns-v2-sheet .sns-v2-effect-shell .sns-v2-btn-roll {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4b120c, #2d0906);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-sidebar .sns-v2-btn-roll:hover:not(:disabled),
+.sns-sheet.sns-v2-sheet .sns-v2-effect-shell .sns-v2-btn-roll:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-sidebar .sns-v2-btn-aux,
+.sns-sheet.sns-v2-sheet .sns-v2-item-body .sns-v2-btn-aux,
+.sns-sheet.sns-v2-sheet .sns-v2-effect-shell .sns-v2-btn-aux {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 27px;
+  padding: 3px 9px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-sidebar .sns-v2-btn-aux {
+  width: 100%;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-sidebar .sns-v2-btn-aux:hover,
+.sns-sheet.sns-v2-sheet .sns-v2-item-body .sns-v2-btn-aux:hover,
+.sns-sheet.sns-v2-sheet .sns-v2-effect-shell .sns-v2-btn-aux:hover {
+  border-color: var(--v2-crimson);
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+}
+
+/* Campos numéricos de inventário na sidebar */
+.sns-sheet.sns-v2-sheet .sns-v2-inventory-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--v2-line);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inventory-fields label.form-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-inventory-fields input {
+  width: 82px;
+  height: 24px;
+  padding: 0 5px;
+  border: 0;
+  border-bottom: 1px solid var(--v2-line);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--v2-paper-inset) 50%, transparent);
+  font-family: var(--v2-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: right;
+}
+
+/* Fatos laterais em pontilhado caligráfico */
+.sns-sheet.sns-v2-sheet .sns-v2-item-facts {
+  margin: 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--v2-line);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px dotted var(--v2-line-soft);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-facts dt {
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-facts dd {
+  margin: 0;
+  font-family: var(--v2-font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: right;
+}
+
+/* ---------- ÁREA DE LEITURA: TÉCNICA REGISTRADA, PROSE E TABELAS ---------- */
+.sns-sheet.sns-v2-sheet .sns-v2-reading-area {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-table-card {
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-soft);
+  padding: 9px 11px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-table-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed var(--v2-line);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-table-card h3 {
+  margin: 0;
+  border: 0;
+  font-family: var(--v2-font-display);
+  font-size: 15px;
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-table-card dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 12px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-table-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px dotted var(--v2-line-soft);
+  font-size: 12.5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-table-card dt {
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-jutsu-table-card dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: right;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-prose-wrap {
+  padding: 8px 10px;
+  border: 1px dashed var(--v2-line-soft);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--v2-paper-soft) 78%, transparent);
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--v2-ink);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-prose-wrap prose-mirror,
+.sns-sheet.sns-v2-sheet .sns-effect-editor-body prose-mirror {
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  color: var(--v2-ink);
+  --color-text-primary: var(--v2-ink);
+}
+
+.sns-sheet.sns-v2-sheet prose-mirror:not([open]) .editor-content,
+.sns-sheet.sns-v2-sheet .sns-v2-prose-wrap p {
+  color: var(--v2-ink);
+}
+
+.sns-sheet.sns-v2-sheet .personal-item-notes {
+  padding-top: 8px;
+  border-top: 1px dashed var(--v2-line);
+}
+
+.sns-sheet.sns-v2-sheet .personal-item-notes label,
+.sns-sheet.sns-v2-sheet .sns-v2-notes-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .personal-item-notes textarea,
+.sns-sheet.sns-v2-sheet .sns-v2-notes-box textarea {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  font-family: var(--v2-font-body);
+  font-size: 12.5px;
+  color: var(--v2-ink-strong);
+}
+
+/* Tabelas responsivas para descrições e regras em janelas estreitas */
+.sns-v2-app table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-family: var(--v2-font-body);
+  font-size: 12.5px;
+  margin: 6px 0;
+}
+
+.sns-v2-app table th {
+  padding: 5px 8px;
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  text-transform: uppercase;
+  text-align: left;
+  border: 1px solid var(--v2-gold-rim);
+}
+
+.sns-v2-app table td {
+  padding: 5px 8px;
+  border: 1px solid var(--v2-line);
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+}
+
+/* Abas Detalhes & Regras */
+.sns-sheet.sns-v2-sheet .sns-details-pane,
+.sns-sheet.sns-v2-sheet .sns-rules-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-details-card,
+.sns-sheet.sns-v2-sheet .item-requirements,
+.sns-sheet.sns-v2-sheet .rule-element-card {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-soft);
+}
+
+.sns-sheet.sns-v2-sheet .sns-details-card legend {
+  padding: 0 6px;
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-details-card label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 7px;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-details-card input,
+.sns-sheet.sns-v2-sheet .sns-details-card select {
+  height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+  font-size: 13px;
+}
+
+.sns-sheet.sns-v2-sheet .requirement-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--v2-line-soft);
+  font-size: 12.5px;
+}
+
+.sns-sheet.sns-v2-sheet .requirement-row.met strong { color: var(--v2-jade); }
+.sns-sheet.sns-v2-sheet .requirement-row.unmet strong { color: var(--v2-crimson); }
+
+.sns-sheet.sns-v2-sheet .rule-element-json {
+  margin: 5px 0 0;
+  padding: 6px 8px;
+  border-radius: 2px;
+  background: var(--v2-paper-inset);
+  color: var(--v2-ink);
+  font-size: 11.5px;
+  overflow-x: auto;
+}
+
+/* ---------- FICHA DE EFEITO & CONDIÇÃO (TALISMÃ OFUDA) ---------- */
+.sns-sheet.sns-v2-sheet .sns-effect-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-badge {
+  padding: 1px 7px;
+  border: 1px solid var(--v2-steel);
+  border-radius: 2px;
+  background: rgba(20, 14, 12, 0.72);
+  color: #d6cfc7;
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-badge.is-active {
+  border-color: #7bd6c7;
+  background: rgba(24, 72, 62, 0.9);
+  color: #effcf9;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-item-header .sns-effect-duration {
+  padding: 1px 7px;
+  border: 1px solid rgba(233, 215, 161, 0.35);
+  border-radius: 2px;
+  background: rgba(16, 8, 6, 0.65);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-title-row input.sns-v2-item-title {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-btn-stow,
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell .sns-v2-btn-stow.sns-effect-end {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  height: auto;
+  min-height: 26px;
+  padding: 2px 10px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: rgba(30, 8, 6, 0.85);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-btn-stow:hover {
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2-gold-rim) transparent;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-body .sns-v2-section-card {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--v2-line);
+  border-top: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-body .sns-v2-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+  padding-bottom: 7px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-body .sns-v2-section-head h3 {
+  margin: 0;
+  border: 0;
+  font-family: var(--v2-font-display);
+  font-size: 15px;
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-gm legend {
+  padding: 0 6px;
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-gm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell .sns-effect-editor-body label {
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell .sns-effect-editor-body label.sns-effect-status {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--v2-ink-strong);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-gm-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-gm-grid input,
+.sns-sheet.sns-v2-sheet .sns-effect-rule select,
+.sns-sheet.sns-v2-sheet .sns-effect-rule input {
+  height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+  font-size: 12.5px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-effect-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 74px 26px;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-effect-footer {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  background: var(--v2-paper-inset);
+  border-top: 1px solid var(--v2-line);
+}
+
+/* ---------- RESPONSIVIDADE ESTREITA (<= 540px, Ex.: 480px) ---------- */
+@container (max-width: 540px) {
+  .sns-sheet.sns-v2-sheet .sns-v2-item-header {
+    padding: 10px 11px;
+    gap: 10px;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-item-art {
+    width: 50px;
+    height: 50px;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-item-header input.sns-v2-item-title {
+    font-size: 18px;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-jutsu-banner {
+    padding: 7px 11px;
+  }
+  .sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs.sheet-tabs,
+  .sns-sheet.sns-v2-sheet.sns-v2-item-shell > nav.sns-v2-tabs {
+    padding: 5px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs .sns-v2-sidebar-pill.sidebar-summary,
+  .sns-sheet.sns-v2-sheet .sns-v2-sidebar-pill {
+    display: none;
+  }
+  .sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > nav.sns-v2-tabs .sns-v2-tabs-row,
+  .sns-sheet.sns-v2-sheet .sns-v2-tabs-row {
+    width: 100%;
+    margin-left: 0;
+    justify-content: center;
+  }
+  .sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > .sns-v2-item-layout.sheet-content,
+  .sns-sheet.sns-v2-sheet .sns-v2-item-layout {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 10px 11px;
+    gap: 10px;
+  }
+  .sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > .sns-v2-item-layout > .sns-v2-item-sidebar,
+  .sns-document.sns-item-sheet .document-shell.pf-item-form.sns-v2-item-shell > .sns-v2-item-layout > .sns-v2-item-body,
+  .sns-sheet.sns-v2-sheet .sns-v2-item-sidebar,
+  .sns-sheet.sns-v2-sheet .sns-v2-item-body {
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .sns-sheet.sns-v2-sheet .sns-v2-jutsu-table-card dl,
+  .sns-sheet.sns-v2-sheet .sns-v2-effect-gm-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

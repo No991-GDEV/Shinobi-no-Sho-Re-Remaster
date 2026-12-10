@@ -1,0 +1,783 @@
+/* ==========================================================================
+ * SNS · Ficha V2 — Gate 8: Tema Shinobi Completo do Foundry VTT v14
+ * Escopo 100% opt-in sob body.sns-v2-global-ui e .application.sns-v2-themed.
+ * Jamais toca em fichas V1 (.sns-sheet-app:not(.sns-v2-app)).
+ * Fontes estritas: SnsEczar, SnsGelasio, SnsCondensed.
+ * ========================================================================== */
+
+@keyframes snsV2ChakraSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- 1. TOKENS DO NÚCLEO FOUNDRY V14 ---------- */
+body.sns-v2-global-ui,
+body.theme-dark.sns-v2-global-ui,
+body.theme-light.sns-v2-global-ui,
+body.sns-v2-global-ui .themed,
+.application.sns-v2-themed,
+.application.sns-v2-themed.themed.theme-dark,
+.application.sns-v2-themed.themed.theme-light {
+  --font-primary: var(--v2-font-body);
+  --font-sans: var(--v2-font-ui);
+  --font-serif: var(--v2-font-display);
+  --color-text-primary: var(--v2-ink);
+  --color-text-secondary: var(--v2-ink-muted);
+  --color-text-subtle: var(--v2-ink-muted);
+  --color-text-light-primary: var(--v2-ink-strong);
+  --color-text-light-secondary: var(--v2-ink-muted);
+  --color-text-light-highlight: var(--v2-crimson);
+  --color-form-label: var(--v2-ink-strong);
+  --color-form-hint: var(--v2-ink-muted);
+  --color-tabs-border: var(--v2-line);
+  --color-text-accent: var(--v2-gold);
+  --color-warm-1: var(--v2-gold);
+  --color-warm-2: var(--v2-crimson);
+  --color-warm-3: var(--v2-wine);
+  --color-cool-3: var(--v2-gold-rim);
+  --color-cool-4: #2c1e16;
+  --color-cool-5: #17100c;
+  --color-cool-5-50: rgba(23, 16, 12, 0.56);
+  --color-cool-5-75: rgba(23, 16, 12, 0.78);
+  --color-cool-5-90: rgba(22, 14, 10, 0.94);
+  --color-border: var(--v2-line);
+  --color-shadow-primary: var(--v2-crimson);
+  --color-shadow-highlight: var(--v2-gold-rim);
+
+  --button-background-color: var(--v2-crimson-strong);
+  --button-text-color: var(--v2-cream);
+  --button-border-color: var(--v2-gold-rim);
+  --button-hover-background-color: var(--v2-crimson);
+  --button-focus-outline-color: var(--v2-gold);
+
+  --input-background-color: var(--v2-paper-card);
+  --input-text-color: var(--v2-ink-strong);
+  --input-border-color: var(--v2-line);
+  --input-focus-outline-color: var(--v2-gold-rim);
+  --checkbox-checked-color: var(--v2-crimson);
+  --checkbox-checkmark-color: var(--v2-cream);
+  --checkbox-background-color: var(--v2-paper-card);
+
+  --sidebar-background: rgba(22, 14, 10, 0.94);
+  --sidebar-separator: 1px solid color-mix(in srgb, var(--v2-gold-rim) 55%, transparent);
+  --chat-message-background: var(--v2-paper) url("../assets/asset-cf681f04f91a.webp");
+  --chat-message-border-color: var(--v2-line);
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"],
+body.sns-v2-global-ui[data-v2-mode="dark"] .themed,
+.application.sns-v2-themed[data-v2-mode="dark"],
+.application.sns-v2-themed.themed.theme-dark[data-v2-mode="dark"] {
+  --color-text-primary: #ece2d3;
+  --color-text-secondary: #baac9b;
+  --color-text-subtle: #c2b5a2;
+  --color-text-light-primary: #f5ecdc;
+  --color-text-light-secondary: #c9bca9;
+  --color-text-light-highlight: var(--v2-gold);
+  --color-form-label: #f2e8d9;
+  --color-form-hint: #c2b5a2;
+  --color-tabs-border: #5b493a;
+  --color-border: #4e3f32;
+  --input-background-color: #26201c;
+  --input-text-color: #f2e8d9;
+  --input-border-color: #5b493a;
+  --chat-message-background: #211b17;
+  --chat-message-border-color: #544133;
+}
+
+/* ---------- 2. BOTÕES E CAMPOS GLOBAIS DA INTERFACE DO FOUNDRY ---------- */
+body.sns-v2-global-ui #sidebar button:not(.icon):not(.ui-control):not([class*="fa-"]):not(.jump-to-bottom),
+body.sns-v2-global-ui #chat button:not(.message-dismiss):not(.inline-control),
+body.sns-v2-global-ui .application.sns-v2-themed button[type="submit"],
+body.sns-v2-global-ui .application.sns-v2-themed button.ok,
+body.sns-v2-global-ui .application.sns-v2-themed footer button,
+body.sns-v2-global-ui .application.sns-v2-themed .form-footer button,
+body.sns-v2-global-ui .application.sns-v2-themed .dialog-buttons button {
+  background: linear-gradient(180deg, var(--v2-crimson), var(--v2-crimson-strong));
+  color: var(--v2-cream);
+  border: 1px solid var(--v2-gold-rim);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 205, 0.18), 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+body.sns-v2-global-ui #sidebar button:not(.icon):not(.ui-control):not([class*="fa-"]):not(.jump-to-bottom),
+body.sns-v2-global-ui #chat button:not(.message-dismiss):not(.inline-control):not(.icon):not(.ui-control):not([class*="fa-"]):not(.jump-to-bottom),
+body.sns-v2-global-ui .application.sns-v2-themed button[type="submit"]:not(.icon):not([class*="fa-"]),
+body.sns-v2-global-ui .application.sns-v2-themed button.ok:not(.icon):not([class*="fa-"]),
+body.sns-v2-global-ui .application.sns-v2-themed footer button:not(.icon):not([class*="fa-"]),
+body.sns-v2-global-ui .application.sns-v2-themed .form-footer button:not(.icon):not([class*="fa-"]),
+body.sns-v2-global-ui .application.sns-v2-themed .dialog-buttons button:not(.icon):not([class*="fa-"]) {
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+body.sns-v2-global-ui #chat button.icon[class*="fa-"],
+body.sns-v2-global-ui #chat button.ui-control[class*="fa-"],
+body.sns-v2-global-ui #chat button.jump-to-bottom,
+body.sns-v2-global-ui #sidebar button.icon[class*="fa-"],
+body.sns-v2-global-ui #sidebar button.ui-control[class*="fa-"] {
+  color: var(--v2-gold);
+}
+
+body.sns-v2-global-ui #chat button.ui-control[aria-pressed="true"],
+body.sns-v2-global-ui #chat button[aria-pressed="true"],
+body.sns-v2-global-ui #chat button.active,
+body.sns-v2-global-ui #chat .split-button .ui-control[aria-pressed="true"] {
+  background: linear-gradient(180deg, #f5de93 0%, #dfb446 100%);
+  color: #6b1109;
+  border-color: #fff2c4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 0 8px rgba(233, 215, 161, 0.55);
+}
+
+body.sns-v2-global-ui #chat button.ui-control[aria-pressed="true"]:hover,
+body.sns-v2-global-ui #chat button[aria-pressed="true"]:hover,
+body.sns-v2-global-ui #chat button.active:hover,
+body.sns-v2-global-ui #chat .split-button .ui-control[aria-pressed="true"]:hover {
+  background: linear-gradient(180deg, #fae7a6 0%, #e7be52 100%);
+  color: #530904;
+  border-color: #ffffff;
+}
+
+body.sns-v2-global-ui .application.sns-v2-themed .form-footer button,
+body.sns-v2-global-ui .application.sns-v2-themed .dialog-buttons button,
+body.sns-v2-global-ui .sns-v2-chrome .form-footer button,
+body.sns-v2-global-ui .sns-v2-chrome .dialog-buttons button {
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+body.sns-v2-global-ui #sidebar button:not(.icon):not(.ui-control):not([class*="fa-"]):not(.jump-to-bottom):hover,
+body.sns-v2-global-ui #chat button:not(.message-dismiss):not(.inline-control):hover,
+body.sns-v2-global-ui .application.sns-v2-themed footer button:hover,
+body.sns-v2-global-ui .application.sns-v2-themed .form-footer button:hover,
+body.sns-v2-global-ui .application.sns-v2-themed .dialog-buttons button:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--v2-crimson) 85%, var(--v2-gold) 15%), var(--v2-crimson));
+  border-color: var(--v2-gold);
+}
+
+body.sns-v2-global-ui #sidebar input,
+body.sns-v2-global-ui #sidebar select,
+body.sns-v2-global-ui #sidebar textarea,
+body.sns-v2-global-ui #chat-message,
+body.sns-v2-global-ui .application.sns-v2-themed input:not([type="checkbox"]):not([type="radio"]),
+body.sns-v2-global-ui .application.sns-v2-themed select,
+body.sns-v2-global-ui .application.sns-v2-themed textarea,
+.application.sns-v2-themed input:not([type="checkbox"]):not([type="radio"]),
+.application.sns-v2-themed select,
+.application.sns-v2-themed textarea {
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  border: 1px solid var(--v2-line);
+  font-family: var(--v2-font-body);
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"] #sidebar input,
+body.sns-v2-global-ui[data-v2-mode="dark"] #sidebar select,
+body.sns-v2-global-ui[data-v2-mode="dark"] #sidebar textarea,
+body.sns-v2-global-ui[data-v2-mode="dark"] #chat-message,
+.application.sns-v2-themed[data-v2-mode="dark"] input:not([type="checkbox"]):not([type="radio"]),
+.application.sns-v2-themed[data-v2-mode="dark"] select,
+.application.sns-v2-themed[data-v2-mode="dark"] textarea {
+  background: #26201c;
+  color: #f2e8d9;
+  border-color: #5b493a;
+}
+
+body.sns-v2-global-ui .application.sns-v2-themed input[type="checkbox"],
+.application.sns-v2-themed input[type="checkbox"] {
+  accent-color: var(--v2-crimson);
+}
+
+body.sns-v2-global-ui .application.sns-v2-themed input[type="checkbox"]:checked::before,
+.application.sns-v2-themed input[type="checkbox"]:checked::before {
+  color: var(--v2-crimson);
+}
+
+body.sns-v2-global-ui #sidebar input:focus,
+body.sns-v2-global-ui #sidebar select:focus,
+body.sns-v2-global-ui #chat-message:focus,
+body.sns-v2-global-ui .application.sns-v2-themed input:focus,
+body.sns-v2-global-ui .application.sns-v2-themed select:focus,
+body.sns-v2-global-ui .application.sns-v2-themed textarea:focus {
+  outline: 1px solid var(--v2-gold-rim);
+  border-color: var(--v2-gold-rim);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--v2-gold) 28%, transparent);
+}
+
+/* ---------- 3. CHAT & CARTÕES DE MENSAGEM (#chat, .chat-message) ---------- */
+body.sns-v2-global-ui #chat,
+body.sns-v2-global-ui .sidebar-tab#chat,
+body.theme-dark.sns-v2-global-ui .sidebar-tab#chat {
+  background: rgba(24, 15, 11, 0.95);
+  color: var(--v2-ink);
+}
+
+body.sns-v2-global-ui #chat-log .chat-message,
+body.theme-dark.sns-v2-global-ui #chat-log .chat-message,
+body.sns-v2-global-ui .chat-popout .chat-message {
+  background: var(--v2-paper) url("../assets/asset-cf681f04f91a.webp");
+  color: var(--v2-ink);
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 4px;
+  box-shadow: 0 3px 9px rgba(10, 4, 2, 0.36);
+  font-family: var(--v2-font-body);
+  padding: 8px 10px;
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"] #chat-log .chat-message,
+body.sns-v2-global-ui .chat-message.sns-v2-chat-card[data-v2-mode="dark"] {
+  background: linear-gradient(180deg, rgba(34, 28, 24, 0.97), rgba(24, 19, 17, 0.98));
+  color: #ede2d2;
+  border-color: #4f3e31;
+  border-left-color: var(--v2-crimson);
+}
+
+body.sns-v2-global-ui #chat-log .chat-message.whisper {
+  border-left-color: var(--v2-jade);
+}
+
+body.sns-v2-global-ui #chat-log .chat-message.blind {
+  border-left-color: #5c438f;
+}
+
+body.sns-v2-global-ui #chat-log .chat-message .message-header {
+  border-bottom: 1px dashed var(--v2-line);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+body.sns-v2-global-ui #chat-log .chat-message .message-sender {
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"] #chat-log .chat-message .message-sender {
+  color: var(--v2-gold);
+}
+
+body.sns-v2-global-ui #chat-log .chat-message .message-metadata,
+body.sns-v2-global-ui #chat-log .chat-message .flavor-text,
+body.sns-v2-global-ui #chat-log .chat-message .whisper-to {
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+}
+
+body.sns-v2-global-ui #chat-form {
+  border-top: 1px solid color-mix(in srgb, var(--v2-gold-rim) 55%, transparent);
+  background: rgba(20, 12, 8, 0.92);
+}
+
+body.sns-v2-global-ui .roll-type-select,
+body.sns-v2-global-ui #chat-controls select {
+  background: #271712;
+  color: var(--v2-cream);
+  border-color: var(--v2-gold-rim);
+  font-family: var(--v2-font-ui);
+}
+
+/* ---------- 4. ROLAGENS DE DADOS & SELO HANKO (.dice-roll) ---------- */
+body.sns-v2-global-ui .dice-roll .dice-formula {
+  background: color-mix(in srgb, var(--v2-paper-inset) 80%, transparent);
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  box-shadow: none;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"] .dice-roll .dice-formula {
+  background: rgba(48, 37, 30, 0.85);
+  border-color: #5a4637;
+  color: #dfd3c2;
+}
+
+body.sns-v2-global-ui .dice-roll .dice-total {
+  margin-top: 4px;
+  padding: 5px 12px;
+  background: linear-gradient(180deg, #faf4e8, #ebe0cd);
+  border: 2px solid var(--v2-crimson);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--v2-gold-rim) 65%, transparent), 0 2px 5px rgba(24, 10, 4, 0.24);
+  color: var(--v2-crimson-strong);
+  font-family: var(--v2-font-display);
+  font-size: 21px;
+  font-weight: 800;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.25;
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"] .dice-roll .dice-total {
+  background: linear-gradient(180deg, #32241c, #241913);
+  color: var(--v2-cream);
+  border-color: var(--v2-crimson);
+}
+
+/* Crítico / Sucesso -> Ouro Shinobi */
+body.sns-v2-global-ui .dice-roll .dice-total.success,
+body.sns-v2-global-ui .dice-roll .dice-total.is-bonus {
+  background: linear-gradient(180deg, #6e4810 0%, #9b6c1b 50%, #5c3a0b 100%);
+  border-color: var(--v2-gold);
+  box-shadow: inset 0 0 0 1px rgba(255, 245, 212, 0.55), 0 2px 8px rgba(155, 108, 27, 0.45);
+  color: #fff8e4;
+  text-shadow: 0 1px 2px rgba(28, 12, 2, 0.85);
+}
+
+/* Falha / Falha Crítica -> Carmesim Escuro */
+body.sns-v2-global-ui .dice-roll .dice-total.failure,
+body.sns-v2-global-ui .dice-roll .dice-total.is-penalty {
+  background: linear-gradient(180deg, #74120c 0%, #4b0805 60%, #2f0403 100%);
+  border-color: #cf5648;
+  box-shadow: inset 0 0 0 1px rgba(255, 195, 184, 0.35), 0 2px 8px rgba(75, 8, 5, 0.5);
+  color: #ffeae4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+}
+
+/* Badges de cartas de ataque SNS */
+body.sns-v2-global-ui .chat-message .sns-flavor-badge.is-bonus,
+body.sns-v2-global-ui .chat-message .sns-check-flavor.is-bonus {
+  color: #7c520d;
+  background: #f6e7c2;
+  border: 1px solid var(--v2-gold-rim);
+}
+
+body.sns-v2-global-ui .chat-message .sns-flavor-badge.is-penalty,
+body.sns-v2-global-ui .chat-message .sns-check-flavor.is-penalty {
+  color: #7b140d;
+  background: #f5d8d3;
+  border: 1px solid #b84237;
+}
+
+/* Tooltip expandido de dados */
+body.sns-v2-global-ui .dice-tooltip {
+  margin-bottom: 4px;
+}
+
+body.sns-v2-global-ui .dice-tooltip .tooltip-part {
+  background: color-mix(in srgb, var(--v2-paper-soft) 88%, transparent);
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin-bottom: 4px;
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"] .dice-tooltip .tooltip-part {
+  background: rgba(34, 27, 22, 0.9);
+  border-color: #4a3a2d;
+}
+
+body.sns-v2-global-ui .dice-tooltip .part-header {
+  border-bottom: 1px dashed var(--v2-line);
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  color: var(--v2-ink-strong);
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"] .dice-tooltip .part-header {
+  color: #f0e3cf;
+}
+
+body.sns-v2-global-ui .dice-tooltip .dice-rolls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 2px;
+}
+
+body.sns-v2-global-ui #chat-log .dice-tooltip .dice-rolls .roll,
+body.sns-v2-global-ui .dice-tooltip .dice-rolls .roll {
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 4px;
+  border: 1px solid var(--v2-gold-rim);
+  background: linear-gradient(180deg, #3b120d, #220906);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  filter: none;
+  box-shadow: inset 0 0 0 1px rgba(233, 215, 161, 0.25);
+}
+
+body.sns-v2-global-ui #chat-log .dice-tooltip .dice-rolls .roll.max,
+body.sns-v2-global-ui #chat-log .dice-tooltip .dice-rolls .roll.success,
+body.sns-v2-global-ui .dice-tooltip .dice-rolls .roll.max,
+body.sns-v2-global-ui .dice-tooltip .dice-rolls .roll.success {
+  border-color: #f6dc8b;
+  background: linear-gradient(180deg, #8e6116, #5e3d0a);
+  color: #fff6db;
+}
+
+body.sns-v2-global-ui #chat-log .dice-tooltip .dice-rolls .roll.min,
+body.sns-v2-global-ui #chat-log .dice-tooltip .dice-rolls .roll.failure,
+body.sns-v2-global-ui .dice-tooltip .dice-rolls .roll.min,
+body.sns-v2-global-ui .dice-tooltip .dice-rolls .roll.failure {
+  border-color: #db5f52;
+  background: linear-gradient(180deg, #74120c, #420704);
+  color: #ffdeda;
+}
+
+body.sns-v2-global-ui .dice-tooltip .dice-rolls .roll.discarded,
+body.sns-v2-global-ui .dice-tooltip .dice-rolls .roll.rerolled {
+  opacity: 0.48;
+  filter: saturate(0.4);
+}
+
+/* ---------- 5. SIDEBAR & COMBAT TRACKER (#sidebar, #sidebar-tabs, #combat) ---------- */
+body.sns-v2-global-ui #sidebar {
+  font-family: var(--v2-font-ui);
+}
+
+body.sns-v2-global-ui #sidebar-tabs > menu .ui-control[data-action="tab"] {
+  background: linear-gradient(180deg, #271510, #160c09);
+  border: 1px solid color-mix(in srgb, var(--v2-gold-rim) 72%, transparent);
+  color: var(--v2-gold);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+body.sns-v2-global-ui #sidebar-tabs > menu .ui-control[data-action="tab"][aria-pressed="true"],
+body.sns-v2-global-ui #sidebar-tabs > menu .ui-control[data-action="tab"].active {
+  background: linear-gradient(180deg, var(--v2-crimson), var(--v2-crimson-strong));
+  border-color: var(--v2-gold);
+  color: var(--v2-cream);
+  box-shadow: 0 0 10px rgba(233, 215, 161, 0.35);
+}
+
+body.sns-v2-global-ui .sidebar-tab,
+body.theme-dark.sns-v2-global-ui .sidebar-tab {
+  background: linear-gradient(180deg, rgba(24, 15, 11, 0.96), rgba(16, 10, 8, 0.98));
+  border-left: 2px solid var(--v2-gold-rim);
+  color: #efe4d2;
+  box-shadow: -6px 0 18px rgba(0, 0, 0, 0.45);
+}
+
+body.sns-v2-global-ui .sidebar-tab .directory-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--v2-gold-rim) 45%, transparent);
+}
+
+body.sns-v2-global-ui #combat li.combatant {
+  color: #e4d8c5;
+}
+
+body.sns-v2-global-ui .sidebar-tab .directory-item.active,
+body.sns-v2-global-ui #combat li.combatant.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--v2-crimson) 52%, transparent), rgba(169, 143, 57, 0.16));
+  border-left: 3px solid var(--v2-gold);
+  color: var(--v2-cream);
+}
+
+body.sns-v2-global-ui #combat li.combatant.active .token-initiative {
+  background: var(--v2-crimson-strong);
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  color: var(--v2-gold);
+  font-family: var(--v2-font-display);
+}
+
+/* ---------- 6. HOTBAR, PLAYERS & SCENE CONTROLS ---------- */
+body.sns-v2-global-ui #hotbar #action-bar .slot,
+body.theme-dark.sns-v2-global-ui #hotbar #action-bar .slot {
+  background: linear-gradient(180deg, rgba(32, 18, 13, 0.94), rgba(18, 10, 7, 0.96));
+  border: 1px solid color-mix(in srgb, var(--v2-gold-rim) 78%, transparent);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6), 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+body.sns-v2-global-ui #hotbar #action-bar .slot:hover {
+  border-color: var(--v2-gold);
+  box-shadow: 0 0 8px rgba(233, 215, 161, 0.42);
+}
+
+body.sns-v2-global-ui #hotbar #action-bar .slot .key {
+  background: rgba(24, 12, 8, 0.9);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+}
+
+body.sns-v2-global-ui #hotbar .hotbar-controls button {
+  background: linear-gradient(180deg, #2d1711, #190c08);
+  border: 1px solid var(--v2-gold-rim);
+  color: var(--v2-gold);
+}
+
+body.sns-v2-global-ui #players,
+body.theme-dark.sns-v2-global-ui #players {
+  background: linear-gradient(180deg, rgba(28, 17, 12, 0.94), rgba(18, 11, 8, 0.96));
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 4px;
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+body.sns-v2-global-ui #players .players-list .player-name {
+  color: #f3e6d1;
+}
+
+body.sns-v2-global-ui #scene-controls .ui-control,
+body.sns-v2-global-ui #scene-controls button.control {
+  background: linear-gradient(180deg, rgba(32, 18, 13, 0.94), rgba(18, 10, 7, 0.96));
+  border: 1px solid color-mix(in srgb, var(--v2-gold-rim) 72%, transparent);
+  color: var(--v2-gold);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+body.sns-v2-global-ui #scene-controls .ui-control[aria-pressed="true"],
+body.sns-v2-global-ui #scene-controls button.control.active,
+body.sns-v2-global-ui #scene-controls .ui-control:hover {
+  background: linear-gradient(180deg, var(--v2-crimson), var(--v2-crimson-strong));
+  border-color: var(--v2-gold);
+  color: var(--v2-cream);
+}
+
+/* ---------- 7. PAUSA (#pause — ESPIRAL DE CHAKRA) ---------- */
+body.sns-v2-global-ui #pause {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(24, 11, 8, 0.82) 34%,
+    rgba(52, 14, 10, 0.88) 50%,
+    rgba(24, 11, 8, 0.82) 66%,
+    transparent 100%
+  );
+  border-top: 1px solid color-mix(in srgb, var(--v2-gold-rim) 55%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--v2-gold-rim) 55%, transparent);
+}
+
+body.sns-v2-global-ui #pause img {
+  display: none;
+}
+
+body.sns-v2-global-ui #pause::before {
+  content: "";
+  width: 86px;
+  height: 86px;
+  flex: none;
+  background-color: var(--v2-gold);
+  -webkit-mask: url("../assets/v2/ornaments/hakke-seal.svg") center / contain no-repeat;
+  mask: url("../assets/v2/ornaments/hakke-seal.svg") center / contain no-repeat;
+  filter: drop-shadow(0 0 10px rgba(233, 215, 161, 0.52));
+  animation: snsV2ChakraSpin 18s linear infinite;
+}
+
+body.sns-v2-global-ui #pause figcaption {
+  color: var(--v2-cream);
+  font-family: var(--v2-font-display);
+  letter-spacing: 0.24em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* ---------- 8. TOOLTIPS, MENUS DE CONTEXTO & NOTIFICAÇÕES ---------- */
+body.sns-v2-global-ui #tooltip,
+body.theme-dark.sns-v2-global-ui #tooltip {
+  background: var(--v2-paper) url("../assets/asset-cf681f04f91a.webp");
+  color: var(--v2-ink);
+  border: 1.5px solid var(--v2-gold-rim);
+  box-shadow: 0 6px 18px rgba(10, 4, 2, 0.55);
+  font-family: var(--v2-font-body);
+}
+
+body.sns-v2-global-ui[data-v2-mode="dark"] #tooltip {
+  background: #221c18;
+  color: #efe4d3;
+  border-color: var(--v2-gold-rim);
+}
+
+body.sns-v2-global-ui #context-menu,
+body.theme-dark.sns-v2-global-ui #context-menu {
+  background: linear-gradient(180deg, #251510, #160c09);
+  border: 1px solid var(--v2-gold-rim);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+
+body.sns-v2-global-ui #context-menu li.context-item:hover {
+  background: rgba(120, 37, 29, 0.72);
+  color: var(--v2-gold);
+}
+
+body.sns-v2-global-ui #notifications .notification {
+  background: var(--v2-paper);
+  color: var(--v2-ink-strong);
+  border: 1px solid var(--v2-gold-rim);
+  border-left: 4px solid var(--v2-crimson);
+  font-family: var(--v2-font-body);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+body.sns-v2-global-ui #notifications .notification.warning {
+  border-left-color: var(--v2-ember);
+}
+
+body.sns-v2-global-ui #notifications .notification.error {
+  border-left-color: #a91c14;
+}
+
+/* ---------- 9. JANELAS DO NÚCLEO & DIÁLOGOS (.application.sns-v2-themed) ---------- */
+.application.sns-v2-themed,
+body.sns-v2-global-ui .application.sns-v2-themed.themed.theme-dark,
+body.sns-v2-global-ui .application.sns-v2-themed.themed.theme-light {
+  border: 1.5px solid var(--v2-gold-rim);
+  box-shadow: 0 14px 34px rgba(10, 4, 2, 0.62);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+}
+
+.application.sns-v2-themed .window-header {
+  min-height: 32px;
+  padding: 0 12px;
+  background:
+    repeating-linear-gradient(135deg, rgba(233, 215, 161, 0.045) 0 8px, transparent 8px 16px),
+    linear-gradient(90deg, #1a0906 0%, #3d120b 32%, #24100b 74%, #150b08 100%);
+  border-bottom: 1.5px solid var(--v2-gold-rim);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+}
+
+.application.sns-v2-themed .window-header .window-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--v2-cream);
+  font-family: var(--v2-font-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.application.sns-v2-themed .window-header .window-title::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  background-color: var(--v2-gold);
+  -webkit-mask: url("../assets/v2/ornaments/chakra-spiral.svg") center / contain no-repeat;
+  mask: url("../assets/v2/ornaments/chakra-spiral.svg") center / contain no-repeat;
+}
+
+.application.sns-v2-themed .window-header .header-control {
+  color: var(--v2-gold);
+}
+
+.application.sns-v2-themed .window-content {
+  background-color: var(--v2-paper);
+  background-image: url("../assets/asset-cf681f04f91a.webp");
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+}
+
+.application.sns-v2-themed[data-v2-mode="dark"] .window-content {
+  background-color: #1c1815;
+  background-image: linear-gradient(180deg, rgba(28, 24, 21, 0.95), rgba(22, 18, 16, 0.98)), url("../assets/asset-cf681f04f91a.webp");
+  color: #eee4d4;
+}
+
+.application.sns-v2-themed h1,
+.application.sns-v2-themed h2,
+.application.sns-v2-themed h3,
+.application.sns-v2-themed legend {
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-display);
+}
+
+.application.sns-v2-themed label,
+.application.sns-v2-themed .form-group > label,
+.application.sns-v2-themed .form-fields label,
+.application.sns-v2-themed table th,
+.application.sns-v2-themed table td {
+  color: var(--v2-ink-strong);
+}
+
+.application.sns-v2-themed p.hint,
+.application.sns-v2-themed .hint,
+.application.sns-v2-themed .notes,
+.application.sns-v2-themed small {
+  color: var(--v2-ink-muted);
+}
+
+.application.sns-v2-themed nav.tabs {
+  border-bottom: 1px solid var(--v2-line);
+}
+
+.application.sns-v2-themed nav.tabs [data-tab],
+.application.sns-v2-themed nav.tabs .item {
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+}
+
+.application.sns-v2-themed nav.tabs [data-tab].active,
+.application.sns-v2-themed nav.tabs .item.active {
+  color: var(--v2-crimson);
+  border-bottom-color: var(--v2-crimson);
+}
+
+.application.sns-v2-themed .sns-v2-sheet-config-theme {
+  padding: 6px 8px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-soft);
+}
+
+.application.sns-v2-themed .sns-v2-open-theme-btn,
+.application .sns-v2-open-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--v2-crimson), var(--v2-crimson-strong));
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.application.sns-v2-themed[data-v2-mode="dark"] label,
+.application.sns-v2-themed[data-v2-mode="dark"] .form-group > label,
+.application.sns-v2-themed[data-v2-mode="dark"] .form-fields label,
+.application.sns-v2-themed[data-v2-mode="dark"] table th,
+.application.sns-v2-themed[data-v2-mode="dark"] table td,
+.application.sns-v2-themed[data-v2-mode="dark"] nav.tabs [data-tab],
+.application.sns-v2-themed[data-v2-mode="dark"] nav.tabs .item {
+  color: #f0e5d4;
+}
+
+.application.sns-v2-themed[data-v2-mode="dark"] nav.tabs [data-tab].active,
+.application.sns-v2-themed[data-v2-mode="dark"] nav.tabs .item.active {
+  color: var(--v2-gold);
+  border-bottom-color: var(--v2-gold);
+}
+
+.application.sns-v2-themed[data-v2-mode="dark"] p.hint,
+.application.sns-v2-themed[data-v2-mode="dark"] .hint,
+.application.sns-v2-themed[data-v2-mode="dark"] .notes,
+.application.sns-v2-themed[data-v2-mode="dark"] small {
+  color: #c2b5a2;
+}
+
+.application.sns-v2-themed[data-v2-mode="dark"] h1,
+.application.sns-v2-themed[data-v2-mode="dark"] h2,
+.application.sns-v2-themed[data-v2-mode="dark"] h3,
+.application.sns-v2-themed[data-v2-mode="dark"] legend {
+  color: var(--v2-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.sns-v2-global-ui #pause::before {
+    animation: none;
+  }
+}

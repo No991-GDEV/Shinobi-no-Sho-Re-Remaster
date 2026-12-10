@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <filter id="sns-hanko-distress">
+    <feTurbulence type="fractalNoise" baseFrequency="0.16" numOctaves="2" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.4" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <rect x="6" y="6" width="88" height="88" rx="4" fill="none" stroke="#000" stroke-width="4" filter="url(#sns-hanko-distress)"/>
+</svg>

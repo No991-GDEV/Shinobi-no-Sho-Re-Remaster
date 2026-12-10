@@ -4,7 +4,7 @@
   <div class="details">
     <div class="sns-item-title-row">
       <input name="name" type="text" value="{{item.name}}" aria-label="Nome">
-      <span class="level"><span class="sns-item-level-label">{{levelLabel}}</span> {{#if showLevel}}<input name="system.level" type="number" value="{{source.level}}" min="0" step="1" aria-label="Nível">{{/if}}</span>
+      {{#if showLevel}}<span class="level"><span class="sns-item-level-label">{{levelLabel}}</span> <input name="system.level" type="number" value="{{source.level}}" min="0" step="1" aria-label="Nível"></span>{{/if}}
     </div>
     <div class="tags paizo-style">{{#if showKindTag}}<span class="sns-tag kind-tag">{{profile.label}}</span>{{/if}}<div data-trait-picker></div></div>
   </div>
@@ -21,7 +21,6 @@
       <label class="form-group quantity">Quantidade<input name="system.quantity" type="number" value="{{source.quantity}}" min="0" step="1"></label>
       {{#each sidebarFields}}<label class="form-group">{{label}}<input name="{{path}}" value="{{value}}" {{#if numeric}}type="number" step="1" data-nullable placeholder="—"{{/if}}></label>{{/each}}
       <label class="form-group">Compart.<input aria-label="Compartimentos" name="system.compartments" type="number" min="0" step="1" data-nullable value="{{source.compartments}}" placeholder="—"></label>
-      <label class="form-group">Em uso<input type="checkbox" name="system.equipped" {{checked source.equipped}}></label>
     </div>
   {{else}}
     {{#if sidebarFacts.length}}
@@ -32,6 +31,12 @@
   {{/if}}
   {{#if showSidebarActions}}
     <div class="sns-item-sidebar-actions">
+      {{#if equipmentControl}}
+        <div class="sns-item-equipment">
+          <span>{{equipmentControl.status}}</span>
+          {{#if editable}}<button type="button" class="sns-share-item" data-action="toggleEquipment" data-equipped="{{#if source.equipped}}false{{else}}true{{/if}}"><i class="fa-solid {{equipmentControl.icon}}" aria-hidden="true"></i> {{equipmentControl.action}}</button>{{/if}}
+        </div>
+      {{/if}}
       {{#if canCastJutsu}}<button type="button" class="sns-cast-item" data-action="castJutsu"><i class="fa-solid fa-dice-d8" aria-hidden="true"></i> Usar jutsu</button>{{/if}}
       {{#if canChooseAcuity}}{{#if editable}}<button type="button" class="sns-share-item" data-action="toggleAcuity"><i class="fa-solid fa-hand-fist" aria-hidden="true"></i> {{#if usesAcuity}}Usar Força{{else}}Usar Destreza · Acuidade{{/if}}</button>{{/if}}{{/if}}
       {{#if hasActor}}<button type="button" class="sns-share-item" data-action="shareItem"><i class="fa-solid fa-message" aria-hidden="true"></i> Enviar ao chat</button>{{/if}}

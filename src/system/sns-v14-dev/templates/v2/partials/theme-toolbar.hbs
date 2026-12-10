@@ -1,0 +1,23 @@
+<div class="sns-v2-theme-toolbar" role="region" aria-label="Aparência e país da Ficha V2">
+  <div class="sns-v2-mode-pills" role="group" aria-label="Modo de tema">
+    {{#each v2Theme.modeOptions}}
+    <button type="button" class="sns-v2-mode-btn {{#if active}}is-active{{/if}}" data-action="setV2Mode" data-v2-mode-choice="{{id}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}" title="{{label}}">
+      <i class="fa-solid {{icon}}" aria-hidden="true"></i>
+      <span>{{shortLabel}}</span>
+    </button>
+    {{/each}}
+  </div>
+  <label class="sns-v2-country-picker" title="Paleta de cor por País / Vila (preferência local)">
+    <span class="sr-only">País ou vila</span>
+    <i class="fa-solid fa-torii-gate" aria-hidden="true"></i>
+    <select data-v2-country-select aria-label="Paleta de País ou Vila">
+      {{#each v2Theme.countryOptions}}
+      <option value="{{id}}" {{#if active}}selected{{/if}}>{{label}}</option>
+      {{/each}}
+    </select>
+  </label>
+  <button type="button" class="sns-v2-chrome-toggle {{#if v2Theme.globalChrome}}is-active{{/if}}" data-action="toggleV2GlobalChrome" aria-pressed="{{#if v2Theme.globalChrome}}true{{else}}false{{/if}}" title="Estender o visual V2 para diálogos, HUD e cartões de chat (apenas para você)">
+    <i class="fa-solid fa-scroll" aria-hidden="true"></i>
+    <span>UI Geral</span>
+  </button>
+</div>

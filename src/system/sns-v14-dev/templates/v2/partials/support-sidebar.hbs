@@ -1,0 +1,102 @@
+<aside class="sns-v2-scroll sns-v2-scroll-compact npc-sidebar" aria-label="Pergaminho tático">
+  <div class="sns-v2-scroll-body">
+    <div class="sns-v2-bandana-anchor" title="{{#if v2Theme.village.label}}{{v2Theme.village.label}}{{else}}Vila desconhecida ou em branco{{/if}}">
+      {{#if (snsIsTab v2Theme.village.plateKind "konoha-photo")}}
+        <span class="sns-v2-bandana sns-v2-bandana-folha" role="img" aria-label="{{v2Theme.village.label}}"></span>
+      {{else}}{{#if (snsIsTab v2Theme.village.plateKind "sprite")}}
+        <span class="sns-v2-bandana sns-v2-bandana-lisa" role="img" aria-label="{{v2Theme.village.label}}">
+          <span class="sns-v2-insignia {{v2Theme.village.spriteClass}}" aria-hidden="true"></span>
+        </span>
+      {{else}}{{#if (snsIsTab v2Theme.village.plateKind "svg")}}
+        <span class="sns-v2-bandana sns-v2-bandana-lisa" role="img" aria-label="{{v2Theme.village.label}}">
+          <svg class="sns-v2-svg-insignia" viewBox="0 0 40 32" aria-hidden="true">
+            <path d="{{v2Theme.village.svgPath}}"/>
+          </svg>
+        </span>
+      {{else}}
+        <span class="sns-v2-bandana sns-v2-bandana-lisa" role="img" aria-label="Placa lisa sem gravação"></span>
+      {{/if}}{{/if}}{{/if}}
+    </div>
+
+    <p class="sns-v2-village-caption">
+      {{#if v2Theme.village.label}}{{v2Theme.village.label}}{{else}}{{actorTypeBadge}}{{/if}}
+    </p>
+
+    <div class="sns-v2-scroll-divider" aria-hidden="true"></div>
+
+    {{#each resources}}
+    <section class="sns-v2-support-res {{#if isVitality}}is-vitality{{else}}is-chakra{{/if}}">
+      <div class="sns-v2-support-res-head">
+        <span class="sns-v2-res-title">{{label}}</span>
+        <div class="sns-v2-support-res-inputs">
+          <input name="system.resources.{{key}}.value" aria-label="{{label}} atual" type="text" inputmode="numeric" data-allow-delta="true" data-tooltip="{{label}} atual · Aceita número ou +5 / −5" value="{{value}}" placeholder="—" {{#unless @root.editable}}disabled{{/unless}}>
+          <span>/</span>
+          {{#if maxAdjusted}}
+            <strong title="Máximo base {{inputMax}}; efeito da característica de transplante">{{effectiveMax}}</strong>
+            {{#if @root.editable}}<button type="button" class="sns-v2-icon-tiny" data-action="editChakraBase" aria-label="Editar máximo base de chakra"><i class="fa-solid fa-pen-to-square"></i></button>{{/if}}
+          {{else}}
+            <input name="system.resources.{{key}}.{{maxField}}" aria-label="{{label}} máximo" type="number" step="1" min="0" data-nullable value="{{inputMax}}" placeholder="—" {{#unless @root.editable}}disabled{{/unless}}>
+          {{/if}}
+        </div>
+      </div>
+      <div class="sns-v2-angled-meter {{#if isChakra}}is-chakra{{/if}}" role="meter" aria-label="{{label}}" aria-valuemin="0" aria-valuemax="{{meter.max}}" aria-valuenow="{{meter.value}}">
+        <span class="sns-v2-angled-fill {{#if isChakra}}is-chakra{{else}}is-vitality is-{{meter.state}}{{/if}}" style="width:{{meter.percent}}%"></span>
+      </div>
+      {{#if @root.editable}}
+      <div class="sns-v2-steppers">
+        <button type="button" data-action="quickResourceDelta" data-resource="{{key}}" data-delta="-5" aria-label="{{label}} menos 5">−5</button>
+        <button type="button" data-action="quickResourceDelta" data-resource="{{key}}" data-delta="-1" aria-label="{{label}} menos 1">−1</button>
+        <button type="button" data-action="quickResourceDelta" data-resource="{{key}}" data-delta="1" aria-label="{{label}} mais 1">+1</button>
+        <button type="button" data-action="quickResourceDelta" data-resource="{{key}}" data-delta="5" aria-label="{{label}} mais 5">+5</button>
+      </div>
+      {{/if}}
+    </section>
+    {{/each}}
+
+    <div class="sns-v2-scroll-divider" aria-hidden="true"></div>
+
+    <section class="sns-v2-tactics-list">
+      <div class="sns-v2-tactic-line" title="Defesa fixa: 9 + precisão de esquiva, com os modificadores aplicáveis.">
+        <span class="sns-v2-tactic-key">{{defenseLabel}}</span>
+        <span class="sns-v2-tactic-right">
+          <strong class="sns-v2-tactic-num">{{fixedDodge}}</strong>
+          {{#if editable}}<button type="button" class="sns-v2-icon-tiny" data-action="editFixedDefense" aria-label="Editar defesa de esquiva" title="Editar defesa"><i class="fa-solid fa-pen-to-square"></i></button>{{/if}}
+        </span>
+      </div>
+      <div class="sns-v2-tactic-line">
+        <button type="button" class="sns-v2-combat-roll" data-action="rollStat" data-stat="initiative" aria-label="Rolar Iniciativa" {{#unless editable}}disabled{{/unless}}>
+          <span class="sns-v2-orn-seal" aria-hidden="true"></span> Iniciativa
+        </button>
+        <input class="sns-v2-inline-num" name="system.stats.initiative" aria-label="Iniciativa" type="number" step="1" data-nullable value="{{source.stats.initiative}}" placeholder="—" {{#unless editable}}disabled{{/unless}}>
+      </div>
+      <div class="sns-v2-tactic-line">
+        <span class="sns-v2-tactic-key">Deslocamento</span>
+        <label class="sns-v2-speed-inline">
+          <input class="sns-v2-inline-num" name="system.stats.movement" aria-label="Deslocamento" type="number" step="1" data-nullable value="{{source.stats.movement}}" placeholder="—" {{#unless editable}}disabled{{/unless}}>m
+        </label>
+      </div>
+      {{#if movementModified}}<small class="sns-v2-derived-note">Atual efetivo: <strong>{{effectiveMovement}} m</strong></small>{{/if}}
+    </section>
+
+    <details class="sns-v2-defenses-drawer">
+      <summary><span>Defesas</span></summary>
+      <div class="sns-v2-defenses-content">
+        {{#each defenseGroups}}
+        <div class="sns-v2-defense-group">
+          <div class="sns-v2-defense-head">
+            <span>{{label}}</span>
+            {{#if @root.editable}}<button type="button" class="sns-v2-icon-tiny" data-action="editDefenses" data-category="{{category}}" aria-label="Editar {{label}}"><i class="fa-solid fa-pen-to-square"></i></button>{{/if}}
+          </div>
+          <div class="sns-v2-defense-tags">
+            {{#each entries}}
+              <span class="sns-v2-tag" title="{{note}}">{{name}}{{#if hasValue}} {{displayValue}}{{/if}}{{#if exceptions}} · Exceto {{exceptions}}{{/if}}</span>
+            {{else}}
+              <small class="sns-v2-quiet-dash">—</small>
+            {{/each}}
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </details>
+  </div>
+</aside>

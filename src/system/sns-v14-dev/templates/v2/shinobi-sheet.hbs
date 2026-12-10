@@ -1,0 +1,29 @@
+<div class="sns-sheet sns-v2-sheet" data-v2-mode="{{v2Theme.mode}}" data-v2-country="{{v2Theme.country}}">
+  <div class="sns-v2-layout">
+    {{> "systems/sns-v14-dev/templates/v2/partials/scroll-sidebar.hbs"}}
+    <main class="sns-v2-main">
+      {{> "systems/sns-v14-dev/templates/v2/partials/header.hbs"}}
+      <nav class="sns-v2-tabs" aria-label="Abas da ficha" role="tablist">
+        {{#each tabs}}
+        <button type="button" role="tab" class="sns-v2-tab {{#if active}}active{{/if}}" data-action="chooseTab" data-tabid="{{id}}" aria-label="{{label}}" aria-selected="{{#if active}}true{{else}}false{{/if}}" data-tooltip="{{label}}">
+          <span class="sns-v2-tab-medallion" aria-hidden="true"><i class="fa-solid {{icon}}" aria-hidden="true"></i></span>
+          <span class="tab-label">{{shortLabel}}</span>
+          {{#if badge}}<span class="sns-v2-tab-badge" aria-label="{{badge}} efeito(s) ativo(s)">{{badge}}</span>{{/if}}
+        </button>
+        {{/each}}
+      </nav>
+      <div class="sns-v2-panels panels">
+        <span class="sns-v2-kanji-watermark" aria-hidden="true">忍</span>
+        {{#if (snsIsTab activeTab "character")}}{{> "systems/sns-v14-dev/templates/v2/tabs/character.hbs"}}{{/if}}
+        {{#if (snsIsTab activeTab "actions")}}{{> "systems/sns-v14-dev/templates/v2/tabs/actions.hbs"}}{{/if}}
+        {{#if (snsIsTab activeTab "inventory")}}{{> "systems/sns-v14-dev/templates/v2/tabs/inventory.hbs"}}{{/if}}
+        {{#if (snsIsTab activeTab "jutsus")}}{{> "systems/sns-v14-dev/templates/v2/tabs/jutsus.hbs"}}{{/if}}
+        {{#if (snsIsTab activeTab "crafting")}}{{> "systems/sns-v14-dev/templates/tabs/crafting.hbs"}}{{/if}}
+        {{#if (snsIsTab activeTab "skills")}}{{> "systems/sns-v14-dev/templates/tabs/skills.hbs"}}{{/if}}
+        {{#if (snsIsTab activeTab "features")}}{{> "systems/sns-v14-dev/templates/tabs/features.hbs"}}{{/if}}
+        {{#if (snsIsTab activeTab "effects")}}{{> "systems/sns-v14-dev/templates/tabs/effects.hbs"}}{{/if}}
+        {{#if (snsIsTab activeTab "bio")}}{{> "systems/sns-v14-dev/templates/v2/tabs/bio.hbs"}}{{/if}}
+      </div>
+    </main>
+  </div>
+</div>

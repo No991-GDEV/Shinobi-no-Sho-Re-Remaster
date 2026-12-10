@@ -1,0 +1,1633 @@
+/* ==========================================================================
+ * SNS · Ficha V2 — 7 Atores de Apoio
+ * (NPC, Companheiro, Perigo, Espólio, Grupo, Veículo, Esquadrão)
+ * Fontes estritas: SnsEczar, SnsGelasio, SnsCondensed.
+ * Tokenização integral (--v2-*), sem fontes fallback externas.
+ * ========================================================================== */
+
+.sns-v2-app.sns-v2-support .window-content {
+  flex: 1 1 auto;
+  padding: 0;
+  overflow: visible;
+  display: flex;
+  min-height: 0;
+  background: transparent;
+  color: var(--v2-ink);
+  pointer-events: none;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout {
+  --paper: var(--v2-paper);
+  --ink: var(--v2-ink);
+  --red: var(--v2-crimson);
+  --heading: var(--v2-crimson);
+  --gold: var(--v2-gold);
+  --line: var(--v2-line);
+  --white: var(--v2-cream);
+  --muted: var(--v2-ink-muted);
+
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+  container-type: inline-size;
+  pointer-events: auto;
+}
+
+/* ---------- NPC & COMPANHEIRO: DOIS PERGAMINHOS LADO A LADO ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-npc,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-companion {
+  position: relative;
+  display: grid;
+  grid-template-columns: 246px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  align-items: start;
+  pointer-events: none;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout .npc-body {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  margin-left: -10px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout > aside.sns-v2-scroll.sns-v2-scroll-compact.npc-sidebar {
+  grid-column: 1;
+  grid-row: 1;
+  z-index: 5;
+  flex: none;
+  width: 246px;
+  height: auto;
+  max-height: 100%;
+  align-self: start;
+  padding: 0;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-npc > .npc-body > header.sns-v2-dossier-header,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-companion > .npc-body > header.sns-v2-dossier-header {
+  flex: 0 0 auto;
+  z-index: 2;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-npc > .npc-body > .kuchiyose-link,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-companion > .npc-body > .kuchiyose-link {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--v2-line);
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-npc > .npc-body > nav.sns-v2-tabs,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-companion > .npc-body > nav.sns-v2-tabs {
+  flex: 0 0 auto;
+  z-index: 2;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-npc > .npc-body > main.sns-v2-panels,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-companion > .npc-body > main.sns-v2-panels {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- OUTRAS FAMÍLIAS: GRUPO, ESPÓLIO, PERIGO, VEÍCULO, ESQUADRÃO ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-loot,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-vehicle {
+  display: grid;
+  grid-template-columns: 234px minmax(0, 1fr);
+  gap: 12px;
+  align-items: stretch;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-hazard,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-squad,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-party {
+  display: flex;
+  flex-direction: column;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout:not(.family-npc):not(.family-companion) > .sns-v2-main.auxiliary-body,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout:not(.family-npc):not(.family-companion) > .sns-v2-main,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout > .sns-v2-party-wrapper {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ---------- CABEÇALHOS EM LACA VINHO + ARTE DA VILA ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header.party-header {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 16px;
+  color: var(--v2-cream);
+  border-bottom: 2px solid var(--v2-gold-rim);
+  box-shadow: 0 3px 10px rgba(24, 8, 2, 0.36), inset 0 -1px 0 var(--v2-gold);
+  overflow: hidden;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header.party-header {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header::before,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header.party-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--v2-wine) url("../assets/asset-1a9e203cf6db.webp") center / cover no-repeat;
+  filter: var(--v2-hero-filter, none);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header::after,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header.party-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--v2-village-art, none) center 42% / cover no-repeat;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-support-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-head-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header .sns-v2-portrait-frame.profile-image {
+  width: 70px;
+  height: 70px;
+  flex: 0 0 70px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-eyebrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-doc-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border: 1px solid rgba(233, 215, 161, 0.48);
+  border-radius: 2px;
+  background: rgba(18, 6, 4, 0.68);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  align-self: flex-start;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-origin-chip {
+  padding: 1px 6px;
+  border: 1px solid rgba(233, 215, 161, 0.28);
+  border-radius: 2px;
+  background: rgba(18, 6, 4, 0.45);
+  color: #efe2c8;
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-statblock-name,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header input.sns-v2-actor-name,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header.party-header .banner-title input[name="name"] {
+  margin: 0;
+  width: 100%;
+  height: auto;
+  padding: 1px 2px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: #fff6e5;
+  -webkit-text-fill-color: #fff6e5;
+  text-shadow: 0 1px 0 #140604, 1px 0 2px rgba(14, 6, 4, 0.94), -1px 0 2px rgba(14, 6, 4, 0.94), 0 -1px 2px rgba(14, 6, 4, 0.85), 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-statblock-subtitle {
+  margin: 2px 0 0;
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  color: #ebd7b3;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 #140604, 1px 0 2px rgba(14, 6, 4, 0.92), -1px 0 2px rgba(14, 6, 4, 0.92);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-hanko-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: radial-gradient(circle at top, #7d1512, #380705);
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.4);
+  color: var(--v2-cream);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-hanko-seal span {
+  font-family: var(--v2-font-ui);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--v2-gold);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-hanko-seal strong,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-hanko-seal input {
+  width: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  color: #fff6e5;
+  -webkit-text-fill-color: #fff6e5;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-portrait-frame.profile-image {
+  width: 62px;
+  height: 62px;
+  flex: 0 0 62px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #92877b;
+  background: #221712;
+  box-shadow: 0 0 0 2px #e1d8cf, 0 0 0 3px var(--v2-gold-rim), 0 4px 10px rgba(0, 0, 0, 0.5);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-portrait-frame.profile-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header .tags.paizo-style,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header .tags.paizo-style {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header .sns-tag.kind-tag,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header .sns-tag.kind-tag {
+  padding: 1px 7px;
+  border: 1px solid rgba(233, 215, 161, 0.42);
+  border-radius: 2px;
+  background: rgba(18, 6, 4, 0.62);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header .identity-line,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header .npc-blurb {
+  gap: 6px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header .identity-line input,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header .npc-blurb {
+  height: 24px;
+  padding: 2px 7px;
+  border: 1px solid rgba(233, 215, 161, 0.28);
+  border-radius: 2px;
+  background: rgba(20, 8, 6, 0.55);
+  color: #fff6e5;
+  font-family: var(--v2-font-body);
+  font-size: 12.5px;
+}
+
+/* ---------- BARRA DE ABAS ESCURA + DOURADA ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet nav.sns-v2-tabs.sheet-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 36px;
+  margin: 0;
+  padding: 5px 14px;
+  background: linear-gradient(90deg, #24100d, #3a1712 48%, #201410);
+  border-top: 1px solid #9e7f47;
+  border-bottom: 1.5px solid #9e7f47;
+  box-shadow: 0 2px 6px rgba(24, 10, 4, 0.28);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-vehicle nav.sns-v2-tabs.sheet-tabs button.sns-v2-tab,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet nav.sns-v2-tabs.sheet-tabs button.sns-v2-tab {
+  width: auto;
+  height: auto;
+  flex: 0 0 auto;
+  min-height: 26px;
+  margin: 0;
+  padding: 2px 11px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #efe1c6;
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-shadow: none;
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-vehicle nav.sns-v2-tabs.sheet-tabs button.sns-v2-tab:hover,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet nav.sns-v2-tabs.sheet-tabs button.sns-v2-tab:hover {
+  background: rgba(233, 215, 161, 0.16);
+  color: #fffaf0;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-vehicle nav.sns-v2-tabs.sheet-tabs button.sns-v2-tab.active,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet nav.sns-v2-tabs.sheet-tabs button.sns-v2-tab.active {
+  background: var(--v2-crimson);
+  color: #fff6e5;
+  clip-path: polygon(2% 6%, 98% 0%, 100% 90%, 97% 100%, 1% 95%, 0% 18%);
+  box-shadow: 0 0 8px rgba(233, 215, 161, 0.35);
+}
+
+/* ---------- CORPO PRINCIPAL & CARTÕES COM DIVISÓRIA KUNAI ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet:not(.family-npc):not(.family-companion) .sns-v2-panels.actor-panels {
+  grid-column: auto;
+  grid-row: auto;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-panels.actor-panels,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet main.actor-panels.party-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 16px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--v2-gold-rim) transparent;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-section-card.section-container,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-section-card {
+  margin: 0 0 11px;
+  padding: 10px 12px;
+  border: 1px solid var(--v2-line);
+  border-top: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--v2-paper-card), var(--v2-paper-soft));
+  box-shadow: var(--v2-shadow-card);
+  overflow: visible;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-section-head.section-header,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-section-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+  margin-bottom: 8px;
+  padding: 0 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--v2-crimson);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-section-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, var(--v2-line) 22%, var(--v2-line) 78%, transparent) center / 100% 1px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M4 6 L16 2 L24 6 L16 10 Z' fill='%237b1f18'/%3E%3Cpath d='M24 6 L32 6' stroke='%239b7844' stroke-width='1.5'/%3E%3Ccircle cx='35' cy='6' r='2.5' fill='none' stroke='%239b7844' stroke-width='1.4'/%3E%3C/svg%3E") center / 34px 10px no-repeat;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-section-head h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  border: 0;
+  font-family: var(--v2-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: none;
+  color: var(--v2-crimson);
+  flex: 1 1 auto;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-section-head .entry-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .section-body {
+  padding: 0;
+}
+
+/* ---------- BOTÕES TÁTICOS E CONTROLES PADRONIZADOS ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-btn-aux,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-section-head button.sns-v2-btn-aux {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header .sns-v2-btn-aux {
+  background: rgba(24, 8, 6, 0.78);
+  border-color: var(--v2-gold-rim);
+  color: var(--v2-gold);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-btn-aux:hover {
+  border-color: var(--v2-crimson);
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-btn-roll {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 25px;
+  padding: 2px 9px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #4b120c, #2d0906);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-btn-roll:hover:not(:disabled) {
+  filter: brightness(1.14);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-btn-dmg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 25px;
+  padding: 2px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-btn-crit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 25px;
+  padding: 2px 8px;
+  border: 1px solid var(--v2-crimson);
+  border-radius: 2px;
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-btn-stow,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-btn-draw {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-inset);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+/* ---------- PERGAMINHO COMPACTO (NPC & COMPANHEIRO) ---------- */
+.sns-v2-support-portrait {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 8px;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #92877b;
+  background: #221712;
+  box-shadow: 0 0 0 2px #e1d8cf, 0 0 0 3px var(--v2-gold-rim), 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+.sns-v2-support-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: pointer;
+}
+
+.sns-v2-support-res {
+  margin-bottom: 8px;
+}
+
+.sns-v2-support-res-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 3px;
+}
+
+.sns-v2-support-res.is-vitality .sns-v2-res-title { color: var(--v2-vitality); font-weight: 700; font-size: 13.5px; }
+.sns-v2-support-res.is-chakra .sns-v2-res-title   { color: var(--v2-jade); font-weight: 700; font-size: 13.5px; }
+
+.sns-v2-support-res-inputs {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: var(--v2-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-support-res-inputs input {
+  width: 34px;
+  height: 22px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px dashed var(--v2-line);
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-steppers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.sns-v2-steppers button {
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--v2-paper-card) 85%, transparent);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sns-v2-steppers button:hover {
+  border-color: var(--v2-crimson);
+  color: var(--v2-crimson);
+}
+
+/* ---------- BLOCO DE TURNO RÁPIDO DO NPC / COMPANHEIRO ---------- */
+.sns-v2-strike-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sns-v2-strike-card {
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-soft);
+  padding: 8px 10px;
+}
+
+.sns-v2-strike-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sns-v2-strike-icon {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  padding: 0;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: #241914;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.sns-v2-strike-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sns-v2-strike-title-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sns-v2-strike-title-wrap .sns-inline-title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  cursor: pointer;
+}
+
+.sns-v2-strike-meta {
+  font-size: 11.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-strike-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sns-v2-icon-btn,
+.sns-document.sns-support-sheet .inline-control.pf-icon-btn {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-muted);
+  cursor: pointer;
+}
+
+.sns-v2-strike-modes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--v2-line-soft);
+}
+
+.sns-v2-mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sns-v2-mode-label {
+  padding: 1px 7px;
+  border-radius: 2px;
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-v2-mode-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Armas guardadas recolhidas em cinza */
+.sns-v2-stowed {
+  margin-top: 8px;
+  border: 1px dashed var(--v2-line);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--v2-paper-inset) 70%, transparent);
+  padding: 5px 8px;
+}
+
+.sns-v2-stowed > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-stowed > summary::-webkit-details-marker { display: none; }
+
+.sns-v2-stowed-count {
+  padding: 0 6px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink);
+}
+
+.sns-v2-stowed-list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  filter: grayscale(0.92);
+  opacity: 0.78;
+}
+
+.sns-v2-stowed-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 6px;
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+}
+
+.sns-v2-stowed-row img {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.sns-v2-stowed-row .sns-stowed-name {
+  flex: 1 1 auto;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--v2-ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Statblock Combate, Atributos & Perícias */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-statblock-combat,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-statblock-attributes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-combat-pill,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-attr-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 6px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink-strong);
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-combat-pill.is-rollable {
+  border-left: 3px solid var(--v2-crimson);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-combat-pill.is-defense {
+  border-left: 3px solid var(--v2-jade);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-combat-pill small,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-attr-pill small {
+  font-family: var(--v2-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-combat-pill strong,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-attr-pill strong {
+  font-family: var(--v2-font-display);
+  font-size: 16px;
+  color: var(--v2-ink-strong);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-statblock-jutsus .sns-v2-jutsu-entry {
+  padding: 6px 8px;
+  border: 1px solid var(--v2-line-soft);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  margin-bottom: 5px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-statblock-jutsus .sns-v2-jutsu-entry-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-statblock-jutsus .sns-v2-jutsu-title-col {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-statblock-jutsus .entry-title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-jutsu-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-spec {
+  padding: 0 5px;
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  font-size: 11px;
+  color: var(--v2-ink);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .statblock-jutsu-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-recorded-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .npc-skill strong {
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-display);
+}
+
+/* ---------- GRUPO (PARTY) ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .banner-header.party-header .banner-type {
+  padding: 2px 8px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: rgba(20, 6, 4, 0.72);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-visibility-toggle,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-sheet-delete {
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: rgba(20, 8, 6, 0.78);
+  color: var(--v2-cream);
+  padding: 4px 8px;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-summary {
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-summary-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--v2-line);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-summary-tabs button {
+  padding: 3px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-summary-tabs button.active {
+  border-color: var(--v2-gold-rim);
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .members-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  padding: 6px 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-inset);
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .members-toolbar button {
+  padding: 3px 9px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-overview-members {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-member.member-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-portrait {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-portrait img {
+  width: 112px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--v2-gold-rim);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-health,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-chakra {
+  position: relative;
+  height: 18px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-inset);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-health .health-fill,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-chakra .chakra-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: color-mix(in srgb, var(--v2-vitality) 42%, transparent);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-chakra .chakra-fill {
+  background: color-mix(in srgb, var(--v2-jade) 42%, transparent);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-health strong,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-chakra strong {
+  position: relative;
+  z-index: 1;
+  color: var(--v2-ink-strong);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-name {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--v2-line);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-name button[data-action="openMember"] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-name small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-main-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-dodge,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-combat button,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-combat > span {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink-strong);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-combat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-skill-tags,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .member-tactical-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-skill-badge,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-tactical-roll,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-tactical-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-size: 11.5px;
+}
+
+/* ---------- ESPÓLIO, PERIGO & VEÍCULO ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-loot-side,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .vehicle-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-right: 1px solid var(--v2-line);
+  background: var(--v2-paper-inset);
+  color: var(--v2-ink);
+  overflow-y: auto;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-loot-meta h4,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .vehicle-sidebar h4 {
+  margin: 6px 0 2px;
+  border: 0;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-crimson);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-loot-meta p {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  color: var(--v2-ink-strong);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-register-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  margin-bottom: 9px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-register-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  color: var(--v2-crimson);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-coinage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-coinage input {
+  width: 78px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  font-family: var(--v2-font-display);
+  font-weight: 700;
+  text-align: right;
+  color: var(--v2-ink-strong);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  margin-bottom: 9px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-muted);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-search-bar input {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .ability-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-bottom: 1px dotted var(--v2-line-soft);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .ability-entry:last-child {
+  border-bottom: 0;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .ability-entry .item-image.framed {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  padding: 0;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: #221712;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .ability-entry .item-image.framed img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .ability-entry .ability-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .ability-entry .entry-title {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--v2-font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-split-body {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .hazard-sidebar {
+  width: auto;
+  padding: 12px;
+  border-right: 1px solid var(--v2-line);
+  background: var(--v2-paper-inset);
+  overflow-y: auto;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .hazard-sidebar input,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .vehicle-sidebar input,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .labeled-field input {
+  width: 100%;
+  height: 26px;
+  padding: 2px 7px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+  font-size: 12.5px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .vehicle-resources,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .vehicle-shields,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .structure-shield {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 6px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  text-align: center;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .structure-shield input {
+  text-align: center;
+  font-family: var(--v2-font-display);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .structure-shield span {
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .notes-section,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .publication {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet prose-mirror {
+  color: var(--v2-ink);
+}
+
+/* ---------- AJUSTES PONTUAIS (NPC / APTIDÕES / ESPÓLIO / VEÍCULO) ---------- */
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-scroll-compact .sns-v2-tactic-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-scroll-compact .sns-v2-combat-roll {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted var(--v2-crimson);
+  border-radius: 0;
+  background: transparent;
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-scroll-compact input.sns-v2-inline-num {
+  width: 44px;
+  height: 22px;
+  flex: 0 0 44px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px dashed var(--v2-line);
+  border-radius: 0;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-scroll-compact .sns-v2-speed-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .active-aptitudes > header.pf-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--v2-line);
+  border-top: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--v2-paper-card), var(--v2-paper-soft));
+  color: var(--v2-crimson);
+  box-shadow: var(--v2-shadow-card);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .active-aptitudes > header.pf-section h2 {
+  margin: 0;
+  border: 0;
+  font-family: var(--v2-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .active-aptitudes > header.pf-section button {
+  padding: 2px 9px;
+  min-height: 24px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .coinage-inline-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .coinage-inline-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-crimson);
+  cursor: pointer;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet footer.inventory-total {
+  margin-top: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: var(--v2-paper-inset);
+  color: var(--v2-ink-strong);
+  box-shadow: none;
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-vehicle .vehicle-portrait {
+  float: none;
+  display: inline-flex;
+  width: auto;
+  height: auto;
+  border: 0;
+  padding: 0;
+  margin: 0 0 10px;
+  box-shadow: none;
+}
+
+@container (max-width: 640px) {
+  .sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-npc,
+  .sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-companion,
+  .sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-loot,
+  .sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout.family-vehicle,
+  .sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-split-body,
+  .sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.family-party .party-member.member-card {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout > aside.sns-v2-scroll.sns-v2-scroll-compact.npc-sidebar {
+    order: 2;
+    width: 246px;
+    margin: 0 auto;
+    height: auto;
+    max-height: none;
+  }
+  .sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout .npc-body {
+    order: 1;
+    width: 100%;
+    margin-left: 0;
+    height: auto;
+    max-height: none;
+    flex: none;
+  }
+}

@@ -6,7 +6,6 @@ import {jutsuAreas} from './area-core.mjs';
 import {chooseCastLevel} from './jutsu-level.mjs';
 import {techniqueRestriction} from './transformation-core.mjs';
 import {jutsuProjection} from './item-view.mjs';
-import {escapeHtml} from './kernel.mjs';
 import {useSnapshot} from './jutsu-outcomes.mjs';
 import {afterJutsuMessage} from './jutsu-application.mjs';
 import {illusionActionBlock} from './magen-core.mjs';
@@ -14,6 +13,7 @@ import {techniqueCard} from './technique-card.mjs';
 import {isDirectCastTechnique} from './standalone-technique.mjs';
 import {ruleEnabled} from '../data/optional-rules.mjs';
 const pending=new WeakSet();
+const pendingConfirm=new Set();
 export function expandedChakraBlock(actor,item){
  if(!ruleEnabled('ruleExpandedChakraRestriction'))return '';
  const hasExpanded=Array.from(actor?.items??[]).some(i=>['sns:apt:chakra-expandido','sns:feature:jinchuuriki','sns:hijutsu:hb-f05-jinchuuriki-falso'].includes(i.system?.contentId));
@@ -55,15 +55,26 @@ export async function useJutsu(actor,item){
    await afterJutsuMessage(message);return message;
   }
   if(projection.noRoll){
-   const confirmed=await foundry.applications.api.DialogV2.confirm({classes:['sns-editor-dialog'],window:{title:'Usar '+item.name},content:'<p>'+escapeHtml(projection.data.action+' · '+projection.data.target+' · Chakra '+projection.cost+' · '+projection.data.duration)+'</p><p>'+escapeHtml(projection.effect.notes)+'</p>',yes:{label:'Usar e gastar '+projection.cost+' chakra'},no:{label:'Cancelar'}});
-   if(!confirmed||!actor.isOwner)return;
-   if(initialBindings!==JSON.stringify(item.system.targetEffects??[]))return ui.notifications.warn('Os efeitos mudaram. Reabra o uso.');
-   const currentProjection=project(),current=actor.system.resources.chakra.value;
-   if(!currentProjection?.valid||!currentProjection.noRoll||currentProjection.cost!==projection.cost||JSON.stringify(currentProjection.data)!==JSON.stringify(projection.data))return ui.notifications.warn('A técnica ou seus requisitos mudaram. Reabra o uso.');
-   if(!Number.isInteger(current)||current<currentProjection.cost)return ui.notifications.warn('Chakra atual desconhecido ou insuficiente. Nenhum gasto realizado.');
-   paymentUuid=await payStructuredJutsu(actor,item,currentProjection,current);
-   const message=await createChatCard({speaker:foundry.documents.ChatMessage.getSpeaker({actor}),content:techniqueCard(item,currentProjection,use),flags:{'sns-v14-dev':{jutsuPayment:paymentUuid,areaUse:jutsuAreas(item,projection),...(use?{jutsuUse:use}:{}),check:{actorImg:actor.img,key:'jutsu'},jutsu:{itemId:item.id,chakraCost:currentProjection.cost,noRoll:true}}}});
-   await afterJutsuMessage(message);return message;
+   const message=await createChatCard({
+    speaker:foundry.documents.ChatMessage.getSpeaker({actor}),
+    content:techniqueCard(item,projection,use),
+    flags:{'sns-v14-dev':{
+     check:{actorImg:actor.img,key:'jutsu'},
+     pendingNoRollJutsu:{
+      actorUuid:actor.uuid,
+      itemUuid:item.uuid,
+      itemId:item.id,
+      usedLevel:projection.usedLevel,
+      cost:projection.cost,
+      initialBindings,
+      initialData:projection.data,
+      use:use??null,
+      confirmed:false
+     },
+     jutsu:{itemId:item.id,usedLevel:projection.usedLevel,chakraCost:projection.cost,noRoll:true,pending:true}
+    }}
+   });
+   return message;
   }
   const key=projection.data.test,precision=actor.type==='shinobi'?actor.system.derived.combat[key]?.precision:actor.system.stats[key];
   if(!Number.isInteger(precision))return ui.notifications.warn('Informe a precisão de '+key.toUpperCase()+' do ator antes do teste.');
@@ -77,4 +88,75 @@ export async function useJutsu(actor,item){
   const message=await createStructuredJutsuCard(actor,item,{projection,paymentUuid,targets:Array.from(game.user.targets??[]),messageMode:rollMessageMode()});
   return message;
  }catch(error){ui.notifications.warn(error.message);}finally{pending.delete(actor);}
+}
+
+export async function confirmPendingNoRollJutsu(message){
+ const pendingData=message?.getFlag?.('sns-v14-dev','pendingNoRollJutsu');
+ if(!pendingData||pendingData.confirmed)return null;
+ if(!message.isAuthor)throw Error('Apenas quem publicou o cartão pode confirmar este uso.');
+ const lockId=message.uuid||message.id;
+ if(pendingConfirm.has(lockId))return null;
+ pendingConfirm.add(lockId);
+ try{
+  const item=await fromUuid(pendingData.itemUuid),actor=item?.actor;
+  if(!actor?.isOwner||actor.uuid!==pendingData.actorUuid)throw Error('Somente quem controla o personagem pode confirmar este uso.');
+  if(pendingData.initialBindings!==JSON.stringify(item.system.targetEffects??[]))throw Error('Os efeitos mudaram. Reabra o uso.');
+  const currentProjection=jutsuProjection(item,{usedLevel:pendingData.usedLevel});
+  if(!currentProjection?.valid||!currentProjection.noRoll||currentProjection.cost!==pendingData.cost||JSON.stringify(currentProjection.data)!==JSON.stringify(pendingData.initialData))throw Error('A técnica ou seus requisitos mudaram. Reabra o uso.');
+  const current=actor.system.resources.chakra.value;
+  if(!Number.isInteger(current)||current<currentProjection.cost)throw Error('Chakra atual desconhecido ou insuficiente. Nenhum gasto realizado.');
+  const paymentUuid=await payStructuredJutsu(actor,item,currentProjection,current);
+  await message.update({
+   'flags.sns-v14-dev.jutsuPayment':paymentUuid,
+   'flags.sns-v14-dev.areaUse':jutsuAreas(item,currentProjection),
+   ...(pendingData.use?{'flags.sns-v14-dev.jutsuUse':pendingData.use}:{}),
+   'flags.sns-v14-dev.jutsu':{itemId:item.id,usedLevel:currentProjection.usedLevel,chakraCost:currentProjection.cost,noRoll:true},
+   'flags.sns-v14-dev.pendingNoRollJutsu.confirmed':true,
+   'flags.sns-v14-dev.pendingNoRollJutsu.confirmedAt':new Date().toISOString()
+  });
+  await afterJutsuMessage(message);
+  return message;
+ }finally{
+  pendingConfirm.delete(lockId);
+ }
+}
+
+export function decoratePendingNoRollJutsu(message,element){
+ if(!element||message?.isContentVisible===false)return;
+ const pendingData=message?.getFlag?.('sns-v14-dev','pendingNoRollJutsu');
+ if(!pendingData)return;
+ element.querySelectorAll('.sns-pending-jutsu-bar').forEach(node=>node.remove());
+ const host=element.querySelector('.sns-technique-card')??element.querySelector('.message-content')??element;
+ const bar=document.createElement('div');
+ bar.className='sns-pending-jutsu-bar'+(pendingData.confirmed?' is-confirmed':'');
+ const cost=Number(pendingData.cost??0)||0;
+ if(pendingData.confirmed){
+  const icon=document.createElement('i');
+  icon.className='fa-solid fa-check';
+  icon.setAttribute('aria-hidden','true');
+  bar.append(icon,document.createTextNode(' Técnica utilizada · '+cost+' Chakra gasto'));
+ }else{
+  if(!message.isAuthor)return;
+  const btn=document.createElement('button');
+  btn.type='button';
+  btn.className='sns-confirm-jutsu-btn';
+  btn.dataset.action='confirmJutsuUse';
+  const icon=document.createElement('i');
+  icon.className='fa-solid fa-hand-sparkles';
+  icon.setAttribute('aria-hidden','true');
+  btn.append(icon,document.createTextNode(' Usar e gastar '+cost+' Chakra'));
+  btn.addEventListener('click',async event=>{
+   event.preventDefault();
+   if(btn.disabled)return;
+   btn.disabled=true;
+   try{
+    await confirmPendingNoRollJutsu(message);
+   }catch(error){
+    if(btn.isConnected)btn.disabled=false;
+    ui.notifications?.warn?.(error.message);
+   }
+  });
+  bar.append(btn);
+ }
+ host.append(bar);
 }

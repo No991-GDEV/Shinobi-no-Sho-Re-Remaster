@@ -1,6 +1,12 @@
 import {installCastUndo} from './cast-undo-service.mjs';
 installCastUndo();
 import {EffectItemSheet} from './effect-item-sheet.mjs';
+import {ShinobiSheetV2} from './v2/shinobi-sheet-v2.mjs';
+import {SupportingActorSheetV2} from './v2/supporting-sheet-v2.mjs';
+import {ReferenceItemSheetV2} from './v2/item-sheet-v2.mjs';
+import {EffectItemSheetV2} from './v2/effect-item-sheet-v2.mjs';
+import {installV2ChromeHooks} from './v2/chrome.mjs';
+import {resolveVillageProfile,resolveEffectiveTheme} from './v2/theme.mjs';
 import {installEffectItemHooks} from './effect-item-service.mjs';
 installEffectItemHooks();
 import {installLegadoWorkflow} from './legado-workflow.mjs';
@@ -88,6 +94,7 @@ import {spawnLinkedToken,splitCloneChakra} from './summon-token-service.mjs';
 import {resolveElementalClash,resolveElementalCombo,rollCollectiveCheck,shieldBlockCheck,reloadFirearm} from './tactical-assist.mjs';
 import {rollBossRecharges,rollCreatureVitalityFormula} from './boss-recharge.mjs';
 installEffectsPanel();
+installV2ChromeHooks();
 installCanvasDropHooks();
 installCombatTrackerUI();
 installHotbarDropHooks();
@@ -96,6 +103,9 @@ Hooks.once("init", () => {
   if(!Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(link=>new URL(link.href,document.baseURI).pathname.endsWith('/styles/combat-ux.css'))){const style=document.createElement('link');style.rel='stylesheet';style.href='systems/sns-v14-dev/styles/combat-ux.css?v=d125';document.head.append(style);}
   if(!Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(link=>new URL(link.href,document.baseURI).pathname.endsWith('/styles/pf2e-sheet-polish.css'))){const style=document.createElement('link');style.rel='stylesheet';style.href='systems/sns-v14-dev/styles/pf2e-sheet-polish.css?v=3';document.head.append(style);}
   if(!Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(link=>new URL(link.href,document.baseURI).pathname.endsWith('/styles/pf2e-design-system.css'))){const style=document.createElement('link');style.rel='stylesheet';style.href='systems/sns-v14-dev/styles/pf2e-design-system.css?v=1';document.head.append(style);}
+  for(const v2Css of ['v2-tokens.css','v2-ornaments.css','v2-scroll.css','v2-shinobi.css','v2-items.css','v2-support.css','v2-chrome.css','v2-fade.css','v2-foundry-theme.css']){
+   if(!Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(link=>new URL(link.href,document.baseURI).pathname.endsWith('/styles/'+v2Css))){const style=document.createElement('link');style.rel='stylesheet';style.href='systems/sns-v14-dev/styles/'+v2Css+'?v=2';document.head.append(style);}
+  }
   CONFIG.Actor.documentClass = ShinobiActor;
   CONFIG.ChatMessage.documentClass = SnsChatMessage;
   CONFIG.Combat.documentClass = SnsCombat;
@@ -115,12 +125,17 @@ Hooks.once("init", () => {
     types:Object.keys(ITEM_PROFILES),makeDefault:true,label:"SNS · Itens e habilidades"
   });
   foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Item,'sns-v14-dev',EffectItemSheet,{types:['effect','condition'],makeDefault:true,label:'SNS · Efeito'});
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor,'sns-v14-dev',SupportingActorSheetV2,{types:Object.keys(ACTOR_PROFILES),makeDefault:false,label:'SNS · Ficha V2'});
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Actor,'sns-v14-dev',ShinobiSheetV2,{types:['shinobi'],makeDefault:false,label:'SNS · Ficha V2'});
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Item,'sns-v14-dev',ReferenceItemSheetV2,{types:Object.keys(ITEM_PROFILES),makeDefault:false,label:'SNS · Ficha V2'});
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(foundry.documents.Item,'sns-v14-dev',EffectItemSheetV2,{types:['effect','condition'],makeDefault:false,label:'SNS · Ficha V2 · Efeito'});
   if(foundry?.applications?.sidebar?.tabs?.ActorDirectory)CONFIG.ui.actors=SnsActorDirectory;
   Handlebars.registerHelper("snsIsTab", (a, b) => a === b);
   game.sns = {
     calculate,
     testSpec,
     ShinobiSheet,
+    v2:{ShinobiSheetV2,SupportingActorSheetV2,ReferenceItemSheetV2,EffectItemSheetV2,resolveVillageProfile,resolveEffectiveTheme},
     Check: SnsCheck,
     Strike: SnsStrike,
     buildActorStrikes,

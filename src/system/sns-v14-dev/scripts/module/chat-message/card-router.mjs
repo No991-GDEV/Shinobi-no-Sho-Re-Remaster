@@ -1,5 +1,6 @@
 import { decorateChatCard } from '../../chat-card.mjs';
 import { decorateTechniqueText } from '../../technique-card.mjs';
+import { decoratePendingNoRollJutsu } from '../../jutsu-use.mjs';
 import { decorateCombatInternals } from '../../combat-chat-ui.mjs';
 import { decoratePostRollReactions } from '../system/action/defense-flow.mjs';
 import { decorateTestVerdict } from '../../test-verdict.mjs';
@@ -16,6 +17,7 @@ import { decorateSupportMessage } from '../../support-ui.mjs';
 import { decorateEnvironmentMessage } from '../../environment-ui.mjs';
 import { decorateAdvancedEvent } from '../../advanced-ui.mjs';
 import { decorateCraftMessage } from '../../crafting-ui.mjs';
+import { decorateV2ChatCard } from '../../v2/chrome.mjs';
 
 /**
  * Deterministic chat card pipeline preserving tactical SNS order:
@@ -24,6 +26,7 @@ import { decorateCraftMessage } from '../../crafting-ui.mjs';
 export const CARD_DECORATOR_ORDER = Object.freeze([
   ['decorateChatCard', decorateChatCard],
   ['decorateTechniqueText', decorateTechniqueText],
+  ['decoratePendingNoRollJutsu', decoratePendingNoRollJutsu],
   ['decorateCombatInternals', decorateCombatInternals],
   ['decoratePostRollReactions', decoratePostRollReactions],
   ['decorateTestVerdict', decorateTestVerdict],
@@ -56,4 +59,5 @@ export async function renderSnsChatCard(message, element) {
   if (undoFooter && container && undoFooter.parentElement === container) {
     container.append(undoFooter);
   }
+  decorateV2ChatCard(message, element);
 }

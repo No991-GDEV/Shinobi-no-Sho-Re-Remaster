@@ -77,6 +77,7 @@ export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
   activeTab = "character";
   actionTab = "encounter";
   jutsuTab = "powers";
+  stowedWeaponsOpen = false;
   static DEFAULT_OPTIONS = {
     classes: ["sns-sheet-app"], position: { width: 780, height: 820 },window:{resizable:true},
     form: { submitOnChange: true, closeOnSubmit: false },
@@ -102,7 +103,6 @@ export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
       toggleContainer:ShinobiSheet.toggleContainer,ejectFromContainer:ShinobiSheet.ejectFromContainer,
       editMoney:ShinobiSheet.editMoney,addRyo:ShinobiSheet.addRyo,removeRyo:ShinobiSheet.removeRyo,
       sellItem:ShinobiSheet.sellItem,sellAllTreasure:ShinobiSheet.sellAllTreasure,
-      toggleHideStowed:ShinobiSheet.toggleHideStowed,
       removeEntry:ShinobiSheet.removeEntry,toggleEquipped:ShinobiSheet.toggleEquipped,
       ...OPTIONAL_SHEET_ACTIONS
     }
@@ -143,7 +143,7 @@ export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
   static PARTS = { sheet: {scrollable:["", ".panels"], template: ROOT + "/templates/sheet.hbs", templates: partials } };
   async close(options={}){if(!options.force&&this.isEditable&&this.element?.isConnected)await this.submit();return super.close(options);}
   async _prepareContext(options) {
-    const context={ ...await super._prepareContext(options), ...sheetView(this.actor, { activeTab: this.activeTab,actionTab:this.actionTab,jutsuTab:this.jutsuTab, isGM: game.user.isGM, editable: this.isEditable }) };
+    const context={ ...await super._prepareContext(options), ...sheetView(this.actor, { activeTab: this.activeTab,actionTab:this.actionTab,jutsuTab:this.jutsuTab, isGM: game.user.isGM, editable: this.isEditable,stowedWeaponsOpen:this.stowedWeaponsOpen }) };
     if(this.activeTab==='crafting'){
       const lib=await loadCanonicalLibrary().catch(()=>null);
       const ryoriPack=game.packs?.get('sns-v14-dev.ryori');
@@ -152,9 +152,10 @@ export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
       context.craftCatalogTab=this.craftCatalogTab||'ryori';
       context.craftSearch=this.craftSearch||'';
     }
+    const enrichBio = !this.options.classes?.includes?.('sns-v2-app') || this.activeTab === 'bio';
     context.biography=await Promise.all(context.biography.map(async row=>{
       const editorValue=foundry.utils.cleanHTML(biographyMarkup(row.value));
-      return {...row,editorValue,html:await foundry.applications.ux.TextEditor.enrichHTML(editorValue,{secrets:false,relativeTo:this.actor})};
+      return {...row,editorValue,html:enrichBio?await foundry.applications.ux.TextEditor.enrichHTML(editorValue,{secrets:false,relativeTo:this.actor}):''};
     }));
     this.biographyBaseline=Object.fromEntries(context.biography.map(row=>[row.key,row.editorValue]));
     return context;
@@ -182,6 +183,10 @@ export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
     await super._onRender(context,options);
     mountTraitPicker(this.element,this.actor);
     bindInlineExpansions(this.element);
+    const stowed=this.element.querySelector('[data-stowed-weapons]');
+    stowed?.addEventListener('toggle',()=>{
+      if(stowed.isConnected)this.stowedWeaponsOpen=stowed.open;
+    });
     bindJutsuFilters(this.element);
     this.element.querySelectorAll('.bio-pane prose-mirror').forEach(editor=>{
       const label=editor.getAttribute('aria-label'),button=editor.querySelector('button.toggle');
@@ -400,7 +405,32 @@ export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
     const yes=await DialogV2.confirm({window:{title:'Remover registro'},content:'<p>Remover '+escapeHtml(item.name)+' desta ficha?</p>'});
     if(yes&&this.isEditable)await item.delete();
   }
-  static async toggleEquipped(event,target){if(!this.isEditable)return;const item=this.actor.items.get(target.dataset.itemId);if(item)await item.update({'system.equipped':!item.system.equipped});}
+  static async toggleEquipped(event,target){
+    if(!this.isEditable)return;
+    const item=this.actor.items.get(target.dataset.itemId);
+    if(!item)return;
+    const inActions=target.hasAttribute('data-action-equip');
+    if(!inActions)return item.update({'system.equipped':!item.system.equipped});
+    if(item.type!=='weapon'||target.disabled)return;
+    const equip=target.dataset.actionEquip==='sacar';
+    if(item.system.equipped===equip||equip&&item.system.quantity<=0)return;
+    this.stowedWeaponsOpen=Boolean(this.element.querySelector('[data-stowed-weapons]')?.open);
+    target.disabled=true;
+    try{
+      await item.update({'system.equipped':equip});
+      if(item.system.equipped!==equip||this.activeTab!=='actions'||this.actionTab!=='encounter')return;
+      await this.render({force:true});
+      const next=this.element.querySelector(`[data-action-equip][data-item-id="${CSS.escape(item.id)}"]`);
+      const focus=equip||this.stowedWeaponsOpen?next:null;
+      (focus??this.element.querySelector('[data-stowed-weapons] > summary')??next)?.focus({preventScroll:true});
+    }catch(e){ui.notifications.warn(e.message);}
+    finally{
+      if(target.isConnected){
+        target.disabled=false;
+        target.focus({preventScroll:true});
+      }
+    }
+  }
   static async editEntry(event,target){
     const item=this.actor.items.get(target.dataset.itemId);
     if(!item)return;
@@ -412,11 +442,6 @@ export class ShinobiSheet extends SnsHandlebarsApplicationMixin(ActorSheetV2) {
     if(item)await item.update({"system.quantity":Math.max(0,item.system.quantity+Number(target.dataset.delta))});
   }
   static async browseEntries(event,target){await new SnsCatalog({actor:this.actor,category:target.dataset.category??'',powerId:target.dataset.powerId??''}).render({force:true});}
-  static async toggleHideStowed(){
-    if(!this.isEditable)return;
-    const cur=Boolean(this.actor.flags?.['sns-v14-dev']?.hideStowed);
-    await this.actor.setFlag('sns-v14-dev','hideStowed',!cur);
-  }
   static async _promptAdjustRyo(mode='add'){
     if(!this.isEditable)return;
     const isAdd=mode==='add';

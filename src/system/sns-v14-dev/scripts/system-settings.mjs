@@ -3,6 +3,8 @@ import {OPTIONAL_SOURCES,sourceEnabled,optionalPackOwnership} from '../data/opti
 import {OPTIONAL_RULE_GROUPS,OPTIONAL_RULES,ACCELERATED_RECOVERY_PROFILES,ruleEnabled,ruleValue,detectRuleConflicts} from '../data/optional-rules.mjs';
 import {isProcessor} from './processor-authority.mjs';
 import {CURRENT_SCHEMA_VERSION,runWorldMigrations} from './module/migration/runner.mjs';
+import {V2_MODES,V2_COUNTRIES,getClientV2Prefs,setClientV2Prefs} from './v2/theme.mjs';
+import {applyV2GlobalChrome,rerenderOpenV2Sheets} from './v2/chrome.mjs';
 
 const ns='sns-v14-dev';
 
@@ -47,6 +49,10 @@ export class SnsSystemSettings extends SnsHandlebarsApplicationMixin(foundry.app
    showPartyStats:game.settings.get(ns,'showPartyStats')!==false,
    animation:game.settings.get(ns,'vitalityAnimation'),
    dialogs:game.user.getFlag(ns,'showCheckDialogs')!==false,
+   v2Prefs:getClientV2Prefs(),
+   v2GlobalChromeDefault:(()=>{try{return game.settings.get(ns,'v2GlobalChromeDefault')===true;}catch{return false;}})(),
+   v2Modes:Object.values(V2_MODES).map(m=>({...m,selected:m.id===getClientV2Prefs().mode})),
+   v2Countries:Object.values(V2_COUNTRIES).map(c=>({...c,selected:c.id===getClientV2Prefs().country})),
    worldSchemaVersion,
    currentSchemaVersion:CURRENT_SCHEMA_VERSION,
    migrationPending:worldSchemaVersion<CURRENT_SCHEMA_VERSION,
@@ -117,9 +123,16 @@ export class SnsSystemSettings extends SnsHandlebarsApplicationMixin(foundry.app
    if(value('showPartyStats')!==(game.settings.get(ns,'showPartyStats')!==false))await game.settings.set(ns,'showPartyStats',value('showPartyStats'));
    const flow=form.elements.namedItem('defenseFlowMode')?.value;
    if(['pre-roll','post-roll'].includes(flow)&&flow!==game.settings.get(ns,'defenseFlowMode'))await game.settings.set(ns,'defenseFlowMode',flow);
+   if(form.elements.namedItem('v2GlobalChromeDefault')&&value('v2GlobalChromeDefault')!==(game.settings.get(ns,'v2GlobalChromeDefault')===true))await game.settings.set(ns,'v2GlobalChromeDefault',value('v2GlobalChromeDefault'));
   }
   await game.settings.set(ns,'vitalityAnimation',value('vitalityAnimation'));
   if(value('showCheckDialogs')!==(game.user.getFlag(ns,'showCheckDialogs')!==false))await game.user.setFlag(ns,'showCheckDialogs',value('showCheckDialogs'));
+  const v2Mode=form.elements.namedItem('v2ThemeMode')?.value;
+  const v2Country=form.elements.namedItem('v2ThemeCountry')?.value;
+  const v2Global=form.elements.namedItem('v2GlobalChrome')?.checked===true;
+  await setClientV2Prefs({mode:v2Mode,country:v2Country,globalChrome:v2Global});
+  applyV2GlobalChrome();
+  rerenderOpenV2Sheets();
   if(game.user.isGM)await reconcileOptionalPacks();
   await this.close();
   if(reload)await foundry.applications.settings.SettingsConfig.reloadConfirm({world:true});
@@ -174,6 +187,11 @@ export function installSystemSettingsHooks(){
   game.settings.register(ns,'gobiVaporRevision',{name:'Gobi: Aceleração-Vapor revisada',hint:'AGI +1/+2/+3 nos níveis 6/7/8. Desativada: regra original do Livro de Hijutsus.',scope:'world',config:true,type:Boolean,default:false,requiresReload:true});
   game.settings.register(ns,'defenseFlowMode',{name:'Fluxo de defesa em ataques',hint:'Pré-rolagem (SNS): declara defesa antes do dado. Pós-rolagem (PF2e): rola direto contra Esquiva fixa e oferece reações no card.',scope:'world',config:true,type:String,choices:{'pre-roll':'Pré-rolagem (regra do livro)','post-roll':'Pós-rolagem ágil (estilo PF2e)'},default:'pre-roll'});
   game.settings.register(ns,'vitalityAnimation',{name:'Números de dano e cura nos tokens',hint:'Mostra a variação de Vitalidade sobre os tokens visíveis. Preferência deste navegador.',scope:'client',config:true,type:Boolean,default:true});
+  game.settings.register(ns,'v2ThemeMode',{name:'Ficha V2 · Aparência',hint:'Modo claro (pergaminho) ou escuro (tinta noturna) para este navegador.',scope:'client',config:true,type:String,choices:Object.fromEntries(Object.values(V2_MODES).map(m=>[m.id,m.label])),default:'light',onChange:()=>{applyV2GlobalChrome();rerenderOpenV2Sheets();}});
+  game.settings.register(ns,'v2ThemeCountry',{name:'Ficha V2 · País / Vila',hint:'Paleta regional das fichas V2 neste navegador (ou automático pela vila de origem).',scope:'client',config:true,type:String,choices:Object.fromEntries(Object.values(V2_COUNTRIES).map(c=>[c.id,c.label])),default:'auto',onChange:()=>{applyV2GlobalChrome();rerenderOpenV2Sheets();}});
+  game.settings.register(ns,'v2GlobalChromeDefault',{name:'Tema Shinobi no Foundry (padrão do mundo)',hint:'Ativa por padrão o tema Shinobi completo (chat, rolagens, sidebar, hotbar e janelas) para quem ainda não definiu preferência local.',scope:'world',config:true,type:Boolean,default:false,onChange:()=>{applyV2GlobalChrome();rerenderOpenV2Sheets();}});
+  game.settings.register(ns,'v2GlobalChromeExplicit',{name:'Preferência local explícita do tema global V2',scope:'client',config:false,type:Boolean,default:false});
+  game.settings.register(ns,'v2GlobalChrome',{name:'Tema Shinobi no Foundry (diálogos, chat, rolagens e HUD)',hint:'Estende o estilo Shinobi da Ficha V2 para todo o Foundry (chat, rolagens hanko, sidebar, hotbar, controles, diálogos e HUD) neste navegador.',scope:'client',config:true,type:Boolean,default:false,onChange:()=>{applyV2GlobalChrome();rerenderOpenV2Sheets();}});
  });
  Hooks.on('snsProcessorReady',()=>reconcileOptionalPacks().catch(console.error));
  Hooks.on('renderCompendiumDirectory',hideDisabledSourcePacks);

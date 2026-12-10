@@ -3,6 +3,20 @@ import {EQUIPMENT_DEFINITIONS} from '../data/equipment-definitions.mjs';
 import {itemRuleId,requirementsFor} from './item-requirements.mjs';
 import {effectiveRuleItem} from './jutsu-rule-text.mjs';
 const labels={for:'Força',des:'Destreza',vig:'Vigor'};
+const equipmentLabels={
+ weapon:[['Guardada','Sacar','fa-hand-fist'],['Sacada','Guardar','fa-box-archive']],
+ armor:[['Retirada','Vestir','fa-shirt'],['Vestida','Retirar','fa-box-archive']],
+ shield:[['Guardado','Empunhar','fa-shield-halved'],['Empunhado','Guardar','fa-box-archive']],
+ equipment:[['Desequipado','Equipar','fa-hand-fist'],['Equipado','Desequipar','fa-box-archive']]
+};
+
+export function equipmentControl(item){
+ const options=equipmentLabels[item.type];
+ if(!options)return null;
+ const [status,action,icon]=options[Number(Boolean(item.system.equipped))];
+ return {status,action,icon};
+}
+
 export const equipmentAcuity=item=>EQUIPMENT_DEFINITIONS[item?.system?.contentId]?.acuity;
 export function weaponTraining(item,system,ownedItems=[]){
  const id=item?.system?.contentId,definition=EQUIPMENT_DEFINITIONS[id];

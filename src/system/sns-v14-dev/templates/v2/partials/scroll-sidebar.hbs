@@ -1,0 +1,192 @@
+<aside class="sns-v2-scroll" aria-label="Pergaminho de recursos e combate">
+  <div class="sns-v2-scroll-body">
+    <div class="sns-v2-bandana-anchor" title="{{#if v2Theme.village.label}}{{v2Theme.village.label}}{{else}}Vila de origem desconhecida ou em branco{{/if}}">
+      {{#if (snsIsTab v2Theme.village.plateKind "konoha-photo")}}
+        <span class="sns-v2-bandana sns-v2-bandana-folha" role="img" aria-label="{{v2Theme.village.label}}"></span>
+      {{else}}{{#if (snsIsTab v2Theme.village.plateKind "sprite")}}
+        <span class="sns-v2-bandana sns-v2-bandana-lisa" role="img" aria-label="{{v2Theme.village.label}}">
+          <span class="sns-v2-insignia {{v2Theme.village.spriteClass}}" aria-hidden="true"></span>
+        </span>
+      {{else}}{{#if (snsIsTab v2Theme.village.plateKind "svg")}}
+        <span class="sns-v2-bandana sns-v2-bandana-lisa" role="img" aria-label="{{v2Theme.village.label}}">
+          <svg class="sns-v2-svg-insignia" viewBox="0 0 40 32" aria-hidden="true">
+            <path d="{{v2Theme.village.svgPath}}"/>
+          </svg>
+        </span>
+      {{else}}
+        <span class="sns-v2-bandana sns-v2-bandana-lisa" role="img" aria-label="Placa lisa sem gravação de vila"></span>
+      {{/if}}{{/if}}{{/if}}
+    </div>
+
+    <p class="sns-v2-village-caption">
+      {{#if v2Theme.village.label}}{{v2Theme.village.label}}{{else}}Vila não registrada{{/if}}
+    </p>
+
+    <div class="sns-v2-scroll-divider" aria-hidden="true"></div>
+
+    <section class="sns-v2-vitals-pair" aria-label="Recursos de combate">
+      <div class="sns-v2-vital-col is-vitality">
+        <span class="sns-v2-res-title">Vitalidade</span>
+        <div class="sns-v2-res-readout" data-tooltip="Vitalidade atual · Aceita número ou +5 / −5">
+          <input aria-label="Vitalidade atual" name="system.resources.vitality.value" type="text" inputmode="numeric" data-allow-delta="true" value="{{vitality}}" placeholder="—" {{#unless editable}}disabled{{/unless}}>
+          <span class="sns-v2-res-max">/ {{d.vitalityMax}}</span>
+        </div>
+        <div class="sns-v2-angled-meter {{#unless vitalityMeter.known}}is-unknown{{/unless}}" role="meter" aria-label="Vitalidade" aria-valuemin="0" aria-valuemax="{{d.vitalityMax}}" aria-valuenow="{{vitalityMeter.value}}">
+          <span class="sns-v2-angled-fill is-vitality {{vitalityMeter.cssClass}}" style="width:{{vitalityMeter.percent}}%"></span>
+        </div>
+        <div class="sns-v2-vital-foot">
+          <label class="sns-v2-temp-field" data-tooltip="Vitalidade temporária · Aceita +X / −X">
+            <span>Temporária</span>
+            <input aria-label="Vitalidade temporária" name="system.resources.vitality.temp" type="text" inputmode="numeric" data-allow-delta="true" value="{{source.resources.vitality.temp}}" placeholder="0" {{#unless editable}}disabled{{/unless}}>
+          </label>
+        </div>
+      </div>
+
+      <div class="sns-v2-vital-col is-chakra">
+        <span class="sns-v2-res-title">Chakra</span>
+        <div class="sns-v2-res-readout" data-tooltip="Chakra atual · Aceita número ou +2 / −2">
+          <input aria-label="Chakra atual" name="system.resources.chakra.value" type="text" inputmode="numeric" data-allow-delta="true" value="{{chakra}}" placeholder="—" {{#unless editable}}disabled{{/unless}}>
+          <span class="sns-v2-res-max">/ {{d.chakraMax}}</span>
+        </div>
+        <div class="sns-v2-angled-meter is-chakra {{#unless chakraMeter.known}}is-unknown{{/unless}}" role="meter" aria-label="Chakra" aria-valuemin="0" aria-valuemax="{{d.chakraMax}}" aria-valuenow="{{chakraMeter.value}}">
+          <span class="sns-v2-angled-fill is-chakra {{chakraMeter.cssClass}}" style="width:{{chakraMeter.percent}}%"></span>
+        </div>
+        <div class="sns-v2-vital-foot sns-v2-rest-row">
+          {{#if editable}}
+            <button type="button" class="sns-v2-rest-btn" data-action="restActor" title="Descanso completo · 8 horas: recuperar Vitalidade e Chakra e encerrar efeitos de curta duração" aria-label="Descansar">
+              <i class="fa-solid fa-bed" aria-hidden="true"></i>
+            </button>
+            {{#if optionalFlags.acceleratedRecovery}}
+            <button type="button" class="sns-v2-link-action" data-action="sceneRecovery" title="Recuperação Acelerada por troca de cena">Cena</button>
+            {{/if}}
+          {{/if}}
+        </div>
+      </div>
+    </section>
+
+    {{#each d.resourceEffects}}
+    <p class="sns-v2-transplant-note">
+      <button type="button" class="sns-v2-link-action" data-action="editEntry" data-item-id="{{sourceId}}">Transplante: {{@root.d.chakraBaseMax}} → {{@root.d.chakraMax}}</button>
+    </p>
+    {{/each}}
+
+    <div class="sns-v2-scroll-divider" aria-hidden="true"></div>
+
+    <section class="sns-v2-tactics-list" aria-label="Iniciativa e Esquiva fixa">
+      <div class="sns-v2-tactic-line">
+        <span class="sns-v2-tactic-key">Iniciativa</span>
+        <button type="button" class="sns-v2-init-roll" data-action="rollTest" data-roll="initiative" title="Rolar Iniciativa (1d8 + {{d.initiative}})" aria-label="Rolar Iniciativa 1d8 + {{d.initiative}}" {{#unless editable}}disabled{{/unless}}>
+          1d8 + {{d.initiative}}
+        </button>
+      </div>
+      <div class="sns-v2-tactic-line">
+        <span class="sns-v2-tactic-key">Esquiva fixa</span>
+        <strong class="sns-v2-tactic-num" title="Reação de esquiva fixa: 9 + precisão de Esquiva">{{d.fixedDodge}}</strong>
+      </div>
+      <div class="sns-v2-scroll-speed" title="Andar {{d.movement}} m · Salto máximo {{d.jumpMax}} m{{#if hasMovementAvailable}} · Salto disponível {{d.jump}} m{{/if}}">
+        <div class="sns-v2-tactic-line">
+          <span class="sns-v2-tactic-key">Deslocamento</span>
+          <strong class="sns-v2-tactic-num">{{d.movement}} m <small class="sns-v2-jump-muted">· {{d.jumpMax}} m</small></strong>
+        </div>
+        <div class="sns-v2-scroll-speed-sub">
+          <span>Disp.</span>
+          <span class="sns-v2-scroll-speed-edit">
+            <input name="system.movement.available" type="number" step="1" min="0" data-dtype="Number" value="{{movementAvailable}}" placeholder="—" aria-label="Disponível neste movimento" {{#unless editable}}disabled{{/unless}}> m
+            {{#if editable}}
+            <button type="button" class="sns-v2-tiny-btn" data-action="resetMovement" title="Restaurar deslocamento completo para este turno" aria-label="Restaurar deslocamento"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+            <button type="button" class="sns-v2-tiny-btn" data-action="editAuxiliary" title="Editar ajustes de deslocamento e iniciativa" aria-label="Ajustes de deslocamento"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
+            {{/if}}
+          </span>
+        </div>
+      </div>
+      {{#if hardness}}
+      <div class="sns-v2-tactic-line">
+        <span class="sns-v2-tactic-key">Dureza</span>
+        <strong class="sns-v2-tactic-num" title="{{hardnessSource}}">{{hardness}}</strong>
+      </div>
+      {{/if}}
+      {{#if heroicAction.enabled}}
+      <div class="sns-v2-heroic-bar">
+        {{#if editable}}
+        <button type="button" class="sns-v2-mini-chip" data-action="declareHeroicAction" {{#if heroicAction.used}}disabled title="Já usada nesta sessão por {{heroicAction.state.byName}}"{{else}}title="Declarar Ação Heróica (1×/sessão)"{{/if}}>
+          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Heróica: {{#if heroicAction.used}}Usada{{else}}1×{{/if}}
+        </button>
+        {{/if}}
+        {{#if isGM}}{{#if heroicAction.used}}
+        <button type="button" class="sns-v2-mini-chip" data-action="resetHeroicAction" title="Reiniciar Ação Heróica da sessão (Mestre)">
+          <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Resetar
+        </button>
+        {{/if}}{{/if}}
+      </div>
+      {{/if}}
+    </section>
+
+    <section class="sns-v2-combat-scroll" aria-label="Habilidades de combate">
+      <div class="sns-v2-brush-banner">
+        <h2>Habilidades de combate</h2>
+        {{#if editable}}
+        <button type="button" class="sns-v2-banner-edit" data-action="editCombat" aria-label="Editar habilidades de combate" title="Ajustes de combate">
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+        </button>
+        {{/if}}
+      </div>
+
+      <dl class="sns-v2-combat-leaders">
+        {{#each combat}}
+        <div class="sns-v2-combat-item">
+          <dt>
+            {{#if fixed}}
+              <span class="sns-v2-combat-static" title="Normal {{normal}} · {{modifier.origin}} {{modifier.value}}">{{label}}</span>
+            {{else}}
+              <button type="button" class="sns-v2-combat-roll" data-action="rollTest" data-roll="{{key}}" aria-label="{{label}}: precisão {{signedPrecision}}" title="Normal {{normal}} · {{modifier.origin}} {{modifier.value}}" {{#unless @root.editable}}disabled{{/unless}}>{{label}}</button>
+            {{/if}}
+          </dt>
+          <span class="sns-v2-leader-dots" aria-hidden="true"></span>
+          <dd>{{signedPrecision}}</dd>
+        </div>
+        {{/each}}
+      </dl>
+    </section>
+
+    <details class="sns-v2-defenses-drawer">
+      <summary><span>Defesas</span></summary>
+      <div class="sns-v2-defenses-content">
+        {{#each defenseGroups}}
+        <div class="sns-v2-defense-group">
+          <div class="sns-v2-defense-head">
+            <span>{{label}}</span>
+            {{#if @root.editable}}
+            <button type="button" class="sns-v2-icon-tiny" data-action="editDefenses" data-category="{{category}}" aria-label="Editar {{label}}" title="Editar {{label}}">
+              <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+            </button>
+            {{/if}}
+          </div>
+          <div class="sns-v2-defense-tags">
+            {{#each entries}}
+              <span class="sns-v2-tag" title="{{note}}">{{name}}{{#if hasValue}} {{displayValue}}{{/if}}</span>
+            {{else}}
+              <small class="sns-v2-quiet-dash">—</small>
+            {{/each}}
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </details>
+
+    <section class="sns-v2-states-block" aria-label="Estados ativos">
+      {{#if hasActiveConditions}}
+      <div class="sns-v2-state-list">
+        {{#each sidebarConditions}}
+        <button type="button" class="sns-v2-state-pill" {{#if id}}data-action="editEntry" data-item-id="{{id}}"{{/if}} title="{{name}}{{#if durationText}} · {{durationText}}{{/if}}">
+          <img src="{{img}}" alt="">
+          <span>{{name}}</span>
+          {{#if durationText}}<small>{{durationText}}</small>{{/if}}
+        </button>
+        {{/each}}
+      </div>
+      {{else}}
+      <p class="sns-v2-quiet-note">Nenhum estado ativo</p>
+      {{/if}}
+    </section>
+  </div>
+</aside>

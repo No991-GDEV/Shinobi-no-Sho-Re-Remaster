@@ -1,0 +1,300 @@
+<div class="sns-sheet sns-v2-sheet sns-v2-item-shell document-shell pf-item-form" data-v2-mode="{{v2Theme.mode}}" data-v2-country="{{v2Theme.country}}">
+  <header class="sns-v2-item-header sheet-header">
+    <div class="sns-v2-item-art item-image framed">
+      <img src="{{displayImage}}" alt="{{item.name}}" {{#if editable}}data-edit="img" data-action="editImage" title="Alterar imagem"{{/if}}>
+    </div>
+    <div class="sns-v2-item-head-meta details">
+      <div class="sns-v2-item-topstrip">
+        <div class="sns-v2-eyebrow-row">
+          <span class="sns-v2-doc-type">{{profile.label}}</span>
+          {{#if showLevel}}
+          <label class="sns-v2-level-seal">
+            <span>{{levelLabel}}</span>
+            <input name="system.level" type="number" value="{{source.level}}" min="0" step="1" aria-label="Nível" {{#unless editable}}disabled{{/unless}}>
+          </label>
+          {{/if}}
+        </div>
+      </div>
+      <div class="sns-item-title-row">
+        <input class="sns-v2-item-title" name="name" type="text" value="{{item.name}}" aria-label="Nome" {{#unless editable}}disabled{{/unless}}>
+      </div>
+      <div class="sns-v2-item-traits tags paizo-style">
+        {{#if showKindTag}}<span class="sns-tag kind-tag">{{profile.label}}</span>{{/if}}
+        <div data-trait-picker></div>
+      </div>
+    </div>
+  </header>
+
+  {{#if jutsuHighlights}}
+  <section class="sns-v2-jutsu-banner {{jutsuHighlights.tone.cssClass}}" aria-label="Parâmetros principais do jutsu">
+    <div class="sns-v2-jutsu-stat is-cost">
+      <small><i class="fa-solid fa-droplet" aria-hidden="true"></i> Custo</small>
+      <strong>{{jutsuHighlights.chakraCost}}</strong>
+    </div>
+    <div class="sns-v2-jutsu-stat is-exec">
+      <small>{{#if jutsuHighlights.glyph}}<span class="sns-action-glyph {{jutsuHighlights.glyph.cssClass}}">{{jutsuHighlights.glyph.symbol}}</span>{{/if}} Execução</small>
+      <strong>{{jutsuHighlights.action}}</strong>
+    </div>
+    <div class="sns-v2-jutsu-stat is-range">
+      <small><i class="fa-solid fa-ruler-horizontal" aria-hidden="true"></i> Alcance</small>
+      <strong>{{jutsuHighlights.range}}</strong>
+    </div>
+    {{#if jutsuHighlights.duration}}
+    <div class="sns-v2-jutsu-stat">
+      <small><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Duração</small>
+      <strong>{{jutsuHighlights.duration}}</strong>
+    </div>
+    {{/if}}
+    {{#if jutsuHighlights.damage}}
+    <div class="sns-v2-jutsu-stat is-db">
+      <small><i class="fa-solid fa-burst" aria-hidden="true"></i> Dano / DB</small>
+      <strong>{{jutsuHighlights.damage}}</strong>
+    </div>
+    {{/if}}
+  </section>
+  {{/if}}
+
+  <nav class="sns-v2-tabs sheet-tabs" aria-label="Abas do item">
+    {{#if showSidebar}}<div class="sns-v2-sidebar-pill sidebar-summary">{{sidebarTitle}}</div>{{/if}}
+    <div class="tabs sns-v2-tabs-row">
+      {{#each tabs}}
+      <button type="button" data-action="documentTab" data-tab="{{id}}" class="sns-v2-tab {{#if active}}active{{/if}}">{{label}}</button>
+      {{/each}}
+    </div>
+  </nav>
+
+  <div class="sns-v2-item-layout sheet-content {{#unless showSidebar}}is-single-col{{/unless}}">
+    {{#if showSidebar}}
+    <aside class="sns-v2-item-sidebar sidebar" aria-label="Resumo lateral e controles">
+      {{#if showSidebarActions}}
+      <div class="sns-v2-item-exemplar sns-item-sidebar-actions">
+        {{#if equipmentControl}}
+        <div class="sns-v2-exemplar-box sns-item-equipment">
+          <div class="sns-v2-exemplar-status">
+            <small>Estado atual</small>
+            <strong>{{equipmentControl.status}}</strong>
+          </div>
+          {{#if editable}}
+          <button type="button" class="sns-v2-btn-roll sns-share-item" data-action="toggleEquipment" data-equipped="{{#if source.equipped}}false{{else}}true{{/if}}">
+            <i class="fa-solid {{equipmentControl.icon}}" aria-hidden="true"></i> {{equipmentControl.action}}
+          </button>
+          {{/if}}
+        </div>
+        {{/if}}
+
+        {{#if isConsumable}}
+        <div class="sns-v2-exemplar-box is-consumable">
+          <div class="sns-v2-exemplar-status">
+            <small>Quantidade</small>
+            <div class="sns-v2-qty-stepper">
+              {{#if editable}}<button type="button" data-action="adjustQuantity" data-delta="-1" aria-label="Diminuir quantidade">−</button>{{/if}}
+              <strong>×{{quantityCount}}</strong>
+              {{#if editable}}<button type="button" data-action="adjustQuantity" data-delta="1" aria-label="Aumentar quantidade">+</button>{{/if}}
+            </div>
+          </div>
+          {{#if hasActor}}
+          <button type="button" class="sns-v2-btn-roll sns-v2-use-consumable" data-action="consumeItem" {{#unless canUseConsumable}}disabled{{/unless}}>
+            <i class="fa-solid fa-flask" aria-hidden="true"></i> Usar (×{{quantityCount}})
+          </button>
+          {{/if}}
+          {{#if showConsumableEmptyHint}}<small class="sns-v2-quiet-note">Sem unidades disponíveis.</small>{{/if}}
+        </div>
+        {{/if}}
+
+        {{#if canCastJutsu}}
+        <button type="button" class="sns-v2-btn-roll sns-cast-item" data-action="castJutsu">
+          <span class="sns-v2-orn-seal" aria-hidden="true"></span> Usar jutsu
+        </button>
+        {{/if}}
+
+        {{#if canChooseAcuity}}{{#if editable}}
+        <button type="button" class="sns-v2-btn-aux sns-share-item" data-action="toggleAcuity">
+          <i class="fa-solid fa-hand-fist" aria-hidden="true"></i> {{#if usesAcuity}}Usar Força{{else}}Usar Destreza · Acuidade{{/if}}
+        </button>
+        {{/if}}{{/if}}
+
+        {{#if hasActor}}
+        <button type="button" class="sns-v2-btn-aux sns-share-item" data-action="shareItem">
+          <i class="fa-solid fa-message" aria-hidden="true"></i> Enviar ao chat
+        </button>
+        {{/if}}
+      </div>
+      {{/if}}
+
+      {{#if profile.physical}}
+      <div class="sns-v2-inventory-fields inventory-details">
+        <label class="form-group quantity">Quantidade<input name="system.quantity" type="number" value="{{source.quantity}}" min="0" step="1" {{#unless editable}}disabled{{/unless}}></label>
+        {{#each sidebarFields}}<label class="form-group">{{label}}<input name="{{path}}" value="{{value}}" {{#if numeric}}type="number" step="1" data-nullable placeholder="—"{{/if}} {{#unless @root.editable}}disabled{{/unless}}></label>{{/each}}
+        <label class="form-group">Compart.<input aria-label="Compartimentos" name="system.compartments" type="number" min="0" step="1" data-nullable value="{{source.compartments}}" placeholder="—" {{#unless editable}}disabled{{/unless}}></label>
+      </div>
+      {{else}}
+        {{#if sidebarFacts.length}}
+        <dl class="sns-v2-item-facts sns-item-sidebar-facts">
+          {{#each sidebarFacts}}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{{/each}}
+        </dl>
+        {{/if}}
+      {{/if}}
+    </aside>
+    {{/if}}
+
+    <main class="sns-v2-item-body sheet-body document-panel">
+      {{#if description}}
+      <section class="tab description active sns-v2-reading-area">
+        {{#if optionalSourceLabel}}<p class="hint"><strong>{{optionalSourceLabel}}</strong> · Modalidades, custos e requisitos próprios desta expansão.</p>{{/if}}
+        {{#if reading.hasValues}}
+        <section class="sns-jutsu-facts sns-v2-jutsu-table-card" aria-label="Resumo do jutsu">
+          <header>
+            <h3>Técnica Registrada</h3>
+            {{#if readingLevels}}<label>Nível <select name="readingLevel" data-reading-level>{{#each readingLevels}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}</select></label>{{/if}}
+          </header>
+          <dl>{{#each reading.rows}}<div><dt>{{label}}</dt><dd>{{#if long}}<details><summary>Ver descrição</summary><p>{{value}}</p></details>{{else}}{{value}}{{/if}}{{#if formula}}<small>{{formula}}</small>{{/if}}</dd></div>{{/each}}</dl>
+        </section>
+        {{/if}}
+        {{#if bookVariant}}<p class="book-variant"><strong>Opção:</strong> {{bookVariant}}</p>{{/if}}
+        {{#if canEditDescription}}<button type="button" class="sns-edit-description sns-v2-btn-aux" data-action="editDescription"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {{#if emptyDescription}}Escrever descrição{{else}}Editar descrição{{/if}}</button>{{/if}}
+        <div class="sns-v2-prose-wrap">
+          <prose-mirror name="system.description" document-uuid="{{item.uuid}}" value="{{source.description}}" toggled {{#unless canEditDescription}}disabled{{/unless}}>{{{descriptionHTML}}}</prose-mirror>
+        </div>
+        {{#each reading.related}}<section class="sns-related-rule"><h3>{{name}}</h3><div class="sns-v2-prose-wrap">{{{html}}}</div><small>{{source.id}} · {{source.pages}}</small></section>{{/each}}
+        {{#if showPersonalNotes}}<section class="personal-item-notes"><label>{{#if isJutsu}}Orientações da técnica{{else}}Notas deste exemplar{{/if}}<textarea name="system.personalNotes" rows="3" placeholder="Aparência, onde está guardado ou outras anotações pessoais" {{#unless editable}}disabled{{/unless}}>{{source.personalNotes}}</textarea></label>{{#if bookName}}<small>Definição: {{bookName}}</small>{{/if}}</section>{{/if}}
+        {{#each narrativeNotes}}<section class="narrative-note"><h4>{{label}}</h4><p>{{text}}</p></section>{{/each}}
+      </section>
+      {{/if}}
+
+      {{#if details}}
+      <section class="tab details active sns-details-pane">
+        <fieldset class="basics sns-details-card">
+          <legend>{{profile.label}}</legend>
+          <label class="form-group">Grupo na ficha<select name="system.category" {{#unless editable}}disabled{{/unless}}>{{#each categories}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          {{#each fields}}<label class="form-group">{{label}}{{#if readonly}}<output title="Definido pela regra; editável pelo mestre.">{{value}}</output>{{else}}{{#if select}}<select name="{{path}}" {{#unless @root.editable}}disabled{{/unless}}>{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}{{#if powerLink}}<select name="{{path}}" aria-label="Poder vinculado" {{#unless @root.editable}}disabled{{/unless}}>{{#each powerOptions}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>{{else}}<input name="{{path}}" value="{{value}}" {{#if numeric}}type="number" step="1" data-nullable placeholder="—"{{/if}} {{#unless @root.editable}}disabled{{/unless}}>{{/if}}{{/if}}{{/if}}</label>{{/each}}
+        </fieldset>
+        {{#if choiceUsesRecordedPrecision}}<p class="choice-precision-note">Bônus incluído na precisão da ficha.</p>{{/if}}
+        <fieldset class="publication sns-details-card">
+          <legend>Publicação</legend>
+          <label>Título<input name="system.source.id" value="{{source.source.id}}" {{#unless editable}}disabled{{/unless}}></label>
+          <div class="publication-row">
+            <label>Edição<input name="system.source.edition" value="{{source.source.edition}}" {{#unless editable}}disabled{{/unless}}></label>
+            <label>Páginas<input name="system.source.pages" value="{{source.source.pages}}" {{#unless editable}}disabled{{/unless}}></label>
+          </div>
+        </fieldset>
+      </section>
+      {{/if}}
+
+      {{#if rulesTab}}
+      <section class="tab rules active sns-rules-pane">
+        <div class="nerd-details">
+          <div class="form-group">
+            <label><span>UUID</span></label>
+            <div class="form-fields"><input type="text" value="{{item.uuid}}" readonly></div>
+            <div class="item-controls"><button type="button" class="inline-control pf-icon-btn" data-action="copyUuid" data-clipboard="{{item.uuid}}" title="Copiar UUID" aria-label="Copiar UUID"><i class="fa-solid fa-clipboard" aria-hidden="true"></i></button></div>
+          </div>
+          {{#if source.contentId}}
+          <div class="form-group">
+            <label><span>Slug / ID</span></label>
+            <div class="form-fields"><input type="text" value="{{source.contentId}}" readonly></div>
+            <div class="item-controls"><button type="button" class="inline-control pf-icon-btn" data-action="copyUuid" data-clipboard="{{source.contentId}}" title="Copiar Slug" aria-label="Copiar Slug"><i class="fa-solid fa-clipboard" aria-hidden="true"></i></button></div>
+          </div>
+          {{/if}}
+        </div>
+        {{#if hasRulesToolbar}}
+        <div class="item-mechanics-toolbar">
+          {{#if canCastJutsu}}<button type="button" data-action="castJutsu"><span class="sns-v2-orn-seal" aria-hidden="true"></span> Usar jutsu</button>{{/if}}
+          {{#if isJutsu}}{{#if hasActor}}{{#if editable}}<button type="button" data-action="buildJutsu"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Configurar jutsu</button>{{/if}}{{/if}}{{#if isGM}}{{#if editable}}<button type="button" data-action="configureEffects"><i class="fa-solid fa-burst" aria-hidden="true"></i> Efeitos nos alvos</button>{{/if}}{{/if}}{{/if}}
+          {{#if guidedPower}}<button type="button" data-action="learnEffects"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> Efeitos aprendidos</button>{{/if}}
+          {{#if isGM}}{{#if editable}}{{#if isFormula}}<button type="button" data-action="configureCraft"><i class="fa-solid fa-hammer" aria-hidden="true"></i> Configurar preparo</button>{{/if}}<button type="button" data-action="configureRequirements"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Editar requisitos</button>{{/if}}{{/if}}
+          {{#if canConfigureAutomation}}<button type="button" data-action="configureAutomation"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Regras e botões</button>{{/if}}
+          {{#if canUpdateBook}}<button type="button" data-action="updateBookText"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Texto do livro</button>{{/if}}
+          {{#if canCorrectChoice}}<button type="button" data-action="correctChoice"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Corrigir escolha</button>{{/if}}
+          {{#if canChooseAcuity}}{{#if editable}}<button type="button" data-action="toggleAcuity"><i class="fa-solid fa-hand-fist" aria-hidden="true"></i> {{#if usesAcuity}}Usar Força{{else}}Usar Destreza · Acuidade{{/if}}</button>{{/if}}{{/if}}
+        </div>
+        {{/if}}
+        {{#if isCostableFeature}}{{#if isGM}}
+        <section class="sns-feature-cost-panel" aria-label="Custo em Pontos de Poder">
+          <div class="sns-feature-cost-row">
+            <label>Custo padrão em PP (Mestre)<input name="system.details.powerCost" type="number" min="0" step="1" data-nullable value="{{source.details.powerCost}}" placeholder="0" {{#unless editable}}disabled{{/unless}}></label>
+            {{#if hasActor}}{{#if editable}}<button type="button" class="pf-btn-secondary" data-action="configureFeatureCost"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Definir na ficha</button>{{/if}}{{/if}}
+          </div>
+          <small>Quando maior que 0, cobra automaticamente em Pontos de Poder na ficha (ou pode ser concedido gratuitamente pelo mestre).</small>
+        </section>
+        {{/if}}{{/if}}
+        {{#if isJutsu}}{{#if mechanics.problems}}<p class="validation-notes">{{#each mechanics.problems}}{{this}} {{/each}}</p>{{/if}}{{/if}}
+        {{#if automationSummary}}
+        <div class="sns-item-automation-summary">
+          {{#if automationSummary.hasPassive}}<span><strong>Passivo:</strong> {{automationSummary.passiveText}}</span>{{/if}}
+          {{#if automationSummary.hasToggle}}<span><strong>Modo:</strong> {{automationSummary.label}} ({{automationSummary.toggleSummary}})</span>{{/if}}
+          {{#if automationSummary.hasQuickAction}}<span><strong>Ação:</strong> {{automationSummary.label}} · {{automationSummary.actionSummary}}</span>{{/if}}
+          {{#if automationSummary.hasChargePool}}<span><strong>Reserva:</strong> {{automationSummary.charge.label}} ({{automationSummary.charge.value}}/{{automationSummary.charge.max}} {{automationSummary.charge.unit}})</span>{{/if}}
+        </div>
+        {{/if}}
+        {{#if equipmentUse.configured}}
+        <section class="item-requirements" aria-label="Requisitos de uso">
+          <h4>Para usar{{#if hasActor}} · {{#if equipmentUse.valid}}Atendidos{{else}}Não atendidos{{/if}}{{/if}}</h4>
+          {{#each equipmentUse.rows}}<div class="requirement-row {{#if met}}met{{else}}unmet{{/if}}"><span>{{label}}</span>{{#if @root.hasActor}}<strong>{{current}} · {{#if met}}✓{{else}}✕{{/if}}</strong>{{/if}}</div>{{/each}}
+          <small>{{equipmentUse.source}}</small>
+        </section>
+        {{/if}}
+        {{#if requirements.configured}}
+        <section class="item-requirements" aria-label="Requisitos da regra">
+          {{#if requirements.referenceException}}<p class="hint">Exceção da ficha de referência.</p>{{/if}}
+          <h4>Requisitos{{#if hasActor}} · {{#if requirements.valid}}Atendidos{{else}}Não atendidos{{/if}}{{/if}}</h4>
+          {{#each requirements.rows}}<div class="requirement-row {{#if met}}met{{else}}unmet{{/if}}"><span>{{label}}</span>{{#if @root.hasActor}}<strong>{{current}} · {{#if met}}✓{{else}}✕{{/if}}</strong>{{/if}}</div>{{else}}<p>Sem pré-requisitos de aquisição.</p>{{/each}}
+          <small>{{requirements.source}}</small>
+        </section>
+        {{/if}}
+        {{#if isOrigin}}
+        <section class="item-requirements">
+          <h4>Acesso restrito</h4>
+          {{#if isGM}}{{#if editable}}<label>Origem autorizada pelo mestre<select name="system.details.accessRule">{{#each originChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>{{else}}<p>{{#if originLabel}}{{originLabel}}{{else}}Nenhuma autorização{{/if}}</p>{{/if}}{{else}}<p>{{#if originLabel}}{{originLabel}}{{else}}Nenhuma autorização{{/if}}</p>{{/if}}
+          <small>Origem exigida. Veja também os requisitos de atributos e aptidões.</small>
+        </section>
+        {{/if}}
+        {{#if canHaveRule}}{{#if isGM}}{{#if editable}}
+        <details class="item-rule-binding">
+          <summary>Regra mecânica · mestre</summary>
+          <label>Definição verificada<select name="system.ruleId">{{#each ruleChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select></label>
+        </details>
+        {{/if}}{{/if}}{{/if}}
+        {{#if hasRuleElements}}
+        <div class="rule-element-forms" aria-label="Rule Elements">
+          {{#each ruleElements}}
+          <article class="rule-element-card">
+            <header class="rule-element-header">
+              <span class="rule-element-key">{{key}}</span>
+              <span class="rule-element-summary">{{summary}}</span>
+              {{#if @root.canEditRuleElements}}<button type="button" class="inline-control pf-icon-btn" data-action="removeRuleElement" data-rule-index="{{index}}" title="Remover Rule Element" aria-label="Remover regra"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+            </header>
+            <pre class="rule-element-json">{{json}}</pre>
+          </article>
+          {{/each}}
+        </div>
+        {{/if}}
+        {{#if canEditRuleElements}}
+        <div class="create-rule-element">
+          <select data-rule-create-key aria-label="Selecionar tipo de Rule Element">
+            {{#each ruleElementKeys}}<option value="{{this}}">{{this}}</option>{{/each}}
+          </select>
+          <button type="button" class="inline-control" data-action="addRuleElement"><i class="fa-solid fa-plus" aria-hidden="true"></i> Novo Elemento de Regra</button>
+        </div>
+        <details class="sns-rule-preset-builder">
+          <summary>Presets guiados</summary>
+          <div class="sns-rule-preset-fields">
+            <label>Preset<select data-rule-preset="presetId">{{#each rulePresets}}<option value="{{id}}">{{label}}</option>{{/each}}</select></label>
+            <label>Alvo / Seletor<select data-rule-preset="selector">{{#each ruleElementSelectors}}<option value="{{id}}">{{label}} ({{id}})</option>{{/each}}<option value="all">Todos os ataques (all)</option><option value="melee">Corpo a corpo (melee)</option><option value="projectile">À distância (projectile)</option><option value="unarmed">Desarmado (unarmed)</option><option value="technique">Técnicas (technique)</option></select></label>
+            <label>Valor inteiro<input type="number" step="1" value="1" data-rule-preset="value"></label>
+            <label>Rótulo / Nota<input type="text" placeholder="Ex.: Bônus de técnica" data-rule-preset="label"></label>
+            <label>Identificador / Slug<input type="text" placeholder="Opcional (ex.: postura-juuken)" data-rule-preset="slug"></label>
+          </div>
+          <button type="button" data-action="applyRulePreset"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Aplicar preset</button>
+        </details>
+        <details class="sns-rule-elements-json-box">
+          <summary>Código JSON avançado ({{ruleElements.length}})</summary>
+          <textarea data-rule-elements-json rows="6" spellcheck="false" aria-label="Rule Elements JSON">{{ruleElementsJson}}</textarea>
+          <button type="button" data-action="saveRuleElementsJson"><i class="fa-solid fa-check" aria-hidden="true"></i> Salvar Rule Elements JSON</button>
+        </details>
+        {{/if}}
+        {{#unless hasRulesContent}}<p class="hint">Nenhuma regra ou ajuste mecânico adicional configurado para este item.</p>{{/unless}}
+      </section>
+      {{/if}}
+    </main>
+  </div>
+</div>

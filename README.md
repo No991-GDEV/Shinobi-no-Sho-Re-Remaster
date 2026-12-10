@@ -1,6 +1,6 @@
 # Shinobi no Sho Re-Remaster
 
-Sistema comunitário não oficial de **Naruto: Shinobi no Sho** para **Foundry VTT 14**. Versão **1.1.1**.
+Sistema comunitário não oficial de **Naruto: Shinobi no Sho** para **Foundry VTT 14**. Versão **1.2.0**.
 
 ## Instalação no Foundry
 
@@ -17,6 +17,8 @@ Crie um mundo escolhendo **Naruto: Shinobi no Sho · Re-Remaster**. Para atualiz
 ## Primeiro uso
 
 O mestre cria um ator do tipo **Shinobi** e concede ao jogador a permissão **Dono** em **Configure Ownership**. O jogador abre **Criação do personagem** para escolher NC, atributos, perícias, origem, poderes e aptidões.
+
+A ficha **SNS · Ficha V2** é opcional. Escolha-a no seletor de fichas do documento. Em **Game Settings → Naruto → Abrir configurações**, escolha a aparência clara ou escura, a paleta da vila e se o tema Shinobi também deve aparecer no chat e no restante da interface.
 
 As lupas da ficha abrem o catálogo já filtrado. Os filtros podem ser alterados; marque **Buscar em todas as categorias** para pesquisar o catálogo inteiro permitido ao seu usuário. Em **Jutsus → Gerenciar jutsus**, adicione as técnicas sugeridas para um poder adquirido. Ao usar uma técnica automatizada, escolha o nível quando solicitado; o custo é cobrado uma vez. Técnicas sem controlador publicam a descrição e indicam o controle manual dos custos e efeitos. Cartões de chat oferecem ataque, defesa/resistência, dano e área quando a técnica tem esses parâmetros.
 
@@ -39,7 +41,7 @@ Nem toda regra narrativa tem um controlador integral. Exceções das referência
 
 ## Atualização
 
-Faça backup do mundo antes de atualizar. Use **Check Update** no sistema e no módulo de conteúdo. Mantenha os dois na mesma versão da beta. Os identificadores históricos `sns-v14-dev` e `sns-conteudo-dev` foram conservados para manter UUIDs e compatibilidade com os mundos de desenvolvimento.
+Faça backup do mundo e use **Check Update** no sistema `sns-v14-dev`. A versão inclui os 17 compêndios no ZIP do sistema.
 
 ## Créditos e conteúdo
 
@@ -48,5 +50,7 @@ Shinobi no Sho: Projeto D8 e autores identificados em cada fonte. Regras oficiai
 ## Compilar
 
 Requer Node.js 22+ e Python 3. Instale as dependências com `npm ci`, depois execute `npm test`, `npm run build` e `npm run check`. Os arquivos instaláveis da release são gerados em `dist/github/`.
+
+No Windows, se `python3` estiver indisponível, aponte a variável de ambiente `SNS_PYTHON` para o executável do Python 3 antes do build.
 
 O build compila novos bancos de compêndio a partir dos JSONs de autoria. Não lê bancos de mundos ou packs abertos. Não distribua uma instalação do Foundry, dados de campanha, licenças de ativação, senhas, chaves de API ou backups.

@@ -1,0 +1,409 @@
+{{#*inline "v2SupportPortrait"}}<div class="sns-v2-portrait-frame profile-image"><img src="{{actor.img}}" alt="{{actor.name}}" {{#if @root.editable}}data-edit="img" data-action="editImage" title="Alterar retrato"{{/if}}></div>{{/inline}}
+{{#*inline "portrait"}}{{> v2SupportPortrait}}{{/inline}}
+{{#*inline "actorTags"}}<div class="tags paizo-style"><span class="sns-tag kind-tag">{{actorTypeBadge}}</span><div data-trait-picker></div></div>{{/inline}}
+{{#*inline "actorNav"}}<nav class="sns-v2-tabs sheet-tabs" aria-label="Abas do ator">{{#each tabs}}<button type="button" data-action="documentTab" data-tab="{{id}}" class="sns-v2-tab {{#if active}}active{{/if}}" aria-label="{{label}}" title="{{label}}">{{#if @root.isVehicle}}<i class="fa-solid {{icon}}" aria-hidden="true"></i> {{/if}}{{label}}</button>{{/each}}</nav>{{/inline}}
+{{#*inline "actorFields"}}{{#each sections}}<section class="sns-v2-section-card section-container"><header class="sns-v2-section-head section-header"><h4>{{label}}</h4></header><div class="section-body field-grid">{{#each fields}}<label class="labeled-field">{{label}}<input name="system.details.{{key}}" value="{{value}}" {{#if numeric}}type="number" step="1" data-nullable placeholder="—"{{/if}} {{#if gmOnly}}{{#unless @root.isGM}}readonly{{/unless}}{{/if}}></label>{{/each}}</div></section>{{/each}}{{/inline}}
+
+{{#*inline "v2SupportEntries"}}
+{{#if showAppliedStates}}
+  {{> "systems/sns-v14-dev/templates/partials/applied-states.hbs"}}
+  {{> "systems/sns-v14-dev/templates/partials/received-effects.hbs"}}
+{{else}}
+  {{#each entriesGroups}}
+  <section class="sns-v2-section-card section-container entries">
+    <header class="sns-v2-section-head section-header">
+      <h4>{{label}}</h4>
+      {{#if @root.inventory}}<span class="column-label">QTD.</span><span class="column-label compartments-label">COMP.</span>{{/if}}
+      <div class="entry-controls">
+        {{#if @root.editable}}<button type="button" class="sns-v2-btn-aux" data-action="createEntry" data-category="{{id}}" data-item-type="{{createType}}" aria-label="Criar {{label}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Criar</button>{{/if}}
+        <button type="button" class="sns-v2-btn-aux" data-action="browseEntries" data-category="{{id}}" aria-label="Buscar {{label}}"><i class="fa-solid fa-search" aria-hidden="true"></i> Buscar</button>
+      </div>
+    </header>
+    <div class="section-body">
+      {{#each entries}}
+      <article class="ability-entry {{#if @root.features}}compact-feature{{/if}}" data-search-text="{{name}} {{tags}}" {{#if @root.inventory}}draggable="true" data-item-id="{{id}}"{{/if}}>
+        <button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{displayName}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+        <div class="ability-content">
+          <button type="button" class="entry-title" data-sns-inline-toggle aria-expanded="false" aria-label="Expandir {{displayName}}" title="Ver descrição inline">{{name}}{{#if selectionLabel}}<small class="aptitude-choice-label">{{selectionLabel}}</small>{{/if}}</button>
+          {{#if automation.hasToggle}}{{#if @root.editable}}<button type="button" class="sns-inline-activation {{#if automation.active}}is-active{{/if}}" data-action="toggleItemActivation" data-item-id="{{id}}">{{#if automation.active}}Desativar{{else}}Ativar{{/if}}</button>{{/if}}{{/if}}
+          {{#if automation.hasQuickAction}}{{#if @root.editable}}<button type="button" class="sns-inline-activation" data-action="runItemQuickAction" data-item-id="{{id}}">Usar</button>{{/if}}{{/if}}
+          {{#unless @root.inventory}}
+            {{#if weapon}}
+              <div class="sns-v2-strike-modes">
+                {{#each weaponChecks}}
+                <div class="sns-v2-mode-row" data-weapon-mode="{{key}}">
+                  <div class="sns-v2-mode-identity">
+                    <span class="sns-v2-mode-label">{{label}}</span>
+                    {{#if origin}}<small class="sns-v2-mode-origin">{{origin}}</small>{{/if}}
+                  </div>
+                  <div class="sns-v2-mode-actions">
+                    <button type="button" class="sns-v2-btn-roll" data-action="rollStat" data-stat="{{key}}" data-item-id="{{../id}}" aria-label="Ataque {{label}} de {{../name}} {{display}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}><span class="sns-v2-orn-seal" aria-hidden="true"></span> Ataque <strong>{{display}}</strong></button>
+                    <button type="button" class="sns-v2-btn-dmg" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="1" aria-label="Dano {{label}} de {{../name}}" title="{{damageFormula}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Dano{{#if hasDamage}} <strong>{{damageBase}}</strong>{{/if}}</button>
+                    <button type="button" class="sns-v2-btn-crit" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="4" aria-label="Crítico {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Crítico</button>
+                  </div>
+                </div>
+                {{else}}
+                <button type="button" class="sns-v2-btn-aux" data-action="editEntry" data-item-id="{{id}}">Definir formas de ataque</button>
+                {{/each}}
+              </div>
+              {{#if temporaryFists}}<p class="activation-facts">Dano conforme os efeitos ativos de Energizar.</p>{{else}}<p class="activation-facts">Qtd. {{quantity}}{{#if details.damage}} · Base {{details.damage}}{{/if}}{{#if details.range}} · {{details.range}}{{/if}}</p>{{/if}}
+            {{else}}
+              {{#if canRoll}}{{#if @root.editable}}<button type="button" class="attack-button sns-v2-btn-roll" data-action="rollStat" data-item-id="{{id}}">Teste <strong>{{signedPrecision}}</strong></button>{{/if}}{{/if}}
+              <p class="activation-facts">{{details.action}}{{#if details.range}} · {{details.range}}{{/if}}{{#if details.chakraCost}} · Chakra {{details.chakraCost}}{{/if}}{{#if details.damage}} · DB {{details.damage}}{{/if}}</p>
+            {{/if}}
+          {{/unless}}
+          <div class="sns-inline-drawer item-summary" hidden>{{#if inlineSummary.facts.length}}<div class="sns-inline-drawer-meta">{{#each inlineSummary.facts}}<span>{{this}}</span>{{/each}}</div>{{/if}}<div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>{{#if tags.length}}<div class="item-properties tags">{{#each tags}}<span class="sns-tag">{{this}}</span>{{/each}}</div>{{/if}}{{#if inlineSummary.source}}<div class="sns-inline-drawer-meta"><span>{{inlineSummary.source}}</span></div>{{/if}}</div>
+        </div>
+        {{#if @root.inventory}}
+          <span class="item-quantity">{{quantity}}</span>
+          <span class="item-compartments">{{#if @root.isMerchant}}{{unitPrice}} Ryo{{else}}{{compartments}}{{/if}}</span>
+          {{#if @root.isLoot}}{{#if @root.isMerchant}}<button type="button" class="sns-v2-btn-roll" data-action="buyLootItem" data-item-id="{{id}}">Comprar</button>{{else}}<button type="button" class="sns-v2-btn-roll" data-action="takeLootItem" data-item-id="{{id}}">Pegar</button>{{/if}}{{/if}}
+        {{/if}}
+        {{#unless temporaryFists}}
+          <button type="button" class="inline-control pf-icon-btn" data-action="editEntry" data-item-id="{{id}}" aria-label="Editar {{name}}" title="Abrir / Editar"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
+          {{#if @root.editable}}<button type="button" class="inline-control pf-icon-btn" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{name}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+        {{/unless}}
+      </article>
+      {{/each}}
+      {{#if (snsIsTab id "reaction")}}{{#if @root.profile.combat}}{{> "systems/sns-v14-dev/templates/partials/basic-reactions.hbs" dodgeValue=@root.fixedDodge editable=@root.editable}}{{/if}}{{/if}}
+    </div>
+  </section>
+  {{/each}}
+{{/if}}
+{{/inline}}
+
+{{#*inline "actorEntries"}}{{> v2SupportEntries entriesGroups=groups}}{{/inline}}
+
+{{#*inline "inventoryPanel"}}
+<div class="inventory-panel sns-v2-inventory">
+  <header class="sns-v2-register-banner inventory-summary">
+    <div class="sns-v2-register-title">
+      <i class="fa-solid fa-coins" aria-hidden="true"></i>
+      <strong>{{#if isLoot}}{{#if isMerchant}}Loja (Mercador){{else}}Espólio / Depósito{{/if}}{{else}}{{#if isParty}}Saldo compartilhado da equipe{{else}}Inventário{{/if}}{{/if}}</strong>
+    </div>
+    {{#if hasFunds}}
+    <div class="sns-v2-coinage">
+      <input name="system.details.funds" type="number" min="0" step="1" data-nullable value="{{source.details.funds}}" placeholder="—" aria-label="Saldo em Ryo" {{#unless editable}}readonly{{/unless}}>
+      <span>Ryo</span>
+      {{#if editable}}<div class="coinage-inline-controls"><button type="button" data-action="addFunds" title="Adicionar Ryo" aria-label="Adicionar Ryo"><i class="fa-solid fa-plus"></i></button><button type="button" data-action="removeFunds" title="Remover Ryo" aria-label="Remover Ryo"><i class="fa-solid fa-minus"></i></button><button type="button" data-action="editFunds" title="Definir saldo" aria-label="Definir saldo"><i class="fa-solid fa-pen"></i></button></div>{{/if}}
+      {{#if isParty}}{{#if isGM}}<button type="button" class="party-distribute-ryo sns-v2-btn-aux" data-action="distributeRyo" title="Distribuir Ryo entre os integrantes"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> Distribuir</button>{{/if}}{{/if}}
+      {{#if isLoot}}
+        {{#if isGM}}<button type="button" class="sns-v2-btn-aux" data-action="toggleLootMode"><i class="fa-solid fa-store" aria-hidden="true"></i> {{#if isMerchant}}Mudar para Espólio{{else}}Mudar para Loja{{/if}}</button>{{#unless isMerchant}}<button type="button" class="sns-v2-btn-aux" data-action="splitLootRyo"><i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> Dividir Ryo</button>{{/unless}}{{/if}}
+        {{#unless isMerchant}}<button type="button" class="sns-v2-btn-roll" data-action="lootAll"><i class="fa-solid fa-box-open" aria-hidden="true"></i> Pegar tudo</button>{{/unless}}
+      {{/if}}
+    </div>
+    {{else}}
+    <span>{{inventorySummary.count}} itens</span>
+    {{/if}}
+  </header>
+  <label class="sns-v2-search-bar inventory-search"><i class="fa-solid fa-search" aria-hidden="true"></i><input type="search" data-inventory-search placeholder="Buscar no inventário…" aria-label="Buscar no inventário"></label>
+  <div class="inventory-entries">{{> actorEntries}}</div>
+  <footer class="inventory-total"><i class="fa-solid fa-box" aria-hidden="true"></i> Compartimentos: {{inventorySummary.compartments}}</footer>
+</div>
+{{/inline}}
+
+{{#*inline "publication"}}<fieldset class="publication"><legend>Publicação</legend><label>Livro / referência<input name="system.source.id" value="{{source.source.id}}"></label><div class="publication-row"><label>Edição<input name="system.source.edition" value="{{source.source.edition}}"></label><label>Páginas<input name="system.source.pages" value="{{source.source.pages}}"></label></div></fieldset>{{/inline}}
+{{#*inline "actorNotes"}}<section class="notes-section"><h4>Descrição</h4><prose-mirror name="system.description" document-uuid="{{actor.uuid}}" value="{{source.description}}" toggled {{#unless editable}}disabled{{/unless}}>{{{descriptionHTML}}}</prose-mirror></section>{{#if profile.combat}}<label class="sns-reference-defense">Defesa na ficha de referência<input name="system.details.defense" value="{{source.details.defense}}" aria-label="Defesa na ficha de referência" placeholder="Anotação da fonte"></label>{{/if}}{{> publication}}{{/inline}}
+
+<div class="sns-sheet sns-v2-sheet sns-v2-support-layout actor-layout family-{{type}} {{#if inventory}}show-inventory{{/if}} {{#if isCombatStatblock}}is-statblock-mode{{/if}}" data-v2-mode="{{v2Theme.mode}}" data-v2-country="{{v2Theme.country}}">
+{{#if profile.combat}}
+  {{> "systems/sns-v14-dev/templates/v2/partials/support-sidebar.hbs"}}
+  <div class="sns-v2-main npc-body">
+    {{#if isCombatStatblock}}
+    <header class="sns-v2-dossier-header npc-header npc-statblock-header">
+      <div class="sns-v2-support-head-row">
+        {{> v2SupportPortrait}}
+        <div class="sns-v2-head-text">
+          <div class="sns-v2-eyebrow-row">
+            <span class="sns-v2-doc-type">{{actorTypeBadge}}</span>
+            {{#each statblockTraits}}<span class="sns-v2-origin-chip">{{this}}</span>{{/each}}
+          </div>
+          <h1 class="npc-statblock-name">{{actor.name}}</h1>
+          {{#if npcSubtitle}}<p class="npc-statblock-subtitle">{{npcSubtitle}}</p>{{/if}}
+        </div>
+        <div class="sns-v2-header-actions">
+          <div class="sns-v2-hanko-seal" title="Nível de Combate"><span>NC</span><strong>{{ncDisplay}}</strong></div>
+          {{#if editable}}<button type="button" class="sns-v2-btn-aux npc-mode-toggle" data-action="toggleNpcEditMode" title="Alternar para edição completa"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar</button>{{/if}}
+        </div>
+      </div>
+    </header>
+    {{else}}
+    <header class="sns-v2-dossier-header npc-header npc-edit-header">
+      <div class="sns-v2-support-head-row">
+        {{> v2SupportPortrait}}
+        <div class="sns-v2-head-text">
+          <div class="name-line">
+            <input class="sns-v2-actor-name" name="name" value="{{actor.name}}" aria-label="Nome">
+            <div class="sns-v2-nc-inline"><span>NC</span><input name="system.nc" type="number" min="0" step="1" data-nullable value="{{source.nc}}" placeholder="—" aria-label="NC"></div>
+          </div>
+        </div>
+        <div class="sns-v2-header-actions">
+          {{#if editable}}{{#if npcEditMode}}<button type="button" class="sns-v2-btn-roll npc-mode-toggle is-editing" data-action="toggleNpcEditMode" title="Voltar ao modo turno rápido"><i class="fa-solid fa-check" aria-hidden="true"></i> Modo Turno</button>{{/if}}{{/if}}
+        </div>
+      </div>
+      {{> actorTags}}
+      <div class="identity-line"><input name="system.details.rank" value="{{source.details.rank}}" placeholder="Rank" aria-label="Rank"><input name="system.details.village" value="{{source.details.village}}" placeholder="Vila / facção" aria-label="Vila / facção">{{#if editable}}<button type="button" class="sns-v2-btn-aux" data-action="editSize" aria-label="Alterar tamanho"><i class="fa-solid fa-ruler-vertical"></i> Tamanho</button>{{/if}}</div>
+      <input class="npc-blurb" name="system.details.role" value="{{source.details.role}}" placeholder="Papel / comportamento" aria-label="Papel / comportamento">
+    </header>
+    {{/if}}
+
+    {{> "systems/sns-v14-dev/templates/partials/kuchiyose-link.hbs"}}
+    {{> actorNav}}
+
+    <main class="sns-v2-panels actor-panels document-panel">
+    {{#if inventory}}
+      {{> inventoryPanel}}
+    {{else}}{{#if details}}
+      {{#if rollOptionToggles.length}}<section class="sns-roll-options-strip" aria-label="Posturas e opções ativas">{{#each rollOptionToggles}}<button type="button" class="sns-roll-option-switch {{#if active}}is-active{{/if}}" data-action="toggleRollOption" data-option="{{option}}" title="Origem: {{sourceName}}" {{#unless @root.editable}}disabled{{/unless}}><i class="fa-solid {{#if active}}fa-toggle-on{{else}}fa-toggle-off{{/if}}" aria-hidden="true"></i><span>{{label}}</span></button>{{/each}}</section>{{/if}}
+
+      {{#if isCombatStatblock}}
+        <section class="sns-v2-section-card sns-v2-npc-attacks">
+          <header class="sns-v2-section-head">
+            <h4><i class="fa-solid fa-khanda" aria-hidden="true"></i> Ataques Prontos</h4>
+            <div class="entry-controls">
+              {{#if editable}}<button type="button" class="sns-v2-btn-aux" data-action="createEntry" data-category="standard" data-item-type="attack"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ataque</button>{{/if}}
+            </div>
+          </header>
+          <div class="sns-v2-strike-list">
+            {{#each v2NpcReadyWeapons}}
+            <article class="sns-v2-strike-card">
+              <div class="sns-v2-strike-head">
+                <button type="button" class="sns-v2-strike-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message sns-v2-die-badge" aria-hidden="true"></i></button>
+                <div class="sns-v2-strike-title-wrap">
+                  <button type="button" class="sns-inline-title" data-sns-inline-toggle aria-expanded="false">{{name}}</button>
+                  <small class="sns-v2-strike-meta">{{#unless temporaryFists}}Qtd. {{quantity}}{{/unless}}{{#if details.damage}} · Base {{details.damage}}{{/if}}{{#if details.range}} · {{details.range}}{{/if}}</small>
+                </div>
+                <div class="sns-v2-strike-controls">
+                  <button type="button" class="sns-v2-icon-btn" data-action="editEntry" data-item-id="{{id}}" title="Abrir ficha"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>
+                  {{#if @root.editable}}{{#unless temporaryFists}}<button type="button" class="sns-v2-btn-stow sns-weapon-ready" data-action="toggleEquipped" data-action-equip="guardar" data-item-id="{{id}}"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Guardar</button>{{/unless}}{{/if}}
+                </div>
+              </div>
+              <div class="sns-v2-strike-modes">
+                {{#each weaponChecks}}
+                <div class="sns-v2-mode-row" data-weapon-mode="{{key}}">
+                  <div class="sns-v2-mode-identity">
+                    <span class="sns-v2-mode-label">{{label}}</span>
+                    {{#if origin}}<small class="sns-v2-mode-origin">{{origin}}</small>{{/if}}
+                  </div>
+                  <div class="sns-v2-mode-actions">
+                    <button type="button" class="sns-v2-btn-roll" data-action="rollStat" data-stat="{{key}}" data-item-id="{{../id}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}><span class="sns-v2-orn-seal" aria-hidden="true"></span> Ataque <strong>{{display}}</strong></button>
+                    <button type="button" class="sns-v2-btn-dmg" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="1" title="{{damageFormula}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Dano{{#if hasDamage}} <strong>{{damageBase}}</strong>{{/if}}</button>
+                    <button type="button" class="sns-v2-btn-crit" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="4" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Crítico</button>
+                  </div>
+                </div>
+                {{else}}
+                <button type="button" class="sns-v2-btn-aux" data-action="editEntry" data-item-id="{{id}}">Definir formas de ataque</button>
+                {{/each}}
+              </div>
+              <div class="sns-inline-drawer item-summary" hidden><div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div></div>
+            </article>
+            {{else}}
+            <p class="empty-state">Nenhuma arma sacada. Utilize Combate rápido abaixo ou saque uma arma guardada.</p>
+            {{/each}}
+          </div>
+          {{#if hasNpcStowableWeapons}}
+          <details class="sns-v2-stowed sns-stowed-weapons" data-stowed-weapons {{#if stowedWeaponsOpen}}open{{/if}}>
+            <summary><span><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Guardadas</span><span class="sns-v2-stowed-count sns-stowed-count">{{v2NpcStowedWeapons.length}}</span></summary>
+            {{#if v2NpcStowedWeapons.length}}
+            <ol class="sns-v2-stowed-list sns-stowed-list">
+              {{#each v2NpcStowedWeapons}}
+              <li class="sns-v2-stowed-row sns-stowed-row" data-item-id="{{id}}">
+                <img src="{{img}}" alt="">
+                <button type="button" class="sns-stowed-name" data-action="editEntry" data-item-id="{{id}}">{{name}}</button>
+                <span class="sns-stowed-quantity">×{{quantity}}</span>
+                {{#if @root.editable}}<button type="button" class="sns-v2-btn-draw sns-weapon-ready" data-action="toggleEquipped" data-action-equip="sacar" data-item-id="{{id}}" {{#unless quantity}}disabled{{/unless}}><i class="fa-solid fa-hand-fist" aria-hidden="true"></i> Sacar</button>{{/if}}
+              </li>
+              {{/each}}
+            </ol>
+            {{else}}
+            <p class="sns-stowed-empty">Nenhuma arma guardada.</p>
+            {{/if}}
+          </details>
+          {{/if}}
+        </section>
+
+        <section class="sns-v2-section-card statblock-combat-section">
+          <header class="sns-v2-section-head"><h4>Combate &amp; Atributos</h4>{{#if isGM}}{{#if editable}}<button type="button" class="sns-v2-btn-aux" data-action="editPrerequisites">Requisitos</button>{{/if}}{{/if}}</header>
+          <div class="section-body statblock-core-body">
+            <div class="npc-statblock-combat">
+              {{#each statblockCombat}}
+                {{#if rollable}}
+                  <button type="button" class="statblock-combat-pill is-rollable" data-action="rollStat" data-stat="{{key}}" aria-label="Rolar {{label}}" {{#unless @root.editable}}disabled{{/unless}}><small>{{shortLabel}}</small><strong>{{displayValue}}</strong><span class="sns-v2-orn-seal" aria-hidden="true"></span></button>
+                {{else}}
+                  <div class="statblock-combat-pill {{#if isEsq}}is-defense{{/if}}"><small>{{shortLabel}}</small><strong>{{#if isEsq}}{{@root.fixedDodge}}{{else}}{{displayValue}}{{/if}}</strong>{{#if isEsq}}<span class="statblock-combat-sub">Esq {{displayValue}}</span>{{/if}}</div>
+                {{/if}}
+              {{/each}}
+            </div>
+            <div class="npc-statblock-attributes" aria-label="Atributos">
+              {{#each statblockAttributes}}
+              <button type="button" class="statblock-attr-pill" data-action="rollAttribute" data-attribute="{{key}}" aria-label="Rolar {{label}}" {{#unless @root.editable}}disabled{{/unless}}><small>{{abbr}}</small><strong>{{effectiveValue}}</strong>{{#if adjusted}}<span class="statblock-attr-base">({{value}})</span>{{/if}}</button>
+              {{/each}}
+            </div>
+            {{#if hasSensesOrLanguages}}
+            <div class="npc-statblock-meta-strip">
+              {{#if sensesText}}<span><strong>Sentidos:</strong> {{sensesText}}</span>{{/if}}
+              {{#if languagesText}}<span><strong>Idiomas:</strong> {{languagesText}}</span>{{/if}}
+            </div>
+            {{/if}}
+          </div>
+        </section>
+
+        <section class="sns-v2-section-card npc-statblock-jutsus">
+          <header class="sns-v2-section-head">
+            <h4><i class="fa-solid fa-scroll" aria-hidden="true"></i> Jutsus do Turno</h4>
+            <div class="entry-controls"><button type="button" class="sns-v2-btn-aux" data-action="documentTab" data-tab="jutsus">Ver todos</button></div>
+          </header>
+          <div class="section-body">
+            {{#each statblockJutsus}}
+            <article class="sns-v2-jutsu-entry {{elementTone.cssClass}}" data-search-text="{{name}} {{powerName}} {{action}}">
+              <div class="sns-v2-jutsu-entry-head">
+                <span class="sns-action-glyph {{actionGlyph.cssClass}}" title="{{actionGlyph.label}}">{{actionGlyph.symbol}}</span>
+                <div class="sns-v2-jutsu-title-col">
+                  <button type="button" class="entry-title" data-sns-inline-toggle aria-expanded="false">{{name}}</button>
+                  <div class="sns-v2-jutsu-specs">
+                    {{#if hasChakraCost}}<span class="sns-v2-spec is-cost"><strong>Custo:</strong> {{chakraCost}}</span>{{/if}}
+                    {{#if action}}<span class="sns-v2-spec is-exec"><strong>Execução:</strong> {{action}}</span>{{/if}}
+                    {{#if hasRange}}<span class="sns-v2-spec is-range"><strong>Alcance:</strong> {{range}}</span>{{/if}}
+                    {{#if hasDamage}}<span class="sns-v2-spec is-db"><strong>DB:</strong> {{damage}}</span>{{/if}}
+                  </div>
+                </div>
+                <div class="statblock-jutsu-actions">
+                  {{#if canUse}}{{#if @root.npcCanCast}}<button type="button" class="sns-v2-btn-roll" data-action="useJutsu" data-item-id="{{id}}"><span class="sns-v2-orn-seal" aria-hidden="true"></span> Usar</button>{{else}}{{#if @root.editable}}<button type="button" class="sns-v2-btn-roll" data-action="useJutsu" data-item-id="{{id}}"><span class="sns-v2-orn-seal" aria-hidden="true"></span> Usar</button>{{/if}}{{/if}}{{/if}}
+                  <button type="button" class="inline-control pf-icon-btn" data-action="shareJutsu" data-item-id="{{id}}" title="Enviar ao chat"><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+                </div>
+              </div>
+              <div class="sns-inline-drawer item-summary" hidden><div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div></div>
+            </article>
+            {{else}}
+            <p class="empty-state">Nenhum jutsu cadastrado. Adicione pela aba Jutsus.</p>
+            {{/each}}
+          </div>
+        </section>
+
+        <section class="sns-v2-section-card statblock-skills-section">
+          <header class="sns-v2-section-head"><h4>Perícias</h4>{{#if editable}}<button type="button" class="sns-v2-btn-aux" data-action="editRecordedSkills" aria-label="Editar perícias"><i class="fa-solid fa-pen-to-square"></i></button>{{/if}}</header>
+          <div class="section-body npc-recorded-skills">
+            {{#each recordedSkills}}
+              {{#if untrained}}<span class="npc-skill untrained">{{name}} <strong>X</strong></span>{{else}}<button type="button" class="npc-skill" data-action="rollRecordedSkill" data-skill="{{key}}" {{#unless @root.editable}}disabled{{/unless}}><span>{{name}}</span> <strong>{{display}}</strong></button>{{/if}}
+            {{else}}<p class="empty-state">Nenhuma perícia registrada.</p>{{/each}}
+          </div>
+        </section>
+
+        {{> v2SupportEntries entriesGroups=v2RemainingGroups}}
+        {{> "systems/sns-v14-dev/templates/partials/transformations.hbs"}}
+        {{> "systems/sns-v14-dev/templates/partials/advanced-transformations.hbs"}}
+      {{else}}
+        <section class="sns-v2-section-card combat-ratings"><header class="sns-v2-section-head"><h4>Habilidades de combate</h4>{{#if isGM}}{{#if editable}}<button type="button" class="sns-v2-btn-aux" data-action="editPrerequisites">Requisitos</button>{{/if}}{{/if}}</header><div class="section-body">{{#each stats}}{{#unless (snsIsTab key "initiative")}}{{#unless (snsIsTab key "movement")}}<label>{{#if (snsIsTab key "esq")}}Precisão de esquiva{{else}}{{label}}{{/if}}<div><input name="system.stats.{{key}}" value="{{value}}" type="number" step="1" data-nullable placeholder="—">{{#if rollable}}<button type="button" data-action="rollStat" data-stat="{{key}}"><span class="sns-v2-orn-seal" aria-hidden="true"></span></button>{{/if}}</div></label>{{/unless}}{{/unless}}{{/each}}</div></section>
+        <div class="npc-main-grid"><section class="sns-v2-section-card"><header class="sns-v2-section-head"><h4>Atributos</h4></header><div class="section-body npc-attributes">{{#each attributes}}<label><button type="button" class="npc-attribute-roll" data-action="rollAttribute" data-attribute="{{key}}">{{abbr}} <span class="sns-v2-orn-seal" aria-hidden="true"></span></button><input name="system.attributes.{{key}}" type="number" step="1" data-nullable value="{{value}}" placeholder="—"></label>{{/each}}</div></section><section class="sns-v2-section-card"><header class="sns-v2-section-head"><h4>Sentidos &amp; Idiomas</h4></header><div class="section-body"><input name="system.details.senses" value="{{source.details.senses}}" placeholder="Sentidos especiais"><input name="system.details.languages" value="{{source.details.languages}}" placeholder="Idiomas"></div></section></div>
+        <section class="sns-v2-section-card"><header class="sns-v2-section-head"><h4>Perícias</h4>{{#if editable}}<button type="button" class="sns-v2-btn-aux" data-action="editRecordedSkills"><i class="fa-solid fa-pen-to-square"></i></button>{{/if}}</header><div class="section-body npc-recorded-skills">{{#each recordedSkills}}{{#if untrained}}<span class="npc-skill untrained">{{name}} <strong>X</strong></span>{{else}}<button type="button" class="npc-skill" data-action="rollRecordedSkill" data-skill="{{key}}" {{#unless @root.editable}}disabled{{/unless}}><span>{{name}}</span> <strong>{{display}}</strong></button>{{/if}}{{else}}<p class="empty-state">Adicione perícias pelo lápis.</p>{{/each}}</div></section>
+        {{#if isCompanion}}{{> actorFields}}{{/if}}
+        {{> actorEntries}}
+        {{> "systems/sns-v14-dev/templates/partials/transformations.hbs"}}
+        {{> "systems/sns-v14-dev/templates/partials/advanced-transformations.hbs"}}
+      {{/if}}
+      {{> "systems/sns-v14-dev/templates/partials/active-aptitudes.hbs"}}
+    {{else}}{{#if notes}}
+      {{> actorNotes}}
+    {{else}}{{#if jutsus}}
+      <div class="sns-sheet shared-jutsus">{{> "systems/sns-v14-dev/templates/v2/tabs/jutsus.hbs"}}</div>
+    {{else}}
+      {{> actorEntries}}
+    {{/if}}{{/if}}{{/if}}{{/if}}
+    </main>
+  </div>
+
+{{else}}{{#if isParty}}
+  <div class="sns-v2-party-wrapper">
+    {{> "systems/sns-v14-dev/templates/partials/party.hbs"}}
+  </div>
+
+{{else}}{{#if isLoot}}
+  <aside class="loot-sidebar sns-v2-loot-side">
+    {{> v2SupportPortrait}}
+    <span class="sns-v2-doc-type">{{actorTypeBadge}}</span>
+    <div class="sns-v2-loot-meta">
+      <h4>Proprietário</h4>
+      <p>{{#if source.details.owner}}{{source.details.owner}}{{else}}Não informado{{/if}}</p>
+      <h4>Localização</h4>
+      <p>{{#if source.details.location}}{{source.details.location}}{{else}}—{{/if}}</p>
+    </div>
+    <button type="button" class="sns-v2-btn-aux" data-action="documentTab" data-tab="details"><i class="fa-solid fa-sliders"></i> Configurar depósito</button>
+    <button type="button" class="sns-v2-btn-aux" data-action="browseEntries" data-category="equipment"><i class="fa-solid fa-search"></i> Buscar itens</button>
+  </aside>
+  <div class="sns-v2-main auxiliary-body">
+    <header class="sns-v2-dossier-header loot-header">
+      <div class="sns-v2-support-head-row">
+        <div class="name-line"><input class="sns-v2-actor-name" name="name" value="{{actor.name}}" aria-label="Nome"></div>
+      </div>
+      {{> actorTags}}
+    </header>
+    {{> actorNav}}
+    <main class="sns-v2-panels actor-panels">{{#if inventory}}{{> inventoryPanel}}{{else}}{{#if notes}}{{> actorNotes}}{{else}}{{> actorFields}}{{/if}}{{/if}}</main>
+  </div>
+
+{{else}}{{#if isHazard}}
+  <div class="sns-v2-main">
+    <header class="sns-v2-dossier-header hazard-header">
+      <div class="sns-v2-support-head-row">
+        {{> v2SupportPortrait}}
+        <div class="banner-title">
+          <span class="sns-v2-doc-type">{{actorTypeBadge}}</span>
+          <input class="sns-v2-actor-name" name="name" value="{{actor.name}}" aria-label="Nome">
+          {{> actorTags}}
+        </div>
+      </div>
+    </header>
+    <div class="sns-v2-split-body">
+      <aside class="hazard-sidebar sns-v2-scroll-compact">
+        <section class="sns-v2-section-card"><header class="sns-v2-section-head"><h4>Defesas</h4></header><input name="system.details.resistance" value="{{source.details.resistance}}" aria-label="Resistência / integridade"></section>
+        <section class="sns-v2-section-card"><header class="sns-v2-section-head"><h4>Imunidades</h4></header><input name="system.details.immunities" value="{{source.details.immunities}}" aria-label="Imunidades"></section>
+        <section class="sns-v2-section-card"><header class="sns-v2-section-head"><h4>Fraquezas</h4></header><input name="system.details.weaknesses" value="{{source.details.weaknesses}}" aria-label="Fraquezas"></section>
+        <section class="sns-v2-section-card"><header class="sns-v2-section-head"><h4>Resistências</h4></header><input name="system.details.resistances" value="{{source.details.resistances}}" aria-label="Resistências"></section>
+      </aside>
+      <main class="sns-v2-panels actor-panels hazard-body">{{> actorFields}}{{> actorEntries}}{{> actorNotes}}</main>
+    </div>
+  </div>
+
+{{else}}{{#if isVehicle}}
+  <aside class="vehicle-sidebar sns-v2-scroll-compact">
+    <div class="vehicle-sidebar-content">
+      <span class="sns-v2-doc-type">{{actorTypeBadge}}</span>
+      <h4>Vitalidade</h4>
+      <div class="vehicle-resources"><label>Atual<input name="system.resources.vitality.value" value="{{source.resources.vitality.value}}" type="number" step="1" data-nullable placeholder="—" aria-label="Vitalidade atual"></label><label>Máxima<input name="system.resources.vitality.max" value="{{source.resources.vitality.max}}" type="number" min="0" step="1" data-nullable placeholder="—" aria-label="Vitalidade máxima"></label></div>
+      <h4>Estrutura</h4>
+      <div class="vehicle-shields"><label class="structure-shield"><input name="system.details.integrity" value="{{source.details.integrity}}" aria-label="Integridade" placeholder="—"><span>Integridade</span></label><label class="structure-shield"><input name="system.details.resistance" value="{{source.details.resistance}}" aria-label="Resistência" placeholder="—"><span>Resistência</span></label></div>
+      <h4>Imunidades</h4><input name="system.details.immunities" value="{{source.details.immunities}}" aria-label="Imunidades">
+      <h4>Fraquezas</h4><input name="system.details.weaknesses" value="{{source.details.weaknesses}}" aria-label="Fraquezas">
+      <h4>Resistências adicionais</h4><input name="system.details.resistances" value="{{source.details.resistances}}" aria-label="Resistências adicionais">
+    </div>
+  </aside>
+  <div class="sns-v2-main auxiliary-body">
+    <header class="sns-v2-dossier-header vehicle-header">
+      <div class="sns-v2-support-head-row">
+        <div class="vehicle-title"><input class="sns-v2-actor-name" name="name" value="{{actor.name}}" aria-label="Nome">{{> actorTags}}</div>
+        <div class="sns-v2-header-actions">
+          <label class="sns-v2-hanko-seal"><span>NC</span><input name="system.nc" value="{{source.nc}}" type="number" min="0" step="1" data-nullable placeholder="—" aria-label="NC"></label>
+        </div>
+      </div>
+    </header>
+    {{> actorNav}}
+    <main class="sns-v2-panels actor-panels">{{#if inventory}}{{> inventoryPanel}}{{else}}{{#if details}}<div class="vehicle-portrait">{{> v2SupportPortrait}}</div>{{> actorFields}}{{else}}{{#if notes}}{{> actorNotes}}{{else}}{{> actorEntries}}{{/if}}{{/if}}{{/if}}</main>
+  </div>
+
+{{else}}
+  <div class="sns-v2-main auxiliary-body">
+    <header class="sns-v2-dossier-header auxiliary-header">
+      <div class="sns-v2-support-head-row">
+        {{> v2SupportPortrait}}
+        <div class="auxiliary-title">
+          <span class="sns-v2-doc-type">{{actorTypeBadge}}</span>
+          <input class="sns-v2-actor-name" name="name" value="{{actor.name}}" aria-label="Nome">
+          {{> actorTags}}
+        </div>
+      </div>
+    </header>
+    {{> actorNav}}
+    <main class="sns-v2-panels actor-panels">{{#if inventory}}{{> inventoryPanel}}{{else}}{{#if details}}{{> actorFields}}{{else}}{{#if notes}}{{> actorNotes}}{{else}}{{> actorEntries}}{{/if}}{{/if}}{{/if}}</main>
+  </div>
+{{/if}}{{/if}}{{/if}}{{/if}}{{/if}}
+</div>

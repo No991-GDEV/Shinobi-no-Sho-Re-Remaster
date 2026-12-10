@@ -1,0 +1,177 @@
+/* ==========================================================================
+ * SNS · Ficha V2 — Kit de Ornamentos Shinobi
+ * Espiral de chakra, shuriken, kunai divisor, hanko, pincelada sumi-e,
+ * ofuda, rebites e marca d'água em kanji.
+ * ========================================================================== */
+
+.sns-v2-orn-spiral,
+.sns-v2-orn-shuriken,
+.sns-v2-orn-seal {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.sns-v2-orn-spiral {
+  width: 15px;
+  height: 15px;
+  -webkit-mask-image: url("../assets/v2/ornaments/chakra-spiral.svg");
+  mask-image: url("../assets/v2/ornaments/chakra-spiral.svg");
+}
+
+.sns-v2-orn-shuriken {
+  width: 16px;
+  height: 16px;
+  -webkit-mask-image: url("../assets/v2/ornaments/shuriken.svg");
+  mask-image: url("../assets/v2/ornaments/shuriken.svg");
+}
+
+.sns-v2-orn-seal {
+  width: 14px;
+  height: 14px;
+  -webkit-mask-image: url("../assets/v2/ornaments/hand-seal.svg");
+  mask-image: url("../assets/v2/ornaments/hand-seal.svg");
+}
+
+/* Divisor de kunai centralizada */
+.sns-v2-kunai-divider {
+  height: 18px;
+  margin: 12px 0;
+  background-color: var(--v2-crimson);
+  opacity: 0.72;
+  -webkit-mask: url("../assets/v2/ornaments/kunai-divider.svg") center / contain no-repeat;
+  mask: url("../assets/v2/ornaments/kunai-divider.svg") center / contain no-repeat;
+}
+
+/* Cabeçalhos de seção com filete contínuo e kunai centralizada */
+.sns-sheet.sns-v2-sheet .sns-v2-section-head,
+.sns-sheet.sns-v2-sheet .pf-section,
+.sns-sheet.sns-v2-sheet .sns-effects-heading,
+.sns-sheet.sns-v2-sheet h2.section-heading {
+  position: relative;
+  border-bottom: 0;
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-section-head::before,
+.sns-sheet.sns-v2-sheet .pf-section::before,
+.sns-sheet.sns-v2-sheet .sns-effects-heading::before,
+.sns-sheet.sns-v2-sheet h2.section-heading::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 5px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--v2-crimson) 0%,
+    var(--v2-line) calc(50% - 28px),
+    transparent calc(50% - 26px),
+    transparent calc(50% + 26px),
+    var(--v2-line) calc(50% + 28px),
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-section-head::after,
+.sns-sheet.sns-v2-sheet .pf-section::after,
+.sns-sheet.sns-v2-sheet .sns-effects-heading::after,
+.sns-sheet.sns-v2-sheet h2.section-heading::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: 148px;
+  height: 13px;
+  transform: translateX(-50%);
+  background-color: var(--v2-crimson);
+  opacity: 0.78;
+  -webkit-mask: url("../assets/v2/ornaments/kunai-divider.svg") center / contain no-repeat;
+  mask: url("../assets/v2/ornaments/kunai-divider.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Carimbo Hanko (selo vermelho de tinta) */
+.sns-v2-hanko {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 22px;
+  padding: 1px 6px;
+  border: 2px solid var(--v2-crimson);
+  border-radius: 3px;
+  outline: 1px solid color-mix(in srgb, var(--v2-crimson) 45%, transparent);
+  outline-offset: 1px;
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  box-shadow: 0 1px 2px rgba(60, 15, 10, 0.18);
+}
+
+/* Títulos com pincelada sumi-e */
+.sns-v2-brush-title {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 14px 4px 10px;
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  clip-path: polygon(0% 8%, 97% 0%, 100% 42%, 96% 96%, 2% 94%, 0% 55%);
+}
+
+/* Talismã Ofuda */
+.sns-v2-ofuda {
+  position: relative;
+  padding: 6px 10px 10px;
+  background: linear-gradient(180deg, var(--v2-paper-card), var(--v2-paper-soft));
+  border: 1px solid var(--v2-crimson);
+  border-top: 4px solid var(--v2-crimson);
+  box-shadow: var(--v2-shadow-card);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), 84% 100%, 62% calc(100% - 5px), 39% 100%, 16% calc(100% - 4px), 0 100%);
+}
+
+/* Moldura metálica com rebites nos 4 cantos */
+.sns-v2-rivet-frame {
+  position: relative;
+  border: 2px solid var(--v2-gold-rim);
+  background:
+    radial-gradient(circle at 5px 5px, var(--v2-gold) 0 1.8px, var(--v2-steel) 2.2px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 5px) 5px, var(--v2-gold) 0 1.8px, var(--v2-steel) 2.2px, transparent 3.2px),
+    radial-gradient(circle at 5px calc(100% - 5px), var(--v2-gold) 0 1.8px, var(--v2-steel) 2.2px, transparent 3.2px),
+    radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), var(--v2-gold) 0 1.8px, var(--v2-steel) 2.2px, transparent 3.2px),
+    linear-gradient(145deg, #4b4742, #2b2723);
+  box-shadow: 0 2px 6px rgba(28, 16, 8, 0.35), inset 0 0 0 1px rgba(255, 240, 210, 0.25);
+}
+
+/* Foco visível âmbar em toda a V2 */
+.sns-v2-sheet :focus-visible,
+.sns-v2-chrome :focus-visible {
+  outline: 2px solid var(--v2-ember);
+  outline-offset: 2px;
+}
+
+/* Acessibilidade: respeitar redução de movimento */
+@media (prefers-reduced-motion: reduce) {
+  .sns-v2-sheet *,
+  .sns-v2-sheet *::before,
+  .sns-v2-sheet *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

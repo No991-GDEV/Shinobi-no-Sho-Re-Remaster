@@ -1,0 +1,30 @@
+/* ==========================================================================
+ * SNS · Ficha V2 — Gate 7: Fade Progressivo (10→20→30→40→60→100%) & Névoa
+ * Única fonte para a transição orgânica das artes de vila nos cabeçalhos V2.
+ * ========================================================================== */
+
+/* Fade progressivo e mascara de nevoa estatica: zero repaints ociosos a 60 FPS */
+.sns-sheet.sns-v2-sheet .sns-v2-hero::before,
+.sns-sheet.sns-v2-sheet .sns-v2-item-header::before,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header::before,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header.party-header::before,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-banner::before {
+  box-shadow: inset 240px 0 110px -80px rgba(16, 6, 4, 0.45);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-hero::after,
+.sns-sheet.sns-v2-sheet .sns-v2-item-header::after,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .sns-v2-dossier-header::after,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet .banner-header.party-header::after,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-banner::after {
+  opacity: 1;
+  box-shadow: none;
+  -webkit-mask-image: var(--v2-art-ramp), url("../assets/v2/fx/nevoa-mask.webp");
+  mask-image: var(--v2-art-ramp), url("../assets/v2/fx/nevoa-mask.webp");
+  -webkit-mask-size: 100% 100%, 100% 100%;
+  mask-size: 100% 100%, 100% 100%;
+  -webkit-mask-repeat: no-repeat, no-repeat;
+  mask-repeat: no-repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}

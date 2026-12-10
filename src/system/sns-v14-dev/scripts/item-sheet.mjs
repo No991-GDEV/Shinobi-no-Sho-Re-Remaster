@@ -25,7 +25,7 @@ import {mountTraitPicker} from './trait-picker.mjs';
 import {categoryChoices,traitLabels,fold} from './traits.mjs';
 import {editorField,GUIDED_FIELDS} from './item-fields.mjs';
 import {acuityAvailable,toggleWeaponAcuity} from './weapon-checks.mjs';
-import {equipmentAcuity,equipmentUse} from './equipment-use.mjs';
+import {equipmentAcuity,equipmentControl,equipmentUse} from './equipment-use.mjs';
 import {configureJutsuEffects} from './jutsu-effect-editor.mjs';
 import {configureItemAutomation,itemAutomationSummary} from './item-automation.mjs';
 import {prepareRuleElementsTabContext,promptAddRuleElement,saveRuleElementsFromJson,removeRuleElementAt,applyRulePreset} from './module/item/sheet-rules-tab.mjs';
@@ -51,7 +51,7 @@ function formatAutomationFact(summary){
 export class ReferenceItemSheet extends SnsHandlebarsApplicationMixin(foundry.applications.sheets.ItemSheetV2){
  activeTab='description';
  _hasRulesTab=false;
- static DEFAULT_OPTIONS={classes:['sns-document','sns-item-sheet'],position:{width:720,height:580},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false},actions:{toggleAcuity:ReferenceItemSheet.toggleAcuity,editDescription:ReferenceItemSheet.editDescription,castJutsu:ReferenceItemSheet.castJutsu,shareItem:ReferenceItemSheet.shareItem,configureCraft:ReferenceItemSheet.configureCraft,configureRequirements:ReferenceItemSheet.configureRequirements,configureEffects:ReferenceItemSheet.configureEffects,configureAutomation:ReferenceItemSheet.configureAutomation,correctChoice:ReferenceItemSheet.correctChoice,updateBookText:ReferenceItemSheet.updateBookText,documentTab:ReferenceItemSheet.tab,editTags:ReferenceItemSheet.editTags,learnEffects:ReferenceItemSheet.learnEffects,buildJutsu:ReferenceItemSheet.buildJutsu,addRuleElement:ReferenceItemSheet.addRuleElement,removeRuleElement:ReferenceItemSheet.removeRuleElement,saveRuleElementsJson:ReferenceItemSheet.saveRuleElementsJson,applyRulePreset:ReferenceItemSheet.applyRulePreset,copyUuid:ReferenceItemSheet.copyUuid,configureFeatureCost:ReferenceItemSheet.configureFeatureCost}};
+ static DEFAULT_OPTIONS={classes:['sns-document','sns-item-sheet'],position:{width:720,height:580},window:{resizable:true},form:{submitOnChange:true,closeOnSubmit:false},actions:{toggleEquipment:ReferenceItemSheet.toggleEquipment,toggleAcuity:ReferenceItemSheet.toggleAcuity,editDescription:ReferenceItemSheet.editDescription,castJutsu:ReferenceItemSheet.castJutsu,shareItem:ReferenceItemSheet.shareItem,configureCraft:ReferenceItemSheet.configureCraft,configureRequirements:ReferenceItemSheet.configureRequirements,configureEffects:ReferenceItemSheet.configureEffects,configureAutomation:ReferenceItemSheet.configureAutomation,correctChoice:ReferenceItemSheet.correctChoice,updateBookText:ReferenceItemSheet.updateBookText,documentTab:ReferenceItemSheet.tab,editTags:ReferenceItemSheet.editTags,learnEffects:ReferenceItemSheet.learnEffects,buildJutsu:ReferenceItemSheet.buildJutsu,addRuleElement:ReferenceItemSheet.addRuleElement,removeRuleElement:ReferenceItemSheet.removeRuleElement,saveRuleElementsJson:ReferenceItemSheet.saveRuleElementsJson,applyRulePreset:ReferenceItemSheet.applyRulePreset,copyUuid:ReferenceItemSheet.copyUuid,configureFeatureCost:ReferenceItemSheet.configureFeatureCost}};
  static PARTS={sheet:{scrollable:['', '.sidebar', '.sheet-body'],template:'systems/sns-v14-dev/templates/reference-item.hbs'}};
  async close(options={}){if(!options.force&&this.isEditable&&this.element?.isConnected)await this.submit();return super.close(options);}
  async _prepareContext(options){
@@ -171,11 +171,12 @@ export class ReferenceItemSheet extends SnsHandlebarsApplicationMixin(foundry.ap
    isFormula,item:this.item,reading,
    readingLevels:reading?.max>reading?.min?Array.from({length:reading.max-reading.min+1},(_,i)=>({value:reading.min+i,selected:reading.min+i===reading.level})):[],
    displayImage:displayItemArt(this.item),source,profile,equipmentUse:equipmentUseData,
+   equipmentControl:hasActor?equipmentControl(this.item):null,
    bookName:bookEntry?.document.name??'',
    showPersonalNotes:!!source.personalNotes||(profile.physical&&this.isEditable),
-   levelLabel:profile.physical?'Item':isJutsu?'Jutsu':profile.label.split(' / ')[0],
+   levelLabel:this.item.type==='power'?'Poder':isJutsu?'Jutsu':'Nível',
    editable:this.isEditable,
-   showLevel:!this.item.system.contentId?.startsWith('sns:legado:')&&!(isJutsu&&hasActor)&&!['aptitude','feature','clan','hijutsu','background'].includes(this.item.type),
+   showLevel:!this.item.system.contentId?.startsWith('sns:legado:')&&(this.item.type==='power'||(isJutsu&&!hasActor)),
    isOrigin,originLabel,
    originChoices:[{id:'',name:'Nenhuma autorização',selected:!source.details.accessRule},...Object.entries(ACCESS_ORIGINS).filter(([id])=>this.item.type!=='power'||id==='jinchuuriki').map(([id,name])=>({id,name,selected:id===source.details.accessRule}))],
    canCorrectChoice,
@@ -243,6 +244,20 @@ export class ReferenceItemSheet extends SnsHandlebarsApplicationMixin(foundry.ap
  static async updateBookText(){if(!game.user.isGM||!this.isEditable)return;await this.submit();await updateBookText(this.item);await this.render({force:true});}
  static async learnEffects(){await new SnsPowerProgression(this.item).render({force:true});}
  static async toggleAcuity(){if(this.isEditable){try{await toggleWeaponAcuity(this.item);}catch(e){ui.notifications.warn(e.message);}}}
+ static async toggleEquipment(event,target){
+  if(!this.isEditable||!this.item.actor||!equipmentControl(this.item)||target.disabled)return;
+  const equipped=target.dataset.equipped==='true';
+  if(this.item.system.equipped===equipped)return;
+  target.disabled=true;
+  try{
+   await this.submit();
+   if(!this.isEditable)return;
+   await this.item.update({'system.equipped':equipped});
+   await this.render({force:true});
+   this.element.querySelector('[data-action="toggleEquipment"]')?.focus({preventScroll:true});
+  }catch(e){ui.notifications.warn(e.message);}
+  finally{if(target.isConnected)target.disabled=false;}
+ }
  static async buildJutsu(){if(this.item.system.jutsu?.grantSourceId&&this.isEditable)return configureGrantedJutsu(this.item.actor,this.item.actor.items.get(this.item.system.jutsu.grantSourceId),this.item);if(this.item.actor&&this.isEditable)await new SnsJutsuBuilder(this.item.actor,null,this.item).render({force:true});}
  static async castJutsu(){if(this.item.actor&&(this.item.actor.isOwner||game.user.isGM))return (await import('./jutsu-use.mjs')).useJutsu(this.item.actor,this.item);}
  static async configureCraft(){if(!game.user.isGM||!this.isEditable||!isCraftFormula(this.item))return;await this.submit();const {SnsCraftProfileEditor}=await import('./crafting-editor.mjs');await new SnsCraftProfileEditor(this.item).render({force:true});}

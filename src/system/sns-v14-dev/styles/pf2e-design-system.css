@@ -40,8 +40,7 @@
   gap: 6px;
 }
 
-.sns-sheet header.pf-section .controls button,
-.sns-sheet .pf-stowed-toggle {
+.sns-sheet header.pf-section .controls button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -57,14 +56,9 @@
   cursor: pointer;
 }
 
-.sns-sheet header.pf-section .controls button:hover,
-.sns-sheet .pf-stowed-toggle:hover {
+.sns-sheet header.pf-section .controls button:hover {
   background: #fff;
   border-color: var(--sns-primary);
-}
-
-.sns-sheet .pf-stowed-toggle.is-inactive {
-  opacity: 0.65;
 }
 
 /* PF2e gradient list dividers */
@@ -443,6 +437,111 @@
   gap: 4px;
   align-items: center;
 }
+
+.sns-sheet .pf-actions .strike-title-row {
+  flex-wrap: wrap;
+}
+
+.sns-sheet .pf-actions .strike-title-row .strike-name {
+  flex-basis: 6.5rem;
+  overflow-wrap: anywhere;
+}
+
+.sns-sheet .pf-actions .strike-title-row .strike-controls {
+  margin-inline-start: auto;
+}
+
+.sns-sheet .pf-actions .sns-strike-mode {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 8px;
+}
+
+.sns-sheet .pf-actions .sns-strike-mode-label {
+  flex: 0 0 6.6rem;
+  color: #584836;
+  font: 700 11px/1.25 SnsCondensed, Arial, sans-serif;
+}
+
+.sns-sheet .pf-actions .sns-strike-damage,
+.sns-sheet .pf-actions .sns-weapon-ready {
+  width: auto;
+  min-height: 23px;
+  white-space: nowrap;
+}
+
+.sns-sheet .pf-actions .sns-stowed-weapons {
+  margin: 6px 0 8px;
+  padding-inline: 7px;
+  border: 1px solid #b7a58b;
+  border-radius: 3px;
+  background: #e8deca;
+  color: #3c2d22;
+}
+
+.sns-sheet .pf-actions .sns-stowed-weapons summary {
+  padding: 4px 0;
+  min-height: 27px;
+  font: 700 12px/1.35 SnsRoboto, Arial, sans-serif;
+  cursor: pointer;
+}
+
+.sns-sheet .pf-actions .sns-stowed-count {
+  display: inline-block;
+  min-width: 20px;
+  margin-inline-start: 3px;
+  padding: 0 4px;
+  border-radius: 8px;
+  color: #62231a;
+  background: #daceb7;
+  text-align: center;
+}
+
+.sns-sheet .pf-actions .sns-stowed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sns-sheet .pf-actions .sns-stowed-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-top: 1px solid #b7a58b;
+}
+
+.sns-sheet .pf-actions .sns-stowed-row img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  border: 1px solid #9c7842;
+  border-radius: 2px;
+  background: #2f2a24;
+}
+
+.sns-sheet .pf-actions .sns-stowed-name {
+  justify-content: flex-start;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #3c2d22;
+  font: 700 12px/1.2 SnsGelasio, Georgia, serif;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sns-sheet .pf-actions .sns-stowed-name:hover { text-decoration: underline; }
+.sns-sheet .pf-actions .sns-stowed-quantity,
+.sns-sheet .pf-actions .sns-stowed-empty { color: #584836; font: 11px/1.35 SnsRoboto, Arial, sans-serif; }
+.sns-sheet .pf-actions .sns-stowed-empty { margin: 0 0 5px; }
 
 .sns-sheet .alt-usage {
   display: flex;

@@ -29,6 +29,7 @@ import { socialYinYangState } from './social-yinyang.mjs';
 import { advancedControlsView } from './advanced-controls-view.mjs';
 import { heroicActionState } from './heroic-action.mjs';
 import { weaponPoisonState } from './poison-coating.mjs';
+import { equipmentControl } from './equipment-use.mjs';
 import { signed } from './roll-components.mjs';
 import {itemCategory} from './sheet-profiles.mjs';
 import {actionGlyph, elementTone} from './ui-tokens.mjs';
@@ -64,7 +65,7 @@ const inheritTone = (entry, fallbackTone) =>
     ? entry.elementTone
     : (fallbackTone ?? entry?.elementTone ?? elementTone(''));
 
-export function sheetView(actor, { activeTab = "character", actionTab = "encounter", jutsuTab = "powers", isGM = false, editable = true } = {}) {
+export function sheetView(actor, { activeTab = "character", actionTab = "encounter", jutsuTab = "powers", isGM = false, editable = true, stowedWeaponsOpen = false } = {}) {
   const source = typeof actor.system.toObject === "function" ? actor.system.toObject() : actor.system;
   const d = calculate(source,characteristicEffects(actor),actor.items??[]), basePath = "systems/sns-v14-dev";
   for(const budget of Object.values(d.budgets))budget.excess=Math.max(0,-budget.balance);
@@ -72,20 +73,26 @@ export function sheetView(actor, { activeTab = "character", actionTab = "encount
   const skills=Object.values(d.skills).map(s=>({...s,signedPrecision:signed(s.precision),
     badgeColor:skillColor(s)}));
   const identityLabels = { clan: "Clã / Hijutsu · anotação", rank: "Nível shinobi", origin: "Vila de origem", village: "Vila atuante", tendency: "Tendência", gender: "Gênero", age: "Idade", size: "Tamanho", hand: "Lateralidade", nature: "Natureza principal · anotação", nature2: "Natureza secundária · anotação" };
-  const items=Array.from(actor.items??[]).filter(item=>!item.flags?.['sns-v14-dev']?.craftProduct?.undone).map(item=>{const pres=itemPresentation(item);const unitPrice=effectiveItemPrice(item,100);const acq=acquisitionOf(item);const rawCost=Number(item.system?.details?.powerCost);const gmFree=COSTABLE_FEATURE_TYPES.has(item.type)&&((acq?.mode==='granted'&&acq?.gmFree===true)||(acq?.mode==='manual'&&acq?.cost===0));const featurePpCost=COSTABLE_FEATURE_TYPES.has(item.type)?(gmFree?0:(acq?.mode==='manual'&&Number.isInteger(acq.cost)?acq.cost:(Number.isInteger(rawCost)&&rawCost>0?rawCost:null))):null;const isConsumable=item.type==='consumable';const isRyoriMeal=isConsumable&&isRyoriConsumable(item);const isWeaponOrAmmo=['weapon','ammunition'].includes(item.type);const coatedPoison=isWeaponOrAmmo?weaponPoisonState(item):null;const coupledExplosiveTag=item.flags?.['sns-v14-dev']?.coupledExplosiveTag??null;const craftedQuality=item.flags?.['sns-v14-dev']?.ryoriMeal?.qualityLabel||item.flags?.['sns-v14-dev']?.craftProduct?.quality||'';const glyph=actionGlyph(defaultActionForItem(pres));const tone=elementTone({name:pres.name,traits:pres.system?.traits,details:pres.details,contentId:pres.system?.contentId,type:pres.type,category:pres.category});return {...pres,unitPrice,priceDisplay:unitPrice>0?`${unitPrice} Ryo`:'—',canSell:unitPrice>0,isConsumable,isRyoriMeal,isWeaponOrAmmo,coatedPoison,coupledExplosiveTag,craftedQuality,tagsText:pres.tags.join(' '),inlineSummary:inlineItemSummary(item),isCostableFeature:COSTABLE_FEATURE_TYPES.has(item.type),featurePpCost,featureGmFree:gmFree,hasFeatureCost:gmFree||Number.isInteger(featurePpCost)&&featurePpCost>0,actionGlyph:glyph,elementTone:tone};});
+  const itemsById = new Map(Array.from(actor.items ?? []).map(i => [i.id, i]));
+  const items=Array.from(actor.items??[]).filter(item=>!item.flags?.['sns-v14-dev']?.craftProduct?.undone).map(item=>{const pres=itemPresentation(item);const unitPrice=effectiveItemPrice(item,100);const acq=acquisitionOf(item);const rawCost=Number(item.system?.details?.powerCost);const gmFree=COSTABLE_FEATURE_TYPES.has(item.type)&&((acq?.mode==='granted'&&acq?.gmFree===true)||(acq?.mode==='manual'&&acq?.cost===0));const featurePpCost=COSTABLE_FEATURE_TYPES.has(item.type)?(gmFree?0:(acq?.mode==='manual'&&Number.isInteger(acq.cost)?acq.cost:(Number.isInteger(rawCost)&&rawCost>0?rawCost:null))):null;const isConsumable=item.type==='consumable';const isRyoriMeal=isConsumable&&isRyoriConsumable(item);const isWeaponOrAmmo=['weapon','ammunition'].includes(item.type);const coatedPoison=isWeaponOrAmmo?weaponPoisonState(item):null;const coupledExplosiveTag=item.flags?.['sns-v14-dev']?.coupledExplosiveTag??null;const craftedQuality=item.flags?.['sns-v14-dev']?.ryoriMeal?.qualityLabel||item.flags?.['sns-v14-dev']?.craftProduct?.quality||'';const glyph=actionGlyph(defaultActionForItem(pres));const tone=elementTone({name:pres.name,traits:pres.system?.traits,details:pres.details,contentId:pres.system?.contentId,type:pres.type,category:pres.category});return {...pres,equipmentControl:equipmentControl(item),unitPrice,priceDisplay:unitPrice>0?`${unitPrice} Ryo`:'—',canSell:unitPrice>0,isConsumable,isRyoriMeal,isWeaponOrAmmo,coatedPoison,coupledExplosiveTag,craftedQuality,tagsText:pres.tags.join(' '),inlineSummary:inlineItemSummary(item),isCostableFeature:COSTABLE_FEATURE_TYPES.has(item.type),featurePpCost,featureGmFree:gmFree,hasFeatureCost:gmFree||Number.isInteger(featurePpCost)&&featurePpCost>0,actionGlyph:glyph,elementTone:tone};});
   const inventoryCategories = [["weapons","Armas"],["armor","Armaduras"],["equipment","Equipamentos"],["consumables","Consumíveis"],["ammunition","Munição"],["treasures","Objetos especiais"],["containers","Recipientes"]];
   const physicalItems = items.filter(x => inventoryCategories.some(([id]) => id === x.category) && !x.temporaryFists);
   const inventoryTree = buildInventoryTree(physicalItems);
   const inventoryGroups = inventoryCategories.filter(([id])=>id!=='containers'||inventoryTree.containers.length===0).map(([id,label])=>({id,label,entries:inventoryTree.looseEntries.filter(x=>x.category===id)}));
   const inventoryLoad = computeInventoryLoad(actor.items ?? []);
   const hasSellableTreasure = physicalItems.some(i => i.category === 'treasures' && i.unitPrice > 0);
-  const hideStowed = Boolean(actor.flags?.['sns-v14-dev']?.hideStowed);
   const actionGroups=[["standard","Ações"],["reaction","Reações"],["free","Ações livres"]].map(([id,label])=>({id,label,entries:items.filter(x=>x.category===id)}));
-  const rawWeapons=items.filter(i=>i.category==='weapons').map(i=>{
-    const checks=weaponChecks(i,Object.fromEntries(Object.entries(d.combat).map(([key,value])=>[key,value.precision])),source,actor.items).map(c=>{const p=weaponDamageProfile(actor,actor.items.get(i.id),c.key);return {...c,hasDamage:!!p,damageBase:p?.base,damageFormula:p?.formula};});
-    return {...i,img:i.img==='icons/svg/item-bag.svg'?'icons/svg/sword.svg':i.img,cc:signed(d.combat.cc.precision),cd:signed(d.combat.cd.precision),weaponChecks:checks,primaryCheck:checks[0]??null,altChecks:checks.slice(1),hiddenByStowed:hideStowed&&!i.equipped&&!i.temporaryFists};
+  const weapons=items.filter(i=>i.category==='weapons').map(i=>({...i,img:i.img==='icons/svg/item-bag.svg'?'icons/svg/sword.svg':i.img}));
+  const stowedWeapons=weapons.filter(i=>!i.equipped&&!i.temporaryFists);
+  const precisions=Object.fromEntries(Object.entries(d.combat).map(([key,value])=>[key,value.precision]));
+  const readyWeapons=weapons.filter(i=>i.equipped||i.temporaryFists).map(i=>{
+    const item=actor.items.get(i.id);
+    const checks=weaponChecks(i,precisions,source,actor.items).map(check=>{
+      const profile=weaponDamageProfile(actor,item,check.key);
+      return {...check,hasDamage:!!profile,damageBase:profile?.base,damageFormula:profile?.formula};
+    });
+    return {...i,weaponChecks:checks,primaryCheck:checks[0]??null};
   });
-  const hasStowedWeapons=rawWeapons.some(w=>!w.temporaryFists&&!w.equipped);
   const activeAptitudes=activeAptitudeView(actor),itemActivations=actorItemActivations(actor);
   const activeAptitudeCount=activeAptitudes.length+itemActivations.length;
   const activeAptitudeRunningCount=activeAptitudes.filter(a=>a.active).length+itemActivations.filter(a=>a.active).length;
@@ -155,12 +162,12 @@ export function sheetView(actor, { activeTab = "character", actionTab = "encount
     downtime:actionTab==="downtime",powers:jutsuTab==="powers",techniques:jutsuTab==="techniques",
     aptitudesTab:jutsuTab==="aptitudes",effects:jutsuTab==="effects",inventoryGroups,actionGroups,aptitudePowerGroups,grantGroups,powerGroups,looseTechniques:groupedPowers.looseTechniques,combatJutsus,languages:source.identity?.languages??"",senses:source.identity?.senses??"",
     techniqueEntries:items.filter(i=>i.category==='techniques'),
-    weaponEntries:rawWeapons,hasStowedWeapons,hideStowed,hasSellableTreasure,blockSummary:sheetBlockSummary(actor,globalThis.game?.messages??[]),
+    readyWeapons,stowedWeapons,stowedWeaponsOpen,hasStowableWeapons:weapons.some(item=>!item.temporaryFists),hasSellableTreasure,blockSummary:sheetBlockSummary(actor,globalThis.game?.messages??[]),
     featureGroups:[['features','Clãs e características'],['aptitudes','Aptidões']].map(([id,label])=>({id,label,icon:id==='aptitudes'?'fa-medal':'fa-dna',entries:items.filter(i=>i.category===id&&!isAptitudePower(i))})),
     explorationEntries:items.filter(x=>x.category==="exploration"),downtimeEntries:items.filter(x=>x.category==="downtime"),
-    formulas:items.filter(x=>x.category==="formula"||poisonRecipe(actor.items.find(i=>i.id===x.id))&&!actor.items.find(i=>i.id===x.id)?.flags?.['sns-v14-dev']?.craftProduct).map(x=>{const doc=actor.items.find(i=>i.id===x.id);const cp=craftProfile(doc);const job=Object.values(craftJobs(actor)).find(j=>j.formulaId===x.id&&['working','committing'].includes(j.state));return {...x,craftSummary:cp?`${cp.cost} Ryo · ${cp.minutes} min · Dif ${cp.steps?.[0]?.dc??'—'}`:'Sem configuração',activeJobState:job?({working:'Em preparo',committing:'Pronto para concluir'}[job.state]||''):''};}),
+    formulas:items.filter(x=>{const doc=itemsById.get(x.id);return x.category==="formula"||(poisonRecipe(doc)&&!doc?.flags?.['sns-v14-dev']?.craftProduct);}).map(x=>{const doc=itemsById.get(x.id);const cp=craftProfile(doc);const job=Object.values(craftJobs(actor)).find(j=>j.formulaId===x.id&&['working','committing'].includes(j.state));return {...x,craftSummary:cp?`${cp.cost} Ryo · ${cp.minutes} min · Dif ${cp.steps?.[0]?.dc??'—'}`:'Sem configuração',activeJobState:job?({working:'Em preparo',committing:'Pronto para concluir'}[job.state]||''):''};}),
     mealSummary:(()=>{const meals=activeMealEffects(actor);const wellFed=hasWellFed(actor);return {count:meals.length,max:3,wellFed,entries:meals.map(m=>({id:m.id,name:m.name,note:m.system?.appliedCondition?.note||''}))};})(),
-    craftCatalog:buildCatalogCraftGroups(null),
+    craftCatalog:activeTab==='crafting'?buildCatalogCraftGroups(null):{ryori:[],poisons:[],system:[]},
     craftCatalogTab:'ryori',
     jutsuEntries:items.filter(x=>x.category===jutsuTab),
     load: inventoryLoad.label,

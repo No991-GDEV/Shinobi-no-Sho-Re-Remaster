@@ -25,12 +25,18 @@ const { toggleSageMode } = await import('../src/system/sns-v14-dev/scripts/advan
 const { tickByakugouRegen } = await import('../src/system/sns-v14-dev/scripts/byakugou-service.mjs');
 const { processCombatEvent } = await import('../src/system/sns-v14-dev/scripts/effect-lifecycle.mjs');
 const { declareHeroicAction, processHeroicActionRequest } = await import('../src/system/sns-v14-dev/scripts/heroic-action.mjs');
-const { expandedChakraBlock } = await import('../src/system/sns-v14-dev/scripts/jutsu-use.mjs');
+const { expandedChakraBlock, confirmPendingNoRollJutsu } = await import('../src/system/sns-v14-dev/scripts/jutsu-use.mjs');
 const { weaponDamageProfile } = await import('../src/system/sns-v14-dev/scripts/damage-source.mjs');
 const { advancedControlsView } = await import('../src/system/sns-v14-dev/scripts/advanced-controls-view.mjs');
 const { attributeEditorFields, attributePreview } = await import('../src/system/sns-v14-dev/scripts/stat-editor-state.mjs');
 const { requirementsFor } = await import('../src/system/sns-v14-dev/scripts/item-requirements.mjs');
 const { sheetView } = await import('../src/system/sns-v14-dev/scripts/view.mjs');
+
+test('Confirmação de jutsu sem rolagem exige o autor do cartão antes de qualquer pagamento', async () => {
+  const message = { isAuthor: false, getFlag: () => ({ confirmed: false }) };
+  await assert.rejects(confirmPendingNoRollJutsu(message), /Apenas quem publicou o cartão/);
+  assert.equal(await confirmPendingNoRollJutsu({ ...message, getFlag: () => ({ confirmed: true }) }), null);
+});
 
 function withSettings(overrides, fn) {
   const prevGame = globalThis.game;

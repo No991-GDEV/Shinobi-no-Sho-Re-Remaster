@@ -1,0 +1,62 @@
+<section class="tab-pane character-body sns-v2-character-body" role="tabpanel" aria-label="Personagem" {{#unless (snsIsTab activeTab "character")}}hidden{{/unless}}>
+  <div class="details">
+    <div class="portrait"><img src="{{actor.img}}" alt="Retrato de {{actor.name}}" {{#if editable}}data-edit="img" data-action="editImage" title="Escolher retrato"{{/if}}></div>
+    <div class="details-grid">
+      <p class="sns-mechanical-origin"><strong>Clã / Hijutsu</strong><span>{{#if mechanicalOrigins}}{{mechanicalOrigins}}{{else}}Nenhuma origem adquirida{{/if}}</span></p>
+      {{#each identity}}
+      <label class="field"><span class="field-label">{{label}}</span><input name="system.identity.{{key}}" value="{{value}}" {{#unless ../editable}}disabled{{/unless}}></label>
+      {{/each}}
+    </div>
+  </div>
+
+  <div class="character-traits"><div data-trait-picker></div></div>
+
+  <div class="demographics">
+    {{#each demographics}}<label class="field"><span class="field-label">{{label}}</span><input name="system.identity.{{key}}" value="{{value}}" {{#unless ../editable}}disabled{{/unless}}></label>{{/each}}
+  </div>
+
+  <section class="sns-v2-inline-bar" aria-label="Naturezas de chakra">
+    <span class="sns-v2-inline-label"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i> Naturezas de chakra</span>
+    <span class="sns-v2-inline-value">{{#if mechanicalNatures}}{{mechanicalNatures}}{{else}}Nenhum elemento adquirido{{/if}}</span>
+  </section>
+
+  <section class="identity-records">
+    <div class="sns-v2-record-col">
+      <header class="pf-section"><h2>Idiomas</h2>{{#if editable}}<button type="button" data-action="editIdentityText" data-field="languages" aria-label="Editar idiomas">EDITAR</button>{{/if}}</header>
+      <p>{{#if languages}}{{languages}}{{else}}Não informados{{/if}}</p>
+    </div>
+    <div class="sns-v2-record-col">
+      <header class="pf-section"><h2>Sentidos</h2>{{#if editable}}<button type="button" data-action="editIdentityText" data-field="senses" aria-label="Editar sentidos">EDITAR</button>{{/if}}</header>
+      <p>{{#if senses}}{{senses}}{{else}}Não informados{{/if}}</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-heading">Atributos
+      {{#if editable}}<button type="button" data-action="editAttributes"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> EDITAR</button>{{/if}}
+    </h2>
+    <div class="sns-attribute-budgets">{{> "systems/sns-v14-dev/templates/partials/budget-context.hbs" budget=d.budgets.attributes label="Atributos"}}{{> "systems/sns-v14-dev/templates/partials/budget-context.hbs" budget=d.budgets.social label="Sociais"}}</div>
+    <div class="attributes">
+      {{#each attributes}}<div class="ability"><div class="abbr">{{abbr}}</div>
+        <button type="button" class="amount" {{#if socialAttr}}disabled title="Use as ações sociais Yin e Yang abaixo"{{else}}data-action="rollTest" data-roll="attribute:{{key}}" aria-label="Testar {{label}}"{{/if}}>{{value}}</button>
+        <small>{{label}}</small>
+      </div>{{/each}}
+    </div>
+    {{#if canAddHeroicFlaw}}{{#if editable}}{{#if isGM}}
+    <div class="sns-heroic-flaw-row">
+      <button type="button" class="pf-btn-aux" data-action="addHeroicFlaw"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Registrar Desvantagem Heróica (+2 PP)</button>
+    </div>
+    {{/if}}{{/if}}{{/if}}
+  </section>
+
+  {{#if socialYinYang.enabled}}
+  <section class="sns-yinyang-actions" aria-label="Ações Sociais Yin e Yang">
+    <h2 class="section-heading">Ações Sociais · Yin ({{socialYinYang.yin}}) &amp; Yang ({{socialYinYang.yang}})</h2>
+    <div class="sns-yinyang-grid">
+      {{#each socialYinYang.actions}}
+      <button type="button" class="pf-btn-secondary sns-yinyang-btn" data-action="rollSocialYinYang" data-social-action="{{id}}" title="{{hint}}" {{#unless @root.editable}}disabled{{/unless}}>{{name}} <small>{{polarity}}</small></button>
+      {{/each}}
+    </div>
+  </section>
+  {{/if}}
+</section>

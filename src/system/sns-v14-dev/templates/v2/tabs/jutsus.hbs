@@ -1,0 +1,174 @@
+{{#*inline "v2JutsuRow"}}
+<article class="sns-v2-jutsu-entry sns-jutsu-row {{elementTone.cssClass}}" data-jutsu-search-text="{{name}} {{details.action}} {{details.range}}" data-jutsu-action="{{details.action}}" data-has-damage="{{#if details.damage}}true{{else}}false{{/if}}">
+  <div class="sns-v2-jutsu-entry-head">
+    <button type="button" class="item-image framed jutsu-chat-icon" data-action="shareJutsu" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+    <div class="sns-v2-jutsu-title-col">
+      <div class="sns-v2-jutsu-name-line">
+        {{#if actionGlyph}}<span class="sns-action-glyph {{actionGlyph.cssClass}}" title="{{actionGlyph.label}}" aria-label="{{actionGlyph.label}}">{{actionGlyph.symbol}}</span>{{/if}}
+        <button type="button" class="entry-name" data-sns-inline-toggle aria-expanded="false" title="Ver descrição inline">{{name}}</button>
+      </div>
+      <div class="sns-v2-jutsu-specs" aria-label="Parâmetros da técnica">
+        <span class="sns-v2-spec is-cost"><strong>Custo:</strong> {{#if details.chakraCost}}{{details.chakraCost}}{{else}}—{{/if}}</span>
+        <span class="sns-v2-spec is-exec"><strong>Execução:</strong> {{#if details.action}}{{details.action}}{{else}}—{{/if}}</span>
+        <span class="sns-v2-spec is-range"><strong>Alcance:</strong> {{#if details.range}}{{details.range}}{{else}}—{{/if}}</span>
+        {{#if details.damage}}<span class="sns-v2-spec is-db"><strong>DB:</strong> {{details.damage}}</span>{{/if}}
+      </div>
+    </div>
+    <div class="sns-v2-jutsu-actions jutsu-controls">
+      {{#if canUse}}{{#if @root.npcCanCast}}<button type="button" class="jutsu-use sns-v2-btn-roll" data-action="useJutsu" data-item-id="{{id}}" aria-label="Usar {{name}}"><span class="sns-v2-orn-seal" aria-hidden="true"></span> Usar</button>{{else}}{{#if @root.editable}}<button type="button" class="jutsu-use sns-v2-btn-roll" data-action="useJutsu" data-item-id="{{id}}" aria-label="Usar {{name}}">{{#if noRoll}}<i class="fa-solid fa-hand-sparkles" aria-hidden="true"></i>{{else}}<span class="sns-v2-orn-seal" aria-hidden="true"></span>{{/if}} Usar</button>{{/if}}{{/if}}{{/if}}
+      {{#if consultOnly}}<button type="button" class="jutsu-consult sns-v2-btn-aux" data-action="editEntry" data-item-id="{{id}}" title="Abrir descrição">Consultar</button>{{/if}}
+      <button type="button" class="pf-icon-btn {{#if npcTechnique}}jutsu-consult{{/if}}" data-action="editEntry" data-item-id="{{id}}" title="Abrir ficha / Editar" aria-label="{{#if npcTechnique}}Consultar{{else}}Editar{{/if}} {{name}}"><i class="fa-solid {{#if npcTechnique}}fa-book-open{{else}}fa-pen-to-square{{/if}}" aria-hidden="true"></i></button>
+      {{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{displayName}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+    </div>
+  </div>
+  {{#if inlineSummary}}
+  <div class="sns-inline-drawer item-summary" hidden>
+    {{#if inlineSummary.facts.length}}<div class="sns-inline-drawer-meta">{{#each inlineSummary.facts}}<span>{{this}}</span>{{/each}}</div>{{/if}}
+    <div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>
+    {{#if inlineSummary.traits.length}}<div class="item-properties tags">{{#each inlineSummary.traits}}<span class="sns-tag">{{this}}</span>{{/each}}</div>{{/if}}
+    {{#if inlineSummary.source}}<div class="sns-inline-drawer-meta"><span>{{inlineSummary.source}}</span></div>{{/if}}
+  </div>
+  {{/if}}
+</article>
+{{/inline}}
+
+<section class="tab-pane sns-v2-jutsus jutsus-pane" role="tabpanel" aria-label="Jutsus" {{#unless (snsIsTab activeTab "jutsus")}}hidden{{/unless}}>
+  {{#if powers}}{{#if d.budgets.powers}}<div class="sns-power-budget">{{> "systems/sns-v14-dev/templates/partials/budget-context.hbs" budget=d.budgets.powers label="Pontos de poder"}}{{#unless investment.complete}}<button type="button" class="sns-budget-review" data-action="showEvolution">Conferir aquisições</button>{{/unless}}</div>{{/if}}{{/if}}
+
+  {{#if powers}}{{#if specialResources}}
+  <section class="special-resources">
+    <header class="sns-v2-section-head"><h2>Recursos especiais</h2></header>
+    {{#each specialResources}}
+    <article class="special-resource-row">
+      <div><strong>{{label}}</strong><small>Por <button type="button" data-action="editEntry" data-item-id="{{sourceId}}">{{sourceName}}</button></small>{{#each problems}}<small class="resource-issue">{{this}}</small>{{/each}}</div>
+      <div class="resource-meter {{#unless known}}is-unknown{{/unless}}" {{#if known}}role="meter" aria-valuemin="0" aria-valuemax="{{max}}" aria-valuenow="{{value}}"{{/if}} aria-label="{{label}}: atual {{valueLabel}}, máximo {{maxLabel}}"><div class="resource-meter-fill" style="width:{{percent}}%"></div><span>{{valueLabel}} <small>/ {{maxLabel}}</small></span></div>
+      {{#if @root.editable}}<button type="button" data-action="editSpecialResource" data-resource-id="{{id}}" aria-label="Ajustar {{label}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button>{{/if}}
+    </article>
+    {{/each}}
+  </section>
+  {{/if}}{{/if}}
+
+  {{#if legado}}
+  <section class="sns-legado-panel">
+    <header><strong><i class="fa-solid fa-eye"></i> Legado do Ódio</strong>{{#if editable}}<button type="button" data-action="configureLegado"><i class="fa-solid fa-sliders"></i> Olhos e escolhas</button>{{/if}}</header>
+    <p>{{legado.pair}}</p>
+    {{#if legado.vision}}<small>Visão: {{legado.vision.value}} / {{legado.vision.max}} · cegueira {{legado.vision.blindness}}{{#if legado.vision.locked}} · Em recuperação{{/if}}</small>{{#if editable}}<button type="button" data-action="legadoControl" data-legado-op="rest-vision"><i class="fa-solid fa-bed"></i> Descanso Sharingan</button>{{/if}}{{/if}}
+    {{#if legado.vision.locked}}{{#if isGM}}<button type="button" data-action="legadoControl" data-legado-op="unlock-eye">Liberar olho após recuperação</button>{{/if}}{{/if}}
+    {{#if legado.susanoo}}<div class="sns-legado-absorption"><span>Susano’o {{legado.susanoo.stage}} · {{legado.susanoo.name}}</span><meter min="0" max="{{legado.susanoo.max}}" value="{{legado.susanoo.value}}"></meter><strong>{{legado.susanoo.value}} / {{legado.susanoo.max}}</strong></div>{{/if}}
+    {{#if legado.copies}}<details><summary>Mímica · {{legado.mimicUsed}} / {{legado.mimicMax}} PM alocados</summary>{{#each legado.copies}}<p>{{label}}</p>{{/each}}</details>{{/if}}
+    {{#each legado.active}}<div class="sns-legado-active"><span>{{label}}</span>{{#if @root.editable}}<button type="button" data-action="legadoControl" data-legado-op="end-active" data-legado-key="{{key}}">Encerrar</button>{{/if}}</div>{{/each}}
+  </section>
+  {{/if}}
+
+  <nav class="sns-v2-subnav sub-nav" aria-label="Grupos de jutsus">
+    <button type="button" data-action="chooseContext" data-group="jutsus" data-context="powers" class="{{#if powers}}active{{/if}}">Poderes e jutsus</button>
+    <button type="button" data-action="chooseContext" data-group="jutsus" data-context="techniques" class="{{#if techniques}}active{{/if}}">Técnicas avulsas</button>
+    <button type="button" data-action="chooseContext" data-group="jutsus" data-context="aptitudes" class="{{#if aptitudesTab}}active{{/if}}">Aptidões ativas{{#if activeAptitudeCount}} <span class="sns-subnav-count">{{activeAptitudeCount}}</span>{{/if}}</button>
+  </nav>
+
+  {{#unless aptitudesTab}}
+  <div class="sns-jutsu-toolbar sns-v2-jutsu-toolbar">
+    <input type="search" data-jutsu-search placeholder="Filtrar jutsus pelo nome ou efeito…" aria-label="Filtrar jutsus">
+    <div class="sns-jutsu-filters">
+      <button type="button" class="is-active" data-jutsu-filter="all">Todos</button>
+      <button type="button" data-jutsu-filter="attack">Ataque</button>
+      <button type="button" data-jutsu-filter="reaction">Reação / Livre</button>
+      <button type="button" data-jutsu-filter="support">Suporte</button>
+    </div>
+  </div>
+  {{/unless}}
+
+  {{#if powers}}
+    {{#each powerGroups}}
+    <section class="sns-v2-power-scroll power-block {{elementTone.cssClass}}">
+      <header class="sns-v2-power-heading power-heading">
+        <button type="button" class="item-image framed jutsu-chat-icon" data-action="shareItem" data-item-id="{{id}}" title="Enviar descrição ao chat" aria-label="Enviar {{name}} ao chat"><img src="{{img}}" alt=""><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+        <div class="sns-v2-power-title-meta">
+          <h3><button type="button" class="power-title" data-action="editEntry" data-item-id="{{id}}" aria-label="Consultar {{displayName}}">{{name}}</button></h3>
+          <div class="sns-v2-power-chips">
+            <strong>Nível {{level}}</strong>
+            {{#if originLabel}}<span>{{originLabel}}</span>{{/if}}
+            {{#if selectionLabel}}<span class="power-selection">{{selectionLabel}}</span>{{/if}}
+            {{#if details.nature}}<span>{{details.nature}}</span>{{/if}}
+          </div>
+        </div>
+        <div class="sns-v2-power-head-btns">
+          {{#if automation.hasToggle}}{{#if @root.editable}}<button type="button" class="sns-inline-activation {{#if automation.active}}is-active{{/if}}" data-action="toggleItemActivation" data-item-id="{{id}}">{{#if automation.active}}Desativar{{else}}Ativar{{/if}}</button>{{/if}}{{/if}}
+          {{#if automation.hasQuickAction}}{{#if @root.editable}}<button type="button" class="sns-inline-activation" data-action="runItemQuickAction" data-item-id="{{id}}">Usar</button>{{/if}}{{/if}}
+          <button type="button" class="sns-v2-btn-aux" data-action="manageJutsus" data-item-id="{{id}}"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Gerenciar</button>
+          {{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="configurePower" data-item-id="{{id}}" aria-label="Configurar {{displayName}}"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button><button type="button" class="pf-icon-btn" data-action="removeEntry" data-item-id="{{id}}" aria-label="Remover {{displayName}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>{{/if}}
+        </div>
+      </header>
+      {{#if bookGrantLabel}}<div class="power-form">{{bookGrantLabel}}</div>{{/if}}
+      <div class="sns-v2-power-form-bar power-form">
+        <span>{{formLabel}}</span>
+        <div class="sns-v2-power-subcontrols">
+          {{#if guided}}
+            <button type="button" class="sns-v2-link-action" data-action="learnEffects" data-item-id="{{id}}">Efeitos aprendidos</button>
+            {{#if @root.editable}}<button type="button" class="sns-v2-btn-aux" data-action="buildJutsu" data-power-id="{{id}}">Criar jutsu</button>{{/if}}
+          {{/if}}
+          {{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="createEntry" data-category="techniques" data-item-type="jutsu" data-power-id="{{id}}" aria-label="Adicionar jutsu a {{name}}" title="Adicionar jutsu"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>{{/if}}
+          <button type="button" class="pf-icon-btn" data-action="browseEntries" data-category="techniques" data-power-id="{{id}}" aria-label="Buscar jutsu para {{name}}" title="Buscar jutsu"><i class="fa-solid fa-search" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="sns-v2-jutsu-list">
+        {{#each techniques}}{{> v2JutsuRow}}{{else}}<p class="empty-power">Nenhum jutsu registrado neste poder. Adicione pelo + ou por Gerenciar.</p>{{/each}}
+      </div>
+    </section>
+    {{/each}}
+
+    {{#each aptitudePowerGroups}}
+    <section class="sns-v2-power-scroll power-block aptitude-power {{elementTone.cssClass}}">
+      <header class="sns-v2-power-heading power-heading">
+        <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+        <div class="sns-v2-power-title-meta">
+          <h3><button type="button" class="power-title" data-action="editEntry" data-item-id="{{id}}">{{name}}</button></h3>
+          <div class="sns-v2-power-chips"><span>Progressão adquirida</span>{{#each stages}}<button type="button" data-action="editEntry" data-item-id="{{id}}">{{stageLabel}}{{#if details.powerCost}} · {{details.powerCost}} PP{{/if}}</button>{{/each}}</div>
+        </div>
+        {{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="createGrantedJutsu" data-item-id="{{id}}" aria-label="Adicionar jutsu de {{name}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>{{/if}}
+      </header>
+      <div class="sns-v2-jutsu-list">
+        {{#each techniques}}{{> v2JutsuRow}}{{else}}<p class="empty-power">Adicione o jutsu concedido pela progressão.</p>{{/each}}
+      </div>
+    </section>
+    {{/each}}
+
+    {{#if grantGroups}}
+    <section class="granted-jutsus">
+      <header class="sns-v2-section-head"><h2>Concedidos por aptidões</h2></header>
+      {{#each grantGroups}}
+      <section class="sns-v2-power-scroll power-block granted-source {{elementTone.cssClass}}">
+        <header class="sns-v2-power-heading power-heading">
+          <i class="fa-solid fa-gift" aria-hidden="true"></i>
+          <h3>{{#if available}}<button type="button" class="power-title" data-action="editEntry" data-item-id="{{id}}">{{name}}</button>{{else}}{{name}}{{/if}}</h3>
+          {{#if available}}{{#if @root.editable}}<button type="button" class="pf-icon-btn" data-action="createGrantedJutsu" data-item-id="{{id}}" aria-label="Adicionar técnica concedida por {{name}}"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>{{/if}}{{/if}}
+        </header>
+        <div class="sns-v2-jutsu-list">
+          {{#each techniques}}{{> v2JutsuRow}}{{else}}<p class="empty-power">Nenhum jutsu adicionado.</p>{{/each}}
+        </div>
+      </section>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if editable}}
+    <div class="sns-v2-jutsu-footer-actions">
+      <button type="button" class="add-power" data-action="buildJutsu"><i class="fa-solid fa-scroll" aria-hidden="true"></i> Criar técnica / genjutsu</button>
+      <button type="button" class="add-power" data-action="configurePower"><i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar poder</button>
+    </div>
+    {{/if}}
+  {{else}}{{#if aptitudesTab}}
+    {{> "systems/sns-v14-dev/templates/partials/active-aptitudes.hbs"}}
+  {{else}}
+    <header class="sns-v2-section-head">
+      <h2>Técnicas avulsas</h2>
+      <div class="sns-v2-head-controls">
+        {{#if editable}}<button type="button" class="sns-v2-btn-aux" data-action="createEntry" data-category="techniques"><i class="fa-solid fa-plus" aria-hidden="true"></i> Adicionar</button>{{/if}}
+        <button type="button" class="sns-v2-btn-aux" data-action="browseEntries" data-category="techniques"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button>
+      </div>
+    </header>
+    <div class="sns-v2-jutsu-list">
+      {{#each looseTechniques}}{{> v2JutsuRow}}{{else}}<p class="empty-power">Nenhuma técnica avulsa.</p>{{/each}}
+    </div>
+  {{/if}}{{/if}}
+</section>

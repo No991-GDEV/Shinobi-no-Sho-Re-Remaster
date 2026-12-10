@@ -27,7 +27,16 @@
     "styles/advanced.css",
     "styles/combat-ux.css",
     "styles/pf2e-sheet-polish.css",
-    "styles/pf2e-design-system.css"
+    "styles/pf2e-design-system.css",
+    "styles/v2-tokens.css",
+    "styles/v2-ornaments.css",
+    "styles/v2-scroll.css",
+    "styles/v2-shinobi.css",
+    "styles/v2-items.css",
+    "styles/v2-support.css",
+    "styles/v2-chrome.css",
+    "styles/v2-fade.css",
+    "styles/v2-foundry-theme.css"
   ],
   "languages": [
     {

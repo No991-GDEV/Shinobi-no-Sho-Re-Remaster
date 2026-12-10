@@ -232,7 +232,11 @@ test('templates e estilos aplicam fidelidade PF2e (ryo para jogadores, actions s
   assert.doesNotMatch(inv, /currency-note/);
 
   const actions = fs.readFileSync(path.join(SYS_ROOT, 'templates/tabs/actions.hbs'), 'utf8');
-  assert.match(actions, /data-action="toggleHideStowed"/);
+  assert.match(actions, /<details class="sns-stowed-weapons" data-stowed-weapons/);
+  assert.match(actions, /{{#each readyWeapons}}/);
+  assert.match(actions, /{{#each stowedWeapons}}/);
+  assert.match(actions, /data-action-equip="guardar"/);
+  assert.match(actions, /data-action-equip="sacar"/);
   assert.match(actions, /strikes-list/);
   assert.match(actions, /Sacar/);
   assert.doesNotMatch(actions, /techniqueEntries/);
@@ -255,11 +259,15 @@ test('templates e estilos aplicam fidelidade PF2e (ryo para jogadores, actions s
 
   const strikeControlsBlock = actions.match(/class="strike-controls">[\s\S]*?<\/div>/)?.[0] ?? '';
   assert.doesNotMatch(strikeControlsBlock, /data-action="editEntry"/);
-  assert.match(actions, /Ataque \{\{chk\.label\}\}/);
+  assert.match(actions, /class="sns-strike-mode-label">{{label}}/);
+  assert.match(actions, /aria-label="Ataque {{label}} de {{\.\.\/name}} {{display}}"/);
+  assert.match(actions, />Ataque {{display}}<\/button>/);
   assert.match(inv, /is-container/);
   assert.match(inv, /data-container-eject/);
 
   const refItem = fs.readFileSync(path.join(SYS_ROOT, 'templates/reference-item.hbs'), 'utf8');
+  assert.match(refItem, /{{#if equipmentControl}}[\s\S]*?data-action="toggleEquipment"/);
+  assert.doesNotMatch(refItem, /name="system\.equipped"/);
   assert.match(refItem, /class="nerd-details"/);
   assert.match(refItem, /data-action="copyUuid"/);
   assert.match(refItem, /class="create-rule-element"/);

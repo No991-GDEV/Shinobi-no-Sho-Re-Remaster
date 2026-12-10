@@ -11,10 +11,10 @@
   {{/each}}
 </ul>
 {{/if}}
-<header class="pf-section"><h2>Ataques</h2><div class="controls">{{#if featureTacticalTools}}<button type="button" class="pf-btn-aux" data-action="openTacticalTools" title="Confronto/Combo Elemental, Escudo e Recarga de Arma de Fogo"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i> Ferramentas Táticas</button>{{/if}}{{#if hasStowedWeapons}}<button type="button" class="pf-stowed-toggle {{#if hideStowed}}is-inactive{{/if}}" data-action="toggleHideStowed" title="Alternar visibilidade de armas guardadas"><i class="fa-solid {{#if hideStowed}}fa-eye-slash{{else}}fa-eye{{/if}}" aria-hidden="true"></i> Guardadas</button>{{/if}}</div></header>
+<header class="pf-section"><h2>Ataques</h2><div class="controls">{{#if featureTacticalTools}}<button type="button" class="pf-btn-aux" data-action="openTacticalTools" title="Confronto/Combo Elemental, Escudo e Recarga de Arma de Fogo"><i class="fa-solid fa-fire-flame-curved" aria-hidden="true"></i> Ferramentas Táticas</button>{{/if}}</div></header>
 <ol class="strike-list strikes-list">
-{{#each weaponEntries}}
-<li class="strike-row strike" {{#if hiddenByStowed}}hidden{{/if}}>
+{{#each readyWeapons}}
+<li class="strike-row strike">
   {{#if primaryCheck}}
     <button type="button" class="strike-icon" data-action="rollTest" data-roll="{{primaryCheck.key}}" data-item-id="{{id}}" title="Rolar {{primaryCheck.label}} com {{name}}" aria-label="Atacar com {{name}}" {{#unless primaryCheck.available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>
       <img src="{{img}}" alt="">
@@ -32,32 +32,27 @@
       <h4 class="strike-name"><button type="button" class="sns-inline-title" data-sns-inline-toggle aria-expanded="false" title="Ver descrição inline">{{name}}</button></h4>
       <div class="strike-controls">
         <button type="button" class="pf-icon-btn" data-action="shareItem" data-item-id="{{id}}" title="Enviar ao chat" aria-label="Enviar {{name}} ao chat"><i class="fa-solid fa-message" aria-hidden="true"></i></button>
+        {{#if @root.editable}}{{#unless temporaryFists}}
+        <button type="button" class="pf-btn-aux sns-weapon-ready" data-action="toggleEquipped" data-action-equip="guardar" data-item-id="{{id}}" aria-label="Guardar {{name}}"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Guardar</button>
+        {{/unless}}{{/if}}
       </div>
     </div>
     {{#if weaponChecks.length}}
-      {{#with primaryCheck as |chk|}}
-      <div class="strike-buttons">
-        <button type="button" class="pf-btn-secondary" data-action="rollTest" data-roll="{{chk.key}}" data-item-id="{{../id}}" {{#unless chk.available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Ataque {{chk.label}} {{chk.display}}{{#if chk.origin}} · {{chk.origin}}{{/if}}</button>
-        <button type="button" class="pf-btn-primary" data-action="sheetDamage" data-roll="{{chk.key}}" data-item-id="{{../id}}" data-grade="1" aria-label="Dano {{chk.label}} de {{../name}}" {{#unless chk.available}}disabled{{/unless}}>Dano{{#if chk.hasDamage}} {{chk.damageBase}}{{/if}}</button>
-        <button type="button" class="pf-btn-primary" data-action="sheetDamage" data-roll="{{chk.key}}" data-item-id="{{../id}}" data-grade="4" aria-label="Crítico {{chk.label}} de {{../name}}" {{#unless chk.available}}disabled{{/unless}}>Crítico</button>
-      </div>
-      {{/with}}
-      {{#each altChecks}}
-      <div class="alt-usage strike-buttons">
-        <span class="alt-usage-label">{{label}}</span>
-        <button type="button" class="pf-btn-secondary" data-action="rollTest" data-roll="{{key}}" data-item-id="{{../id}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Ataque {{label}} {{display}}{{#if origin}} · {{origin}}{{/if}}</button>
-        <button type="button" class="pf-btn-primary" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="1" aria-label="Dano {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}}>Dano{{#if hasDamage}} {{damageBase}}{{/if}}</button>
-        <button type="button" class="pf-btn-primary" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="4" aria-label="Crítico {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}}>Crítico</button>
+      {{#each weaponChecks}}
+      <div class="sns-strike-mode">
+        <span class="sns-strike-mode-label">{{label}}</span>
+        <div class="strike-buttons">
+          <button type="button" class="pf-btn-secondary" data-action="rollTest" data-roll="{{key}}" data-item-id="{{../id}}" aria-label="Ataque {{label}} de {{../name}} {{display}}" {{#if origin}}title="{{origin}}"{{/if}} {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Ataque {{display}}</button>
+          {{#if hasDamage}}
+          <button type="button" class="pf-btn-aux sns-strike-damage" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="1" aria-label="Dano {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Dano {{damageBase}}</button>
+          <button type="button" class="pf-btn-aux sns-strike-damage" data-action="sheetDamage" data-roll="{{key}}" data-item-id="{{../id}}" data-grade="4" aria-label="Crítico {{label}} de {{../name}}" {{#unless available}}disabled{{/unless}} {{#unless @root.editable}}disabled{{/unless}}>Crítico</button>
+          {{/if}}
+        </div>
       </div>
       {{/each}}
     {{else}}
       <div class="strike-buttons"><button type="button" class="pf-btn-aux" data-action="editEntry" data-item-id="{{id}}">Definir formas de ataque</button></div>
     {{/if}}
-    {{#unless temporaryFists}}{{#if @root.editable}}
-    <div class="auxiliary-actions">
-      <button type="button" class="pf-btn-aux" data-action="toggleEquipped" data-item-id="{{id}}"><i class="fa-solid {{#if equipped}}fa-box-archive{{else}}fa-hand-fist{{/if}}" aria-hidden="true"></i> {{#if equipped}}Guardar{{else}}Sacar{{/if}}</button>
-    </div>
-    {{/if}}{{/unless}}
   </div>
   <div class="sns-inline-drawer item-summary" hidden>
     <div class="sns-inline-rich">{{{inlineSummary.descriptionHtml}}}</div>
@@ -73,6 +68,27 @@
 </li>
 {{/unless}}{{/unless}}{{/each}}
 </ol>
+{{#if hasStowableWeapons}}
+<details class="sns-stowed-weapons" data-stowed-weapons {{#if stowedWeaponsOpen}}open{{/if}}>
+  <summary>Guardadas <span class="sns-stowed-count">{{stowedWeapons.length}}</span></summary>
+  {{#if stowedWeapons.length}}
+  <ol class="sns-stowed-list">
+    {{#each stowedWeapons}}
+    <li class="sns-stowed-row">
+      <img src="{{img}}" alt="">
+      <button type="button" class="sns-stowed-name" data-action="editEntry" data-item-id="{{id}}" title="Abrir {{name}}">{{name}}</button>
+      <span class="sns-stowed-quantity" aria-label="{{quantity}} unidades">×{{quantity}}</span>
+      {{#if @root.editable}}
+      <button type="button" class="pf-btn-aux sns-weapon-ready" data-action="toggleEquipped" data-action-equip="sacar" data-item-id="{{id}}" aria-label="Sacar {{name}}" {{#unless quantity}}disabled title="Sem unidades disponíveis"{{/unless}}><i class="fa-solid fa-hand-fist" aria-hidden="true"></i> Sacar</button>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ol>
+  {{else}}
+  <p class="sns-stowed-empty">Nenhuma arma guardada.</p>
+  {{/if}}
+</details>
+{{/if}}
 {{#each actionGroups}}
 <header class="pf-section"><h2>{{label}}</h2><div class="controls">{{#if ../editable}}<button type="button" data-action="createEntry" data-category="{{id}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Criar</button>{{/if}}<button type="button" data-action="browseEntries" data-category="{{id}}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Buscar</button></div></header>
 <ol class="compact-list">

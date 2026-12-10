@@ -13,7 +13,7 @@
   </div>
   <section><h2 class="section-heading">Naturezas de chakra</h2><p>{{#if mechanicalNatures}}{{mechanicalNatures}}{{else}}Nenhum elemento adquirido{{/if}}</p></section>
   <section>
-    <h2 class="section-heading">Deslocamento {{#if editable}}<button type="button" data-action="resetMovement" title="Restaurar deslocamento completo para este turno">RESTAURAR</button><button type="button" data-action="editAuxiliary" aria-label="Editar ajustes de deslocamento e iniciativa">AJUSTES</button>{{/if}}</h2>
+    <h2 class="section-heading">Deslocamento {{#if editable}}<span class="sns-heading-controls"><button type="button" data-action="resetMovement" title="Restaurar deslocamento completo para este turno">RESTAURAR</button><button type="button" data-action="editAuxiliary" aria-label="Editar ajustes de deslocamento e iniciativa">AJUSTES</button></span>{{/if}}</h2>
     <div class="speeds">
       <div class="speed"><span>Andar</span><strong>{{d.movement}} m</strong></div>
       <div class="speed"><span>Salto máximo</span><strong>{{d.jumpMax}} m</strong></div>

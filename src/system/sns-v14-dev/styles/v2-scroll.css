@@ -1,0 +1,838 @@
+/* ==========================================================================
+ * SNS · Ficha V2 — Pergaminho Lateral (Makimono + Placa da Vila + Cordões)
+ * Geometria exata de pergaminho-shinobi.webp (648 x 1944):
+ *   top=67 | right=57 | bottom=480 (paisagem+haste) | left=53 | rod-bot=152
+ * Zero distortion nas hastes, argolas douradas, borla e sumi-e via 9-slice.
+ * ========================================================================== */
+
+.sns-sheet.sns-v2-sheet .sns-v2-scroll,
+.sns-v2-scroll {
+  --scroll-w: 246;
+  --s: calc(var(--scroll-w) / 648);
+  --cap-top: 67;
+  --v2-top-rod-h: 40px;
+  --cap-bot: 480;
+  --edge-l: 53;
+  --edge-r: 57;
+  --rod-bot: 152;
+
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--scroll-w) * 1px);
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.sns-v2-scroll-body {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  padding:
+    calc(var(--v2-top-rod-h) + 10px)
+    calc(var(--edge-r) * var(--s) * 1px + 9px)
+    calc(var(--cap-bot) * var(--s) * 1px + 10px)
+    calc(var(--edge-l) * var(--s) * 1px + 9px);
+}
+
+.sns-v2-scroll-body::before,
+.sns-v2-scroll-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-image-source: url("../assets/v2/pergaminho-shinobi.webp");
+  border-image-slice: 67 57 480 53 fill;
+  border-image-width:
+    var(--v2-top-rod-h)
+    calc(var(--edge-r) * var(--s) * 1px)
+    calc(var(--cap-bot) * var(--s) * 1px)
+    calc(var(--edge-l) * var(--s) * 1px);
+  border-image-repeat: stretch;
+}
+
+.sns-v2-scroll-body::before {
+  filter: var(--v2-paper-filter);
+}
+
+.sns-v2-scroll-body::after {
+  /* Conserva hastes em laca carmesim, argolas douradas e borla sem alteração no Claro/Escuro */
+  filter: var(--v2-rod-filter, none);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(var(--v2-top-rod-h) - 2px),
+    transparent calc(var(--v2-top-rod-h) + 1px),
+    transparent calc(100% - var(--rod-bot) * var(--s) * 1px - 1px),
+    #000 calc(100% - var(--rod-bot) * var(--s) * 1px + 2px),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(var(--v2-top-rod-h) - 2px),
+    transparent calc(var(--v2-top-rod-h) + 1px),
+    transparent calc(100% - var(--rod-bot) * var(--s) * 1px - 1px),
+    #000 calc(100% - var(--rod-bot) * var(--s) * 1px + 2px),
+    #000 100%
+  );
+}
+
+/* ---------- Pergaminho Maior (barra principal, itens, atores, wizard, catálogo) ---------- */
+.sns-v2-layout > .sns-v2-main,
+.sns-sheet.sns-v2-sheet.family-npc > .sns-v2-main,
+.sns-sheet.sns-v2-sheet.family-companion > .sns-v2-main,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell,
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout:not(.family-npc):not(.family-companion),
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-wizard-frame,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-shell {
+  --scroll-w: 246;
+  --s: calc(var(--scroll-w) / 648);
+  --cap-top: 67;
+  --v2-top-rod-h: 40px;
+  --edge-l: 53;
+  --edge-r: 57;
+  --rod-bot: 152;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  min-height: 0;
+  background: transparent;
+  background-image: none;
+  pointer-events: auto;
+  padding:
+    var(--v2-top-rod-h)
+    calc(var(--edge-r) * var(--s) * 1px)
+    calc(var(--rod-bot) * var(--s) * 1px)
+    calc(var(--edge-l) * var(--s) * 1px);
+}
+
+.sns-v2-layout > .sns-v2-main::before,
+.sns-sheet.sns-v2-sheet.family-npc > .sns-v2-main::before,
+.sns-sheet.sns-v2-sheet.family-companion > .sns-v2-main::before,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell::before,
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell::before,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout:not(.family-npc):not(.family-companion)::before,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-wizard-frame::before,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-shell::before,
+.sns-v2-layout > .sns-v2-main::after,
+.sns-sheet.sns-v2-sheet.family-npc > .sns-v2-main::after,
+.sns-sheet.sns-v2-sheet.family-companion > .sns-v2-main::after,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell::after,
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell::after,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout:not(.family-npc):not(.family-companion)::after,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-wizard-frame::after,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+  border-image-source: url("../assets/v2/pergaminho-shinobi-limpo.webp");
+  border-image-slice: 67 57 152 53 fill;
+  border-image-width:
+    var(--v2-top-rod-h)
+    calc(var(--edge-r) * var(--s) * 1px)
+    calc(var(--rod-bot) * var(--s) * 1px)
+    calc(var(--edge-l) * var(--s) * 1px);
+  border-image-repeat: stretch;
+}
+
+.sns-v2-layout > .sns-v2-main::before,
+.sns-sheet.sns-v2-sheet.family-npc > .sns-v2-main::before,
+.sns-sheet.sns-v2-sheet.family-companion > .sns-v2-main::before,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell::before,
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell::before,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout:not(.family-npc):not(.family-companion)::before,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-wizard-frame::before,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-shell::before {
+  z-index: -1;
+  filter: var(--v2-paper-filter);
+}
+
+.sns-v2-layout > .sns-v2-main::after,
+.sns-sheet.sns-v2-sheet.family-npc > .sns-v2-main::after,
+.sns-sheet.sns-v2-sheet.family-companion > .sns-v2-main::after,
+.sns-sheet.sns-v2-sheet.sns-v2-item-shell::after,
+.sns-sheet.sns-v2-sheet.sns-v2-effect-shell::after,
+.sns-document.sns-support-sheet .sns-sheet.sns-v2-sheet.sns-v2-support-layout:not(.family-npc):not(.family-companion)::after,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-wizard-frame::after,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-shell::after {
+  z-index: 6;
+  filter: var(--v2-rod-filter, none);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(var(--v2-top-rod-h) - 2px),
+    transparent calc(var(--v2-top-rod-h) + 1px),
+    transparent calc(100% - var(--rod-bot) * var(--s) * 1px - 1px),
+    #000 calc(100% - var(--rod-bot) * var(--s) * 1px + 2px),
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0,
+    #000 calc(var(--v2-top-rod-h) - 2px),
+    transparent calc(var(--v2-top-rod-h) + 1px),
+    transparent calc(100% - var(--rod-bot) * var(--s) * 1px - 1px),
+    #000 calc(100% - var(--rod-bot) * var(--s) * 1px + 2px),
+    #000 100%
+  );
+}
+
+/* ---------- Placa de aço da bandana + dois cordões carmesim ---------- */
+.sns-v2-bandana-anchor {
+  position: relative;
+  width: 176px;
+  aspect-ratio: 648 / 270;
+  margin: 0 auto 3px;
+  filter: drop-shadow(0 2px 3px rgba(48, 28, 16, 0.42));
+}
+
+.sns-v2-bandana-anchor::before,
+.sns-v2-bandana-anchor::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 34px;
+  height: 22px;
+  background: url("../assets/v2/cordao-carmesim.webp") center / contain no-repeat;
+  transform: translateY(-48%);
+  filter: var(--v2-rod-filter, none) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sns-v2-bandana-anchor::before {
+  left: -21px;
+}
+
+.sns-v2-bandana-anchor::after {
+  right: -21px;
+  transform: translateY(-48%) scaleX(-1);
+}
+
+.sns-v2-bandana {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center / 100% 100% no-repeat;
+  /* Contorno exato da placa de aço (bandana.css:56) removendo o tecido azul */
+  -webkit-clip-path: polygon(
+    4.4% 39%, 5.3% 29%, 7.2% 21.8%, 10.2% 18.1%, 16% 16.5%,
+    33% 15.4%, 55% 15.3%, 76% 15.7%, 89.6% 17.7%, 92% 19.6%,
+    93.7% 24%, 94.8% 31%, 95.4% 42%, 95.7% 60%, 95.1% 70.4%,
+    93.9% 76.6%, 91.5% 80.5%, 87.1% 81.7%, 69% 83.7%, 44% 84%,
+    20% 82.7%, 10.5% 80.8%, 7.7% 78.6%, 5.6% 74%, 4.2% 66%, 4% 52%
+  );
+  clip-path: polygon(
+    4.4% 39%, 5.3% 29%, 7.2% 21.8%, 10.2% 18.1%, 16% 16.5%,
+    33% 15.4%, 55% 15.3%, 76% 15.7%, 89.6% 17.7%, 92% 19.6%,
+    93.7% 24%, 94.8% 31%, 95.4% 42%, 95.7% 60%, 95.1% 70.4%,
+    93.9% 76.6%, 91.5% 80.5%, 87.1% 81.7%, 69% 83.7%, 44% 84%,
+    20% 82.7%, 10.5% 80.8%, 7.7% 78.6%, 5.6% 74%, 4.2% 66%, 4% 52%
+  );
+}
+
+.sns-v2-bandana-folha {
+  background-image: url("../assets/v2/bandana-da-folha.webp");
+}
+
+.sns-v2-bandana-lisa {
+  background-image: url("../assets/v2/bandana-sem-gravacao.webp");
+}
+
+.sns-v2-insignia {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 32px;
+  transform: translate(-50%, -50%);
+  background-image: url("../assets/v2/insignias-das-vilas.webp");
+  background-size: 400% 100%;
+  background-repeat: no-repeat;
+  opacity: 0.85;
+  filter: drop-shadow(0 1px 0.4px #eed3ad);
+}
+
+.sns-v2-insignia.suna { background-position: 0% 50%; }
+.sns-v2-insignia.kiri { background-position: 33.3333% 50%; }
+.sns-v2-insignia.kumo { background-position: 66.6667% 50%; }
+.sns-v2-insignia.iwa  { background-position: 100% 50%; }
+
+.sns-v2-svg-insignia {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke: #2a241f;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.82;
+  filter: drop-shadow(0 1px 0.4px #eed3ad);
+}
+
+.sns-v2-village-caption {
+  margin: 1px 0 10px;
+  padding: 0 0 8px;
+  text-align: center;
+  border-bottom: 1px solid color-mix(in srgb, var(--v2-line) 80%, transparent);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-scroll-divider {
+  height: 1px;
+  margin: 10px 0;
+  background: color-mix(in srgb, var(--v2-line) 75%, transparent);
+}
+
+/* ---------- Vitalidade & Chakra no pergaminho ---------- */
+.sns-v2-vitals-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sns-v2-vital-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sns-v2-res-title {
+  font-family: var(--v2-font-body);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sns-v2-vital-col.is-vitality .sns-v2-res-title { color: var(--v2-vitality); }
+.sns-v2-vital-col.is-chakra .sns-v2-res-title   { color: var(--v2-jade); }
+
+.sns-v2-res-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 3px 0 2px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-res-readout input,
+.sns-v2-res-readout input {
+  width: 54px;
+  min-width: 50px;
+  height: 32px;
+  padding: 0 1px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  font-family: var(--v2-font-body);
+  font-size: 25.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--v2-ink-strong);
+  text-align: left;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-res-readout input:hover,
+.sns-sheet.sns-v2-sheet .sns-v2-res-readout input:focus {
+  border-bottom-color: var(--v2-ember);
+  background: color-mix(in srgb, var(--v2-paper-card) 55%, transparent);
+  box-shadow: none;
+}
+
+.sns-v2-res-max {
+  font-family: var(--v2-font-body);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--v2-ink-muted);
+  white-space: nowrap;
+}
+
+.sns-v2-angled-meter {
+  height: 5px;
+  background: color-mix(in srgb, var(--v2-line) 75%, transparent);
+  clip-path: polygon(2% 0, 100% 14%, 98% 85%, 0 100%);
+  overflow: hidden;
+}
+
+.sns-v2-angled-fill {
+  display: block;
+  height: 100%;
+  transition: width 220ms ease;
+}
+
+.sns-v2-angled-fill.is-vitality { background: var(--v2-vitality); }
+.sns-v2-angled-fill.is-chakra   { background: var(--v2-jade); }
+
+@keyframes snsV2PulseVital {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.32); }
+}
+
+.sns-v2-angled-fill.is-critical {
+  background: #c23127;
+  animation: snsV2PulseVital 2.2s ease-in-out infinite;
+}
+
+.sns-v2-vital-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 4px;
+  min-height: 22px;
+  font-size: 11.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-temp-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-temp-field input,
+.sns-v2-temp-field input {
+  width: 24px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dotted var(--v2-line);
+  background: transparent;
+  font-family: var(--v2-font-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--v2-ink);
+}
+
+.sns-v2-rest-row {
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-link-action,
+.sns-v2-link-action {
+  min-height: 20px;
+  padding: 0 1px;
+  border: 0;
+  border-bottom: 1px dotted var(--v2-crimson);
+  border-radius: 0;
+  background: transparent;
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sns-v2-link-action:hover {
+  border-bottom-style: solid;
+  color: var(--v2-ember);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-rest-btn,
+.sns-v2-rest-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--v2-crimson) 48%, var(--v2-line));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--v2-paper-card) 82%, transparent);
+  color: var(--v2-crimson);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-rest-btn:hover,
+.sns-v2-rest-btn:hover {
+  background: var(--v2-crimson);
+  border-color: var(--v2-gold-rim);
+  color: var(--v2-cream);
+}
+
+.sns-v2-transplant-note {
+  margin: 4px 0 0;
+  text-align: right;
+}
+
+/* ---------- Iniciativa & Esquiva fixa ---------- */
+.sns-v2-tactics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sns-v2-tactic-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sns-v2-tactic-key {
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  color: var(--v2-ink);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-init-roll,
+.sns-v2-init-roll {
+  padding: 0 1px;
+  min-height: 24px;
+  border: 0;
+  border-bottom: 1px dotted var(--v2-crimson);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--v2-font-body);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--v2-crimson);
+  cursor: pointer;
+}
+
+.sns-v2-init-roll:hover {
+  color: var(--v2-ember);
+}
+
+.sns-v2-tactic-num {
+  font-family: var(--v2-font-body);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-jump-muted {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-scroll-speed {
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed color-mix(in srgb, var(--v2-line) 75%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sns-v2-scroll-speed-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-scroll-speed-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-scroll-speed-edit input,
+.sns-v2-scroll-speed-edit input {
+  width: 32px;
+  height: 17px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--v2-crimson);
+  background: transparent;
+  font-family: var(--v2-font-body);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--v2-ink-strong);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-tiny-btn,
+.sns-v2-tiny-btn {
+  width: 20px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-crimson);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-tiny-btn:hover,
+.sns-v2-tiny-btn:hover {
+  background: var(--v2-crimson);
+  border-color: var(--v2-gold-rim);
+  color: var(--v2-cream);
+}
+
+.sns-v2-heroic-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-mini-chip,
+.sns-v2-mini-chip {
+  min-height: 22px;
+  padding: 2px 7px;
+  border: 1px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-crimson-soft);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Faixa de pincelada + Habilidades de combate ---------- */
+.sns-v2-combat-scroll {
+  margin-top: 10px;
+}
+
+.sns-v2-brush-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 -4px 7px;
+  padding: 5px 8px;
+  background: var(--v2-crimson);
+  color: var(--v2-cream);
+  clip-path: polygon(1% 6%, 84% 0, 100% 7%, 98% 33%, 100% 48%, 98% 89%, 36% 100%, 0 91%, 1% 68%, 0 40%);
+}
+
+.sns-v2-brush-banner h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--v2-font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--v2-cream);
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-banner-edit,
+.sns-v2-banner-edit {
+  min-height: 20px;
+  padding: 1px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--v2-gold);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sns-v2-combat-leaders {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sns-v2-combat-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.sns-v2-combat-item dt {
+  margin: 0;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-combat-roll,
+.sns-v2-combat-roll {
+  padding: 0;
+  min-height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--v2-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sns-v2-combat-roll:hover {
+  color: var(--v2-crimson);
+  text-decoration: underline;
+}
+
+.sns-v2-combat-static {
+  font-family: var(--v2-font-body);
+  font-size: 13.5px;
+  color: var(--v2-ink);
+}
+
+.sns-v2-leader-dots {
+  flex: 1 1 auto;
+  min-width: 10px;
+  border-bottom: 1px dotted color-mix(in srgb, var(--v2-line) 90%, var(--v2-ink) 20%);
+  transform: translateY(-2px);
+}
+
+.sns-v2-combat-item dd {
+  margin: 0;
+  font-family: var(--v2-font-body);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--v2-ink-strong);
+}
+
+/* ---------- Defesas recolhíveis + Estados Ativos ---------- */
+.sns-v2-defenses-drawer {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--v2-line) 75%, transparent);
+}
+
+.sns-v2-defenses-drawer > summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--v2-font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-v2-defenses-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sns-v2-defenses-drawer > summary::before {
+  content: "▸";
+  font-size: 11px;
+  transition: transform 140ms ease;
+}
+
+.sns-v2-defenses-drawer[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.sns-v2-defenses-content {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sns-v2-defense-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-defense-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.sns-v2-tag {
+  padding: 1px 6px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  font-size: 11px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-icon-tiny,
+.sns-v2-icon-tiny {
+  min-height: 18px;
+  padding: 1px 3px;
+  border: 0;
+  background: transparent;
+  color: var(--v2-ink-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sns-v2-states-block {
+  margin-top: 6px;
+}
+
+.sns-v2-state-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sns-sheet.sns-v2-sheet .sns-v2-state-pill,
+.sns-v2-state-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--v2-crimson);
+  border-top-width: 3px;
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sns-v2-state-pill img {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+
+.sns-v2-quiet-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--v2-ink-muted);
+}

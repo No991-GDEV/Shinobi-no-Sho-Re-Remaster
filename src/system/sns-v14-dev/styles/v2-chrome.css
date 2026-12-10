@@ -1,0 +1,1325 @@
+/* ==========================================================================
+ * SNS · Ficha V2 — Janelas do Sistema, Wizard, Catálogo, Editores, Diálogos,
+ * HUD Flutuante e Cartões de Chat
+ * Regras estritamente isoladas sob .sns-v2-chrome, #sns-effects-panel.sns-v2-hud
+ * e .chat-message.sns-v2-chat-card. Fontes: SnsEczar, SnsGelasio, SnsCondensed.
+ * ========================================================================== */
+
+/* ---------- BARRA DE JANELA V2 + JANELA TRANSPARENTE SOBRE O MAPA ---------- */
+.application.sns-v2-app,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog {
+  --header-height: 40px;
+  --minimized-width: 340px;
+  background: transparent;
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.application.sns-v2-app.minimizing,
+.application.sns-v2-app.maximizing,
+.application.sns-v2-app.minimized,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.minimizing,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.maximizing,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.minimized,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog.minimizing,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog.maximizing,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog.minimized {
+  overflow: hidden !important;
+  transition: max-height 260ms cubic-bezier(0.4, 0, 0.2, 1), max-width 260ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.application.sns-v2-app.sns-v2-shinobi,
+.application.sns-v2-app.sns-v2-support:has(.family-npc, .family-companion) {
+  container-type: inline-size;
+  container-name: sns-v2-win;
+}
+
+.application.sns-v2-app .window-header,
+.sns-v2-chrome .window-header {
+  position: relative;
+  min-height: 32px;
+  padding: 0 12px;
+  background:
+    repeating-linear-gradient(135deg, rgba(233, 215, 161, 0.045) 0 8px, transparent 8px 16px),
+    linear-gradient(90deg, #1a0906 0%, #3d120b 32%, #24100b 74%, #150b08 100%);
+  border-bottom: 1px solid var(--v2-gold-rim);
+  box-shadow: inset 0 -1px 0 rgba(233, 215, 161, 0.32), 0 2px 8px rgba(0, 0, 0, 0.45);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+}
+
+.application.sns-v2-app .window-header .window-title,
+.sns-v2-chrome .window-header .window-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--v2-font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--v2-cream);
+}
+
+.application.sns-v2-app .window-header .window-title::before,
+.sns-v2-chrome .window-header .window-title::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  background-color: var(--v2-gold);
+  -webkit-mask: url("../assets/v2/ornaments/chakra-spiral.svg") center / contain no-repeat;
+  mask: url("../assets/v2/ornaments/chakra-spiral.svg") center / contain no-repeat;
+}
+
+.application.sns-v2-app .window-header .header-control,
+.sns-v2-chrome .window-header .header-control {
+  color: var(--v2-gold);
+}
+
+/* Barra da janela embutida diretamente na haste superior do pergaminho */
+.application.sns-v2-app > .window-header,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard > .window-header,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog > .window-header {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+  margin: 0;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: auto;
+}
+
+.application.sns-v2-app.sns-v2-shinobi > .window-header,
+.application.sns-v2-app.sns-v2-support:has(.family-npc, .family-companion) > .window-header {
+  padding: 0 26px 0 256px;
+}
+
+@container sns-v2-win (max-width: 640px) {
+  .application.sns-v2-app.sns-v2-shinobi > .window-header,
+  .application.sns-v2-app.sns-v2-support:has(.family-npc, .family-companion) > .window-header {
+    padding: 0 26px;
+  }
+}
+
+.application.sns-v2-app > .window-header .window-title,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard > .window-header .window-title,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog > .window-header .window-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1;
+  color: #fff7e6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.96), 0 0 6px rgba(0, 0, 0, 0.78);
+}
+
+.application.sns-v2-app > .window-header .window-title::before,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard > .window-header .window-title::before,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog > .window-header .window-title::before {
+  width: 11px;
+  height: 11px;
+  background-color: #f6e1a2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
+}
+
+.application.sns-v2-app > .window-header .header-control,
+.application.sns-v2-app > .window-header button.header-control,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard > .window-header .header-control,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard > .window-header button.header-control,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog > .window-header .header-control,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog > .window-header button.header-control {
+  height: 22px;
+  min-height: 22px;
+  padding: 0 4px;
+  line-height: 1;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #f6e1a2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.96);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.92));
+}
+
+.application.sns-v2-app.minimized > .window-header,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.minimized > .window-header,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog.minimized > .window-header {
+  position: relative;
+  top: 0;
+  height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  padding: 0 16px;
+  background: linear-gradient(180deg, #8e1f14 0%, #5e110a 52%, #3a0905 100%);
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+}
+
+/* Janela transparente para o mapa aparecer nos vãos dos pergaminhos */
+.application.sns-v2-app .window-content,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .window-content,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog .window-content {
+  flex: 1 1 auto;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  background-image: none;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.application.sns-v2-app.minimizing .window-content,
+.application.sns-v2-app.maximizing .window-content,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.minimizing .window-content,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.maximizing .window-content,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog.minimizing .window-content,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog.maximizing .window-content {
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.application.sns-v2-app.minimized .window-content,
+.application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.minimized .window-content,
+.application.sns-v2-chrome.sns-editor-dialog.sns-catalog.minimized .window-content {
+  display: none !important;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .application.sns-v2-app.minimizing,
+  .application.sns-v2-app.maximizing,
+  .application.sns-v2-app.minimized,
+  .application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.minimizing,
+  .application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.maximizing,
+  .application.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard.minimized,
+  .application.sns-v2-chrome.sns-editor-dialog.sns-catalog.minimizing,
+  .application.sns-v2-chrome.sns-editor-dialog.sns-catalog.maximizing,
+  .application.sns-v2-chrome.sns-editor-dialog.sns-catalog.minimized {
+    transition: none;
+  }
+}
+
+/* ---------- BASE DAS JANELAS DO SISTEMA V2 (.sns-v2-chrome) ---------- */
+.sns-v2-chrome .window-content,
+.sns-v2-chrome.sns-jutsu-builder .window-content,
+.sns-v2-chrome.sns-power-progress .window-content {
+  flex: 1 1 auto;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background-color: var(--v2-paper);
+  background-image: url("../assets/asset-cf681f04f91a.webp");
+  color: var(--v2-ink);
+  border: 0;
+  border-top: 2px solid var(--v2-gold-rim);
+  font-family: var(--v2-font-body);
+  pointer-events: auto;
+}
+
+.sns-v2-chrome[data-v2-mode="dark"] .window-content {
+  background-color: var(--v2-paper);
+  background-image: linear-gradient(180deg, rgba(28, 24, 21, 0.94), rgba(22, 18, 16, 0.96)), url("../assets/asset-cf681f04f91a.webp");
+}
+
+.sns-v2-chrome input,
+.sns-v2-chrome select,
+.sns-v2-chrome textarea {
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+}
+
+.sns-v2-chrome select,
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-field select {
+  height: 32px;
+  min-height: 32px;
+  line-height: 28px;
+  padding: 0 26px 0 10px;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+.sns-v2-chrome button[type="submit"],
+.sns-v2-chrome .dialog-button.ok {
+  background: linear-gradient(180deg, #5e150e, #3b0b07);
+  color: var(--v2-cream);
+  border: 1px solid var(--v2-gold-rim);
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ---------- DIÁLOGO DE TEMA V2 ---------- */
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-fieldset {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+}
+
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-fieldset legend {
+  padding: 0 5px;
+  font-family: var(--v2-font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-option,
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-chrome.sns-v2-theme-dialog .sns-v2-theme-field select {
+  width: 100%;
+}
+
+/* ---------- EDITOR DE ATRIBUTOS & PERÍCIAS (.sns-v2-chrome.sns-stat-editor) ---------- */
+.sns-v2-chrome.sns-stat-editor .window-content,
+.sns-v2-chrome.sns-attributes-editor .window-content {
+  background-color: var(--v2-paper);
+  background-image: url("../assets/asset-cf681f04f91a.webp");
+  color: var(--v2-ink-strong);
+  border: 0;
+}
+
+.sns-v2-chrome.sns-stat-editor .attribute-builder,
+.sns-v2-chrome.sns-stat-editor .stat-editor-content {
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-stat-editor .builder-sidebar > strong,
+.sns-v2-chrome.sns-stat-editor .builder-sidebar > span {
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-stat-editor .budget-block {
+  border-top: 1px solid var(--v2-line);
+  margin-top: 10px;
+  padding-top: 7px;
+}
+
+.sns-v2-chrome.sns-stat-editor .budget-block h3 {
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-crimson);
+  margin: 0;
+}
+
+.sns-v2-chrome.sns-stat-editor .budget-block > strong {
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-display);
+}
+
+.sns-v2-chrome.sns-stat-editor .budget-block > span {
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+}
+
+.sns-v2-chrome.sns-stat-editor .builder-columns > span {
+  color: var(--v2-crimson);
+  border-bottom: 1.5px solid var(--v2-line);
+  font-family: var(--v2-font-ui);
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  overflow: hidden;
+}
+
+.sns-v2-chrome.sns-stat-editor .attribute-column {
+  background: color-mix(in srgb, var(--v2-paper-soft) 72%, transparent);
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 3px;
+}
+
+.sns-v2-chrome.sns-stat-editor .attribute-column:nth-child(odd) {
+  background: var(--v2-paper-card);
+}
+
+.sns-v2-chrome.sns-stat-editor .attribute-column.social,
+.sns-v2-chrome.sns-stat-editor .builder-columns .social {
+  background: color-mix(in srgb, var(--v2-gold-rim) 16%, var(--v2-paper-card));
+}
+
+.sns-v2-chrome.sns-stat-editor .attribute-column input {
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-display);
+}
+
+.sns-v2-chrome.sns-stat-editor .attribute-column small {
+  color: var(--v2-ink-muted);
+  font-family: var(--v2-font-ui);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sns-v2-chrome.sns-stat-editor .attribute-column > button:nth-of-type(2) {
+  background: var(--v2-paper-soft);
+  color: var(--v2-crimson);
+  border-color: var(--v2-line);
+}
+
+.sns-v2-chrome.sns-stat-editor .builder-impact {
+  color: var(--v2-ink-strong);
+  border-bottom: 1px solid var(--v2-line);
+}
+
+.sns-v2-chrome.sns-stat-editor .builder-impact strong {
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-display);
+}
+
+.sns-v2-chrome.sns-stat-editor .editor-note,
+.sns-v2-chrome.sns-stat-editor .skill-budget,
+.sns-v2-chrome.sns-stat-editor .skill-editor-heading {
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-chrome.sns-stat-editor .stat-editor-footer > button[data-action="cancel"] {
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink-strong);
+  border: 1px solid var(--v2-line);
+  font-family: var(--v2-font-ui);
+}
+
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .window-content,
+.sns-v2-chrome.sns-attributes-editor[data-v2-mode="dark"] .window-content {
+  background-color: #1c1815;
+  background-image: linear-gradient(180deg, rgba(28, 24, 21, 0.96), rgba(22, 18, 16, 0.98)), url("../assets/asset-cf681f04f91a.webp");
+  color: #f0e6d6;
+}
+
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .budget-block h3,
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .builder-columns > span,
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .builder-impact strong {
+  color: var(--v2-gold);
+}
+
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .attribute-column input,
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .builder-impact,
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .budget-block > strong,
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .builder-sidebar > strong,
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .builder-sidebar > span {
+  color: #f5ecdc;
+}
+
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .attribute-column {
+  background: rgba(42, 34, 29, 0.72);
+  border-color: #4f4134;
+}
+
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .attribute-column:nth-child(odd) {
+  background: rgba(50, 41, 35, 0.82);
+}
+
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .attribute-column small,
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .budget-block > span,
+.sns-v2-chrome.sns-stat-editor[data-v2-mode="dark"] .editor-note {
+  color: #c9bca8;
+}
+
+/* ==========================================================================
+ * 1. WIZARD DE CRIAÇÃO / EVOLUÇÃO (.sns-v2-chrome.sns-creation-wizard)
+ * ========================================================================== */
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-wizard-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  background: transparent;
+  background-image: none;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-body);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard[data-v2-mode="dark"] .creation-wizard-frame {
+  background: transparent;
+  background-image: none;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-banner {
+  position: relative;
+  isolation: isolate;
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--v2-gold-rim);
+  box-shadow: 0 3px 10px rgba(24, 8, 2, 0.36), inset 0 -1px 0 var(--v2-gold);
+  background: transparent;
+  overflow: hidden;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--v2-wine) url("../assets/asset-1a9e203cf6db.webp") center / cover no-repeat;
+  filter: var(--v2-hero-filter, none);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--v2-village-art, none) center 42% / cover no-repeat;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-portrait {
+  width: 52px;
+  height: 52px;
+  border: 1px solid #92877b;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px #e1d8cf, 0 0 0 3px var(--v2-gold-rim), 0 4px 10px rgba(0, 0, 0, 0.45);
+  object-fit: cover;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-title h2 {
+  font-family: var(--v2-font-display);
+  font-size: 22px;
+  color: #fff6e5;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-title p {
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: #ebd7b3;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-hero-status {
+  color: var(--v2-gold);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-nc-seal {
+  min-width: 54px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: radial-gradient(circle at top, #7d1512, #380705);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-nc-seal small {
+  font-family: var(--v2-font-ui);
+  color: var(--v2-gold);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-nc-seal strong {
+  font-family: var(--v2-font-display);
+  font-size: 20px;
+  color: #fff6e5;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-steps {
+  background: linear-gradient(180deg, var(--v2-paper-inset), var(--v2-paper-soft));
+  border-right: 1px solid var(--v2-line);
+  box-shadow: inset -4px 0 10px -6px rgba(32, 16, 4, 0.18);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-step-item {
+  padding: 8px 12px;
+  border-left: 3px solid transparent;
+  color: var(--v2-ink);
+  font-family: var(--v2-font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-step-item:hover {
+  background: color-mix(in srgb, var(--v2-crimson) 8%, transparent);
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-step-item.active {
+  background: linear-gradient(90deg, var(--v2-crimson), color-mix(in srgb, var(--v2-crimson) 82%, #1d0907));
+  border-left-color: var(--v2-gold);
+  color: #fff6e5;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-step-item.status-done .creation-step-status {
+  background: var(--v2-jade);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-step-item.status-pending .creation-step-status {
+  background: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-sidebar-budgets {
+  background: color-mix(in srgb, var(--v2-paper-card) 86%, var(--v2-paper-inset));
+  border-top: 1px dashed var(--v2-line);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-sidebar-budgets h4 {
+  font-family: var(--v2-font-ui);
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-mini-meter-head {
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-mini-meter-track {
+  height: 6px;
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 2px;
+  background: var(--v2-paper-inset);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-mini-meter-fill {
+  background: linear-gradient(90deg, var(--v2-jade), color-mix(in srgb, var(--v2-jade) 65%, #b5e0d4));
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-mini-meter.is-over .creation-mini-meter-fill {
+  background: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-panel {
+  background: transparent;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-panel-head {
+  position: relative;
+  padding: 10px 16px 12px;
+  background: linear-gradient(180deg, var(--v2-paper-card), var(--v2-paper-soft));
+  border-bottom: 0;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-panel-head::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 2px;
+  height: 10px;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, var(--v2-line) 20%, var(--v2-line) 80%, transparent) center / 100% 1px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M4 6 L16 2 L24 6 L16 10 Z' fill='%237b1f18'/%3E%3Cpath d='M24 6 L32 6' stroke='%239b7844' stroke-width='1.5'/%3E%3Ccircle cx='35' cy='6' r='2.5' fill='none' stroke='%239b7844' stroke-width='1.4'/%3E%3C/svg%3E") center / 34px 10px no-repeat;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-panel-head h3 {
+  font-family: var(--v2-font-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-panel-body {
+  padding: 12px 16px 18px;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-budget-summary,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-budget-inline {
+  background: linear-gradient(90deg, var(--v2-paper-inset), var(--v2-paper-card));
+  border-left: 4px solid var(--v2-gold-rim);
+  border-bottom: 1px solid var(--v2-line);
+  margin: -12px -16px 12px;
+  padding: 8px 16px;
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-budget-summary strong,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-budget-inline strong,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-panel-body h4 {
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-display);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-stat-row {
+  padding: 5px 8px;
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-stat-name abbr {
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-stepper {
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-inset);
+  color: var(--v2-crimson);
+  font-weight: 700;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-counter input {
+  border: 1px solid var(--v2-line);
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-display);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-action,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-mini {
+  background: linear-gradient(180deg, #5e150e, #3b0b07);
+  border: 1px solid var(--v2-gold-rim);
+  color: #fff6e5;
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-nav {
+  background: var(--v2-paper-inset);
+  border-top: 1px solid var(--v2-line);
+  padding: 9px 16px;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-note {
+  background: var(--v2-paper-soft);
+  border-left: 3px solid var(--v2-gold-rim);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-save-hint,
+.sns-v2-chrome.sns-editor-dialog.sns-creation-wizard .creation-derived {
+  color: var(--v2-ink-muted);
+}
+
+/* ==========================================================================
+ * 2. CATÁLOGO & COMPÊNDIOS (.sns-v2-chrome.sns-editor-dialog.sns-catalog)
+ * ========================================================================== */
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-shell {
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--v2-ink);
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-layout {
+  height: 100%;
+  min-height: 0;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-results {
+  background: transparent;
+  padding: 0 4px 8px 0;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-trait-filter {
+  padding-top: 10px;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-trait-filter legend {
+  font-size: 11px;
+  padding: 0 5px;
+  line-height: 1.2;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-tabs {
+  background: linear-gradient(90deg, #24100d, #3a1712 48%, #201410);
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  padding: 4px;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-tabs button {
+  font-family: var(--v2-font-ui);
+  color: #efe1c6;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-tabs button.active {
+  background: var(--v2-crimson);
+  border-bottom-color: var(--v2-gold);
+  color: #fff6e5;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-search-box,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-trait-filter,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-filter-group {
+  background: var(--v2-paper-card);
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-gold-rim);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-filter-group summary,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-trait-filter legend {
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-search-box input,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-search-box select,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-filter-group input,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-filter-group select {
+  background: var(--v2-paper-soft);
+  border: 1px solid var(--v2-line);
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-check,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-sort label {
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-clear {
+  background: var(--v2-paper-soft);
+  border: 1px solid var(--v2-line);
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-only-met,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-only-met-disabled {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+  border: 1px solid var(--v2-line);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-family: var(--v2-font-body);
+  font-size: 12px;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-trait-field {
+  background: var(--v2-paper-soft);
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-trait-input-line input {
+  background: transparent;
+  border: 0;
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-results-header {
+  background: linear-gradient(90deg, #2b110d, #421712);
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  padding: 6px 10px;
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-row {
+  background: var(--v2-paper-card);
+  border: 1px solid var(--v2-line);
+  border-left: 3px solid var(--v2-crimson);
+  border-radius: 3px;
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-title {
+  font-family: var(--v2-font-display);
+  font-weight: 700;
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-kind,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-level,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-price {
+  font-family: var(--v2-font-ui);
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-row-actions button {
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-row-actions button.catalog-add,
+.sns-v2-chrome.sns-editor-dialog.sns-catalog .catalog-row-actions button.catalog-buy {
+  background: var(--v2-crimson);
+  border-color: var(--v2-gold-rim);
+  color: #fff6e5;
+}
+
+/* ==========================================================================
+ * 3. CONSTRUTOR DE JUTSUS & POPUPS (.sns-v2-chrome.sns-jutsu-builder)
+ * ========================================================================== */
+.sns-v2-chrome .sns-popup-content {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome .sns-popup-content h2 {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--v2-crimson);
+  font-family: var(--v2-font-display);
+  font-size: 19px;
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome .sns-builder-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+  background: linear-gradient(90deg, #24100d, #3a1712);
+}
+
+.sns-v2-chrome .sns-builder-modes button {
+  min-height: 28px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #efe1c6;
+  font-family: var(--v2-font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sns-v2-chrome .sns-builder-modes button.active {
+  background: var(--v2-crimson);
+  color: #fff6e5;
+  box-shadow: inset 0 -2px 0 var(--v2-gold);
+}
+
+.sns-v2-chrome.sns-jutsu-builder label,
+.sns-v2-chrome .sns-popup-content label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 3px;
+  width: 100%;
+  margin: 0;
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-chrome .sns-popup-content input,
+.sns-v2-chrome .sns-popup-content select,
+.sns-v2-chrome .sns-popup-content textarea {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--v2-line);
+  border-radius: 2px;
+  background: var(--v2-paper-card);
+  color: var(--v2-ink-strong);
+  font-size: 13px;
+}
+
+.sns-v2-chrome.sns-jutsu-builder .effect-combobox {
+  width: 100%;
+}
+
+.sns-v2-chrome.sns-jutsu-builder .jutsu-level-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.sns-v2-chrome.sns-jutsu-builder .jutsu-level-row input,
+.sns-v2-chrome.sns-jutsu-builder .jutsu-level-row select {
+  max-width: none;
+  height: 30px;
+}
+
+.sns-v2-chrome .jutsu-direct-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sns-v2-chrome .jutsu-parameters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 9px 10px;
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 3px;
+  background: var(--v2-paper-card);
+}
+
+.sns-v2-chrome.sns-jutsu-builder .jutsu-parameters > div,
+.sns-v2-chrome .jutsu-parameters > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 8px;
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 2px;
+  background: var(--v2-paper-soft);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome .jutsu-parameters strong {
+  font-family: var(--v2-font-ui);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-chrome .jutsu-parameters span {
+  font-family: var(--v2-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-jutsu-builder .jutsu-parameters small {
+  font-size: 10.5px;
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-chrome .sns-builder-hint,
+.sns-v2-chrome .single-effect {
+  margin: 0;
+  padding: 6px 9px;
+  border-left: 3px solid var(--v2-gold-rim);
+  background: var(--v2-paper-soft);
+  font-size: 12.5px;
+  color: var(--v2-ink);
+}
+
+/* ==========================================================================
+ * 4. DIÁLOGOS DE TESTE & DANO (.sns-v2-chrome.sns-check-dialog / .sns-damage-dialog)
+ * ========================================================================== */
+.sns-v2-chrome.sns-check-dialog .check-modifiers-content {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-check-dialog .dialog-row.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px 54px 48px;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #2a100c, #421712);
+  border-bottom: 1.5px solid var(--v2-gold-rim);
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sns-v2-chrome.sns-check-dialog .dialog-row.header .value {
+  background: transparent;
+  border: 0;
+  color: var(--v2-gold);
+  padding: 0;
+  flex: none;
+  justify-content: center;
+}
+
+.sns-v2-chrome.sns-check-dialog .roll-mode-panel {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sns-v2-chrome.sns-check-dialog .roll-mode-panel label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  color: var(--v2-ink-strong);
+}
+
+.sns-v2-chrome.sns-check-dialog .dialog-row:not(.header) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px 54px 48px;
+  align-items: center;
+  padding: 5px 8px;
+  background: var(--v2-paper-card);
+  border-bottom: 1px dotted var(--v2-line-soft);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-check-dialog .add-entry-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px 104px auto;
+  gap: 5px;
+}
+
+.sns-v2-chrome.sns-check-dialog .check-formula {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  background: linear-gradient(90deg, #29110d, #441913);
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 3px;
+}
+
+.sns-v2-chrome.sns-check-dialog .check-formula .sns-formula-label {
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+}
+
+.sns-v2-chrome.sns-check-dialog .check-formula .sns-formula-label i.fa-dice-d8,
+.sns-v2-chrome.sns-check-dialog .roll-submit i.fa-dice-d8 {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  font-size: 0;
+  background-color: currentColor;
+  -webkit-mask: url("../assets/v2/ornaments/hand-seal.svg") center / contain no-repeat;
+  mask: url("../assets/v2/ornaments/hand-seal.svg") center / contain no-repeat;
+}
+
+.sns-v2-chrome.sns-check-dialog .check-formula output {
+  font-family: var(--v2-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff6e5;
+}
+
+.sns-v2-chrome.sns-check-dialog .roll-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  width: 100%;
+  border-radius: 3px;
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-damage-content {
+  padding: 12px 14px;
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-damage-dialog-header {
+  border-bottom: 2px solid var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-damage-dialog-header h2 {
+  font-family: var(--v2-font-display);
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-damage-order,
+.sns-v2-chrome.sns-damage-dialog .sns-damage-footnote {
+  color: var(--v2-ink-muted);
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-damage-target-card {
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  background: var(--v2-paper-card);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-damage-target-card > legend {
+  font-family: var(--v2-font-display);
+  color: var(--v2-crimson);
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-damage-protection-strip,
+.sns-v2-chrome.sns-damage-dialog .sns-damage-breakdown {
+  background: var(--v2-paper-soft);
+  border-color: var(--v2-line);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-damage-step {
+  background: var(--v2-paper-card);
+  border-color: var(--v2-line-soft);
+  color: var(--v2-ink);
+}
+
+.sns-v2-chrome.sns-damage-dialog .sns-vitality-delta {
+  background: linear-gradient(90deg, #2a100c, #4b1510);
+  border: 1px solid var(--v2-gold-rim);
+}
+
+/* ==========================================================================
+ * 5. HUD DE EFEITOS (#sns-effects-panel.sns-v2-hud) & CARTÕES DE CHAT V2
+ * ========================================================================== */
+#sns-effects-panel.sns-v2-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#sns-effects-panel.sns-v2-hud .sns-effect-hud-tile {
+  border-radius: 50%;
+  border: 2px solid var(--v2-gold-rim);
+  box-shadow: 0 3px 10px rgba(32, 12, 4, 0.55), inset 0 0 8px rgba(0, 0, 0, 0.45);
+}
+
+#sns-effects-panel.sns-v2-hud .sns-effect-hud-tile.hud-tone-condition {
+  border-color: #c9382e;
+}
+
+#sns-effects-panel.sns-v2-hud .sns-effect-hud-tile.hud-tone-meal {
+  border-color: #4aa988;
+}
+
+#sns-effects-panel.sns-v2-hud .sns-effect-hud-tile .value-wrapper .value {
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 999px;
+  background: #230906;
+  color: var(--v2-gold);
+  font-family: var(--v2-font-ui);
+}
+
+.chat-message.sns-v2-chat-card {
+  padding: 9px 11px;
+  background: var(--v2-paper) url("../assets/asset-cf681f04f91a.webp");
+  color: var(--v2-ink);
+  border: 1px solid var(--v2-line);
+  border-left: 4px solid var(--v2-crimson);
+  border-radius: 4px;
+  box-shadow: var(--v2-shadow-card);
+  font-family: var(--v2-font-body);
+}
+
+.chat-message.sns-v2-chat-card[data-v2-mode="dark"] {
+  background: linear-gradient(180deg, rgba(31, 26, 23, 0.96), rgba(22, 18, 16, 0.98));
+  color: var(--v2-ink);
+}
+
+.chat-message.sns-v2-chat-card .message-header,
+.chat-message.sns-v2-chat-card .sns-card-header {
+  border-bottom: 1px dashed var(--v2-line);
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+}
+
+.chat-message.sns-v2-chat-card .message-sender,
+.chat-message.sns-v2-chat-card h3,
+.chat-message.sns-v2-chat-card strong {
+  color: var(--v2-crimson);
+  font-family: var(--v2-font-display);
+}
+
+.chat-message.sns-v2-chat-card .sns-chat-card,
+.chat-message.sns-v2-chat-card .sns-card {
+  background: var(--v2-paper-card);
+  border: 1px solid var(--v2-line-soft);
+  border-radius: 3px;
+  padding: 7px 9px;
+}
+
+.chat-message.sns-v2-chat-card button {
+  min-height: 26px;
+  padding: 3px 9px;
+  border: 1px solid var(--v2-gold-rim);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #5b130d, #380906);
+  color: var(--v2-cream);
+  font-family: var(--v2-font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chat-message.sns-v2-chat-card .sns-pending-jutsu-bar {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--v2-line);
+}
+
+.chat-message.sns-v2-chat-card .sns-pending-jutsu-bar.is-confirmed {
+  color: var(--v2-jade);
+  font-family: var(--v2-font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.chat-message.sns-v2-chat-card .sns-confirm-jutsu-btn {
+  width: 100%;
+  min-height: 30px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  background: linear-gradient(180deg, var(--v2-crimson), var(--v2-crimson-strong));
+  color: var(--v2-cream);
+}

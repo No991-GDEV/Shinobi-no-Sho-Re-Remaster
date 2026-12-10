@@ -1,0 +1,91 @@
+<div class="sns-sheet sns-v2-sheet sns-v2-effect-shell sns-effect-editor" data-v2-mode="{{v2Theme.mode}}" data-v2-country="{{v2Theme.country}}">
+  <header class="sns-v2-item-header sns-effect-editor-header">
+    <div class="sns-v2-item-art item-image framed">
+      <img src="{{item.img}}" alt="{{item.name}}" {{#if editable}}data-edit="img" data-action="editImage" title="Alterar imagem"{{/if}}>
+    </div>
+    <div class="sns-effect-header-fields">
+      <div class="sns-v2-item-topstrip">
+        <div class="sns-effect-header-meta">
+          <span class="sns-v2-doc-type">{{typeBadge}}</span>
+          <small class="sns-effect-badge {{#if record.active}}is-active{{/if}}">{{#if record.active}}Ativo{{else}}Inativo{{/if}}</small>
+          {{#if durationLabel}}<span class="sns-effect-duration">{{durationLabel}}</span>{{/if}}
+        </div>
+      </div>
+      <div class="sns-v2-effect-title-row">
+        <input class="sns-v2-item-title" name="name" value="{{item.name}}" aria-label="Nome do efeito" {{#unless editable}}disabled{{/unless}}>
+        {{#if canEnd}}
+        <button type="button" class="sns-v2-btn-stow sns-effect-end" data-action="endEffect">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i> Encerrar
+        </button>
+        {{/if}}
+      </div>
+    </div>
+  </header>
+
+  <div class="sns-v2-effect-body sns-effect-editor-body">
+    {{#if summary}}
+    <section class="sns-v2-section-card sns-effect-intrinsic">
+      <header class="sns-v2-section-head">
+        <h3>{{#if record.active}}Benefícios em uso{{else}}Benefícios do efeito{{/if}}</h3>
+        {{#if sourceName}}<button type="button" class="sns-v2-btn-aux sns-effect-source" data-action="openSource"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> {{sourceName}}</button>{{/if}}
+      </header>
+      <p>{{summary}}</p>
+      {{#if bound}}<small class="sns-v2-quiet-note">A ativação e os custos são controlados pela origem.</small>{{/if}}
+    </section>
+    {{/if}}
+
+    <section class="sns-v2-section-card sns-effect-description">
+      <header class="sns-v2-section-head sns-effect-section-heading">
+        <h3>Descrição</h3>
+        {{#if editable}}<button type="button" class="sns-edit-description sns-v2-btn-aux" data-action="editDescription" aria-label="Editar descrição"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Editar</button>{{/if}}
+      </header>
+      <div class="sns-v2-prose-wrap">
+        <prose-mirror name="system.description" document-uuid="{{item.uuid}}" value="{{source.description}}" toggled {{#unless editable}}disabled{{/unless}}>{{{descriptionHTML}}}</prose-mirror>
+      </div>
+    </section>
+
+    <label class="sns-v2-notes-box sns-effect-notes">
+      <span>Anotações do personagem / mesa</span>
+      <textarea name="system.personalNotes" rows="2" placeholder="Lembretes visíveis para o dono e para o mestre" {{#unless editable}}disabled{{/unless}}>{{source.personalNotes}}</textarea>
+    </label>
+
+    {{#if isGM}}
+    <fieldset class="sns-v2-section-card sns-v2-effect-gm">
+      <legend>Registro e texto de duração</legend>
+      <div class="sns-v2-effect-gm-grid">
+        <label>Origem<input name="system.appliedCondition.origin" value="{{record.origin}}" {{#unless editable}}disabled{{/unless}}></label>
+        <label>Duração no texto<input name="system.appliedCondition.duration" value="{{record.duration}}" placeholder="Até ser encerrado" {{#unless editable}}disabled{{/unless}}></label>
+      </div>
+      {{#if canStatus}}<label class="sns-effect-status"><input type="checkbox" name="system.appliedCondition.active" {{checked record.active}} {{#unless editable}}disabled{{/unless}}> Ativo</label>{{/if}}
+      {{#if canTime}}{{{durationFields}}}{{else}}<p class="hint">O encerramento segue a técnica de origem.</p>{{/if}}
+    </fieldset>
+
+    <section class="sns-v2-section-card sns-effect-extra-rules">
+      <header class="sns-v2-section-head sns-effect-section-heading">
+        <h3>Alterações adicionais</h3>
+        <button type="button" class="sns-v2-btn-aux sns-effect-add-rule" data-action="addRule"><i class="fa-solid fa-plus" aria-hidden="true"></i> Alteração</button>
+      </header>
+      <p class="hint">Somadas aos benefícios da origem. Para dureza, vale o maior valor.</p>
+      {{#each rules}}
+      <div class="sns-effect-rule" data-effect-rule>
+        <select aria-label="Alteração {{index}}" data-rule-target>
+          {{#each targets}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+        <input type="number" min="-100" max="100" step="1" value="{{value}}" aria-label="Valor da alteração {{index}}" data-rule-value>
+        <button type="button" class="sns-effect-remove-rule pf-icon-btn" data-action="removeRule" data-index="{{index}}" aria-label="Remover alteração {{index}}"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>
+      </div>
+      {{else}}
+      <p class="hint">Sem alterações adicionais.</p>
+      {{/each}}
+    </section>
+    {{else}}
+      {{#if sourceName}}<p class="sns-effect-origin-note">Origem: {{sourceName}}</p>{{/if}}
+    {{/if}}
+  </div>
+
+  {{#if editable}}
+  <footer class="sns-v2-effect-footer">
+    <button type="submit" class="sns-v2-btn-roll sns-effect-save"><i class="fa-solid fa-check" aria-hidden="true"></i> Salvar alterações</button>
+  </footer>
+  {{/if}}
+</div>
